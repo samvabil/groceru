@@ -1,29 +1,51 @@
-# README #
+# GrocerU
+> A grocery inventory app 
 
-This README would normally document whatever steps are necessary to get your application up and running.
+## Table of Contents
+* [Description](#general-information)
+* [General Info](#general-information)
+* [Technologies Used](#technologies-used)
+* [Features](#features)
 
-### What is this repository for? ###
+## Description
+- **Team members**
+  - Chloe Gentry
+  - Rebecca Gonzalez
+  - Samvabi Lamichhane
+  - Suvesha Upreti
+  - Yasbeth Perez
 
-* Quick summary
-* Version
-* [Learn Markdown](https://bitbucket.org/tutorials/markdowndemo)
+- **App description**
+  - We are building an inventory management app called the GrocerU app.
+  - This app tracks a user’s food inventory by syncing it with grocery receipts.
+  - It predicts when items will run out and helps plan meals and grocery lists efficiently.
+  - The goal is to help users stay organized, reduce food waste, and make meal planning easier.
 
-### How do I get set up? ###
+- **Audience**
+  - The primary audience includes individuals or families who want to stay organized with their food inventory.
+  - People looking to reduce food waste and simplify grocery planning.
+  - Busy individuals who want to streamline meal planning and grocery shopping.
+  - Those conscious of managing their food consumption efficiently.
 
-* Summary of set up
-* Configuration
-* Dependencies
-* Database configuration
-* How to run tests
-* Deployment instructions
+- **Reasoning**
+  - We’re building this app to simplify food inventory management and prevent the frustration of buying duplicate items or running out of essentials unexpectedly.
+  - The app helps users minimize food waste, save money, and plan meals efficiently by syncing with grocery receipts and predicting when items will run out.
+  - We aim to positively impact sustainability efforts and make daily life more convenient for users.
 
-### Contribution guidelines ###
+## General Info 
+![GrocerU Logo](images/groceru-icon.png)
 
-* Writing tests
-* Code review
-* Other guidelines
+## Technologies Used
+- [Python](https://www.python.org/)
+- [Flask](https://flask.palletsprojects.com/en/3.0.x/)
+- [Postman](https://www.postman.com/)
+- [SQlite](https://www.sqlite.org/)
+- [React](https://react.dev/)
+- HTML & CSS
 
-### Who do I talk to? ###
 
-* Repo owner or admin
-* Other community or team contact
+## Features
+- Database Integration: The app includes a functional database that supports storing, retrieving, and updating grocery items.
+- User dashboard: A bird's eye view of a user's stored grocery information
+- Navigation bar: An area to navigate the app (home, recipe generation page, grocery list page, etc.)
+- Item Management: Users have the ability to manage grocery items with options to add, edit, or review previously entered items.
