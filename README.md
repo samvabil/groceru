@@ -1,12 +1,6 @@
 # GrocerU
 > A grocery inventory app 
 
-## Table of Contents
-* [Description](#general-information)
-* [General Info](#general-information)
-* [Technologies Used](#technologies-used)
-* [Features](#features)
-
 ## Description
 - **Team members**
   - Chloe Gentry
@@ -33,7 +27,7 @@
   - We aim to positively impact sustainability efforts and make daily life more convenient for users.
 
 ## General Info 
-![GrocerU Logo](images/groceru-icon.png)
+![GrocerU Logo](images/GrocerU-icon.png)
 
 ## Technologies Used
 - [Python](https://www.python.org/)
