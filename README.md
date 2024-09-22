@@ -39,7 +39,16 @@
 
 
 ## Features
-- Database Integration: The app includes a functional database that supports storing, retrieving, and updating grocery items.
-- User dashboard: A bird's eye view of a user's stored grocery information
-- Navigation bar: An area to navigate the app (home, recipe generation page, grocery list page, etc.)
-- Item Management: Users have the ability to manage grocery items with options to add, edit, or review previously entered items.
+- **Bare-bones UI:**
+    - User dashboard: A bird's eye view of a user's stored grocery information
+    - Navigation bar: An area to navigate the app (home, recipe generation page, grocery list page, etc.)
+    - Item Management: Users have the ability to manage grocery items with options to add, edit, or review previously entered items.
+- **Research Technologies**
+    - Research folder: A collection of resources and notes on the implimentation technologies we will be using. 
+- **Code Organization**
+    - App design & architecture: Plans for code structure and standards/review.
+- **Database Management**
+    - Database Integration: The app includes a relational database that supports storing, retrieving, and updating grocery items.
+- **Back/Front end connection**
+    - Facilitation of back/front end synergy: Ensuring API layer logic and database logic support front-end functionality so that we can produce a minimum viable product by end of sprint 1.
+
