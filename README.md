@@ -27,7 +27,7 @@
   - We aim to positively impact sustainability efforts and make daily life more convenient for users.
 
 ## General Info 
-![GrocerU Logo](images/GrocerU-icon.png)
+![GrocerU Logo](images/GrocerU-icon.jpg)
 
 ## Technologies Used
 - [Python](https://www.python.org/)
