@@ -25,5 +25,6 @@
 - You need a ***quick and easy setup*** with no server overhead.
 - You’re prototyping, building local applications, or ***working on a class project with minimal data***.
 
+## Install & workflow documentation for SQlite:
 - [Install SQLite on Windows](https://www.sqlite.org/download.html)
 - [SQLite Tutorial](https://www.sqlitetutorial.net/)
