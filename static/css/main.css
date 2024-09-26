@@ -1,4 +1,22 @@
+/* Home Page Logo */
 .responsive-image {
     width: 300px; 
     height: auto; 
 }
+
+/* Home Page Grocery Table */
+.grocery-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  .grocery-table th, .grocery-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+  }
+  
+  .grocery-table th {
+    background-color: #f2f2f2;
+  }
+  

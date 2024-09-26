@@ -1,11 +1,52 @@
 {% extends "layout.html" %}
+
 {% block content %}
   <div class="jumbo">
-    <h2>Welcome to GrocerU!<h2>
-    <h3> Keep track of your grocery items effortlessly! <h3>
+    <h2>Welcome to GrocerU!</h2>
+    <h3>Keep track of your grocery items effortlessly!</h3>
   </div>
 
   <img src="{{ url_for('static', filename='images/GrocerU-icon.jpg') }}" alt="GrocerU Logo" class="responsive-image">
 
-  
+  <h4>Grocery Items</h4>
+  <table class="grocery-table">
+    <thead>
+      <tr>
+        <th>Item Name</th>
+        <th>Quantity</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Milk</td>
+        <td>2</td>
+        <td>Available</td>
+        <td>
+          <button>Edit</button>
+          <button>Delete</button>
+        </td>
+      </tr>
+      <tr>
+        <td>Bread</td>
+        <td>1</td>
+        <td>Low</td>
+        <td>
+          <button>Edit</button>
+          <button>Delete</button>
+        </td>
+      </tr>
+      <tr>
+        <td>Eggs</td>
+        <td>12</td>
+        <td>Available</td>
+        <td>
+          <button>Edit</button>
+          <button>Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
 {% endblock %}
