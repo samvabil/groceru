@@ -3,6 +3,7 @@ services:
   frontend:
     build:
       context: ./frontend
+      dockerfile: Docker
     ports:
       - "3000:3000"
     volumes:
@@ -16,11 +17,12 @@ services:
   backend:
     build:
       context: ./backend
+      dockerfile: Docker
     ports:
       - "5000:5000"
     volumes:
       - ./backend:/app
-      - ./backend/db:/app/db  # Mount the directory for SQLite
+      #- ./backend/db:/app/db  # Mount the directory for SQLite
     networks:
       - app-network
     environment:
