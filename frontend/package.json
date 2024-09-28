@@ -7,7 +7,7 @@
       "react-dom": "^18.0.0"
   },
   "scripts": {
-      "start": "webpack serve --mode development"
+      "start": "webpack serve --mode development --host 0.0.0.0 --hot"
   },
   "devDependencies": {
       "webpack": "^5.0.0",
