@@ -56,3 +56,54 @@
 [Docker Tutorial](https://www.youtube.com/watch?v=gAkwW2tuIqE)
 
 - I think we should use Docker for both ease of development and deployment. - Chloe
+
+## Notes on Docker commands
+
+- to pull containers from dockerhub: 
+
+    ```bash
+    docker pull eggsiebacon/frontend:latest
+    docker pull eggsiebacon/backendend:latest
+    ```
+
+- to run both containers: 
+
+    ```bash
+    docker-compose up
+    ```
+
+- to run just 1 container: 
+
+    ```bash
+    docker run -p 3000:3000 eggsiebacon/frontend:latest
+    ```
+
+- to stop containers: ^C
+
+- to REBUILD docker image locally after changes: 
+
+    ```bash
+    docker-compose build
+    ```
+
+- to PUSH LOCAL CHANGES to dockerhub (so others can pull)
+    1. Make sure you have re-built the image with your changes
+    2. 
+        ```bash
+        docker login
+        ```
+    3. 
+         ```bash
+        docker push eggsiebacon/frontend:latest
+        docker push eggsiebacon/backend:latest
+        ```       
+    
+- to remove all existing containers: 
+
+    ```bash
+    docker-compose down
+    ```
+
+
+
+
