@@ -87,16 +87,16 @@
     ```
 
 - to PUSH LOCAL CHANGES to dockerhub (so others can pull)
-    ### Make sure you have re-built the image with your changes 
-    
-        ```bash
-        docker login
-        ```
+- Make sure you have re-built the image with your changes 
 
-         ```bash
-        docker push eggsiebacon/frontend:latest
-        docker push eggsiebacon/backend:latest
-        ```       
+    ```bash
+    docker login
+    ```
+
+    ```bash
+    docker push eggsiebacon/frontend:latest
+    docker push eggsiebacon/backend:latest
+    ```       
     
 - to remove all existing containers: 
 
