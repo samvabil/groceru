@@ -87,12 +87,12 @@
     ```
 
 - to PUSH LOCAL CHANGES to dockerhub (so others can pull)
-    1. Make sure you have re-built the image with your changes
-    2. 
+    ### Make sure you have re-built the image with your changes 
+    
         ```bash
         docker login
         ```
-    3. 
+
          ```bash
         docker push eggsiebacon/frontend:latest
         docker push eggsiebacon/backend:latest
