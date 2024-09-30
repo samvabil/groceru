@@ -1,7 +1,12 @@
 import React from 'react';
 
 function App() {
-  return <h1>Hello React is working!</h1>;
+  return (
+          <div>
+            <h1>Hello React is working!</h1>
+            <img src="/GrocerU-icon.jpg" alt="icon" className="small-image" /> 
+          </div>
+          );
 }
 
 export default App;
