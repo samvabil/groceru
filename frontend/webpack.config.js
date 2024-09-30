@@ -32,6 +32,21 @@ module.exports = {
                     },
                 },
             },
+            {
+                test: /\.(png|jpe?g|gif|svg|jpg)$/i, 
+                use: [
+                    {
+                        loader: 'file-loader',
+                        options: {
+                            name: '[path][name].[ext]',
+                        },
+                    },
+                ],
+            },
+            {
+                test: /\.css$/,  
+                use: ['style-loader', 'css-loader'],
+            },
         ],
     },
     resolve: {

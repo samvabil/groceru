@@ -1,7 +1,14 @@
 import React from 'react';
+import logo from './images/GrocerU-icon.jpg'; 
+import './styles.css';
 
 function App() {
-  return <h1>Hello React is working but its actuallt not</h1>;
+  return (
+    <div>
+      <h1>Hello! React is working!</h1>
+      <img src={logo} alt="GrocerU Logo" className="small-image"/>
+    </div>
+  );
 }
 
 export default App;
