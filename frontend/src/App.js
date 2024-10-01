@@ -1,12 +1,21 @@
 import React from 'react';
 
+import { Routes, Route } from 'react-router-dom';
+
+import Navbar from './components/Navbar';
+import Home from './pages/Home';
+import Inventory from './pages/Inventory';
+
 function App() {
   return (
           <div>
-            <h1>Hello React is working!</h1>
-            <img src="/images/GrocerU-icon.jpg" alt="icon" className="small-image" /> 
-          </div>
-          );
-}
-
+          <Navbar />  {}
+          <Routes>
+            <Route path="/" element={<Home />} />  {}
+            <Route path="/inventory" element={<Inventory />} />
+          </Routes>
+        </div>
+  );
+};
+          
 export default App;
