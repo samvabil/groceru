@@ -1,4 +1,5 @@
 from flask import Flask, jsonify, request
+from errorhandler import create_error_response, validate_item_data  # Importing the error handler functions
 
 app = Flask(__name__)
 
@@ -16,9 +17,10 @@ def create_item():
     global item_id_counter
     data = request.json
     
-    # Validate input
-    if not data or 'name' not in data or 'category' not in data or 'quantity' not in data:
-        return jsonify({"error": "Invalid input, please provide 'name', 'category', and 'quantity'."}), 400
+    # Validate input using the new error handler
+    error_response = validate_item_data(data)
+    if error_response:
+        return error_response
 
     # Assign an ID to the new item
     item_id = item_id_counter
@@ -37,7 +39,7 @@ def create_item():
 def get_item(item_id):
     item = items.get(item_id)
     if item is None:
-        return jsonify({"error": "Item not found."}), 404
+        return create_error_response(404, "Item not found.")
     return jsonify(item)
 
 # Update an item by ID
@@ -48,7 +50,12 @@ def update_item(item_id):
     
     # Check if the item exists
     if item is None:
-        return jsonify({"error": "Item not found."}), 404
+        return create_error_response(404, "Item not found.")
+    
+    # Validate input using the new error handler
+    error_response = validate_item_data(data)
+    if error_response:
+        return error_response
     
     # Update the item's fields if they are provided in the request
     if 'name' in data:
@@ -64,10 +71,15 @@ def update_item(item_id):
 @app.route('/items/<int:item_id>', methods=['DELETE'])
 def delete_item(item_id):
     if item_id not in items:
-        return jsonify({"error": "Item not found."}), 404
+        return create_error_response(404, "Item not found.")
     
     del items[item_id]
     return jsonify({"message": "Item deleted."}), 204
 
+# Error handling for 500 - Internal Server Error
+@app.errorhandler(500)
+def internal_error(e):
+    return create_error_response(500, "An internal server error occurred.")
+
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000)
+    app.run(host='0.0.0.0', port=3000)
