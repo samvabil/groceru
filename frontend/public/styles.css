@@ -16,4 +16,32 @@ th, td {
 th {
     background-color: #f2f2f2;
 }
-  
+
+/* Navbar Styles */
+nav {
+    background-color: #4CAF50;
+    padding: 10px;
+}
+
+nav ul {
+    list-style-type: none;
+    margin: 0; 
+    padding: 0;
+    display: flex;
+    justify-content: space-around;
+}
+
+nav ul li {
+    display: inline;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    padding: 8px 16px;
+    transition: background-color 0.3s; 
+}
+
+nav a:hover {
+    background-color: #45a049;
+}
