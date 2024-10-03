@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { getGroceries, addGroceryItem, deleteGroceryItem } from './api';  
+import { getGroceries, addGroceryItem, deleteGroceryItem } from '/src/api/grocery-API-calls';
 
 const Inventory = () => {
   const [groceryItems, setGroceryItems] = useState([]); 
   const [newItem, setNewItem] = useState({ item_name: '', category: '', quantity: 1 }); 
   const [editingItemId, setEditingItemId] = useState(null); 
   const [editedItem, setEditedItem] = useState({ item_name: '', category: '', quantity: 1 }); 
-
   useEffect(() => {
     fetchItems();
   }, []);
