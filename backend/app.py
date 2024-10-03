@@ -1,9 +1,11 @@
 import os
 from flask import Flask, jsonify, request
+from flask_cors import CORS
 import sqlite3
 from errorhandler import create_error_response, validate_item_data  # Importing the error handler functions
 
 app = Flask(__name__)
+CORS(app)
 
 # In-memory storage for items
 items = {}
