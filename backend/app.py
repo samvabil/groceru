@@ -5,6 +5,10 @@ from errorhandler import create_error_response, validate_item_data  # Importing 
 
 app = Flask(__name__)
 
+# In-memory storage for items
+items = {}
+item_id_counter = 1  # To keep track of item IDs
+
 def get_db_connection():
     # Get the directory of the current file (app.py)
     base_dir = os.path.dirname(os.path.abspath(__file__))  # Absolute path to the backend directory
