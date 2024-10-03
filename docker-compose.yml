@@ -20,7 +20,7 @@ services:
       - "5001:5000"
     volumes:
       - ./backend:/app
-      #- ./backend/db:/app/db  # Mount the directory for SQLite
+      - ./backend/database:/app/database # Mount SQLite directory to persist data
     networks:
       - app-network
     environment:
