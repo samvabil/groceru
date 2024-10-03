@@ -14,9 +14,17 @@ def validate_item_data(data):
     if 'item_name' not in data or not isinstance(data['item_name'], str) or not data['item_name'].strip():
         return create_error_response(400, "Invalid input: 'item_name' must be a non-empty string.")
     
+    # Check length of item_name
+    if len(data['item_name']) > 100:  #length limit
+        return create_error_response(400, "Invalid input: 'item_name' must not exceed 100 characters.")
+    
     # Validate 'category'
     if 'category' not in data or not isinstance(data['category'], str) or not data['category'].strip():
         return create_error_response(400, "Invalid input: 'category' must be a non-empty string.")
+
+    #Check category length
+    if len(data['category']) > 100:  #length limit
+        return create_error_response(400, "Invalid input: 'category' must not exceed 50 characters.")
     
     # Validate 'quantity'
     if 'quantity' not in data:
