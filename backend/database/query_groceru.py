@@ -1,9 +1,8 @@
-#creation of python script which will query data from database file 
 import sqlite3
 
-# #establishing connection to sqlite database & printing
-#out confirmation if db exists & is successful 
-connect = sqlite3.connect('new_groceru.db')
+# Define the directory path where the database file is located
+
+connect = sqlite3.connect('database/new_groceru.db')
 cursor = connect.cursor()
 print("connection to database successful!")
 
