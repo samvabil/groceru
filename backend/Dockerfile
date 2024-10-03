@@ -23,4 +23,4 @@ COPY . .
 EXPOSE 5000
 
 # Start the Flask application
-CMD ["sh", "-c", "python database/query_groceru.py && flask run --host=0.0.0.0"]
+CMD ["flask", "run", "--host=0.0.0.0"]
