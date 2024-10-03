@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { getGroceries, addGroceryItem, deleteGroceryItem } from './api';  
 
 const Inventory = () => {
   const [groceryItems, setGroceryItems] = useState([]); 
@@ -10,25 +11,23 @@ const Inventory = () => {
     fetchItems();
   }, []);
 
-  const fetchItems = () => {
-    fetch('/items')
-      .then(response => response.json())
-      .then(data => setGroceryItems(data)) 
-      .catch(error => console.error('Error fetching items:', error));
+  const fetchItems = async () => {
+    try {
+      const data = await getGroceries(); 
+      setGroceryItems(data);
+    } catch (error) {
+      console.error('Error fetching items:', error);
+    }
   };
 
-  const handleAddItem = () => {
-    fetch('/items', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newItem),
-    })
-      .then(response => response.json())
-      .then(addedItem => {
-        setGroceryItems([...groceryItems, addedItem]);
-        setNewItem({ item_name: '', category: '', quantity: 1 });
-      })
-      .catch(error => console.error('Error adding item:', error));
+  const handleAddItem = async () => {
+    try {
+      const addedItem = await addGroceryItem(newItem); 
+      setGroceryItems([...groceryItems, addedItem]); 
+      setNewItem({ item_name: '', category: '', quantity: 1 });  
+    } catch (error) {
+      console.error('Error adding item:', error);
+    }
   };
 
   const handleEditItem = (item_id) => {
@@ -37,27 +36,24 @@ const Inventory = () => {
     setEditedItem({ item_name: itemToEdit.item_name, category: itemToEdit.category, quantity: itemToEdit.quantity });
   };
 
-  const handleSaveEditedItem = () => {
-    fetch(`/items/${editingItemId}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(editedItem),
-    })
-      .then(response => response.json())
-      .then(updatedItem => {
-        setGroceryItems(groceryItems.map(item => item.item_id === editingItemId ? updatedItem : item));
-        setEditingItemId(null);  // Reset edit mode
-        setEditedItem({ item_name: '', category: '', quantity: 1 });
-      })
-      .catch(error => console.error('Error saving item:', error));
+  const handleSaveEditedItem = async () => {
+    try {
+      const updatedItem = await updateGroceryItem(editingItemId, editedItem);  
+      setGroceryItems(groceryItems.map(item => item.item_id === editingItemId ? updatedItem : item));
+      setEditingItemId(null);  
+      setEditedItem({ item_name: '', category: '', quantity: 1 });
+    } catch (error) {
+      console.error('Error saving item:', error);
+    }
   };
 
-  const handleDeleteItem = (item_id) => {
-    fetch(`/items/${item_id}`, { method: 'DELETE' })
-      .then(() => {
-        setGroceryItems(groceryItems.filter(item => item.item_id !== item_id));
-      })
-      .catch(error => console.error('Error deleting item:', error));
+  const handleDeleteItem = async (item_id) => {
+    try {
+      await deleteGroceryItem(item_id);  
+      setGroceryItems(groceryItems.filter(item => item.item_id !== item_id)); 
+    } catch (error) {
+      console.error('Error deleting item:', error);
+    }
   };
 
   const handleNewItemChange = (e, field) => {
