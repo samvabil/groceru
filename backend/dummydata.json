@@ -1,0 +1,277 @@
+{
+    "info": {
+      "_postman_id": "abcd1234-5678-90ef-ghij-klmnopqrstuv",
+      "name": "Grocery API Tests",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+      {
+        "name": "Create Item",
+        "item": [
+          {
+            "name": "Valid Input",
+            "request": {
+              "method": "POST",
+              "header": [],
+              "body": {
+                "mode": "raw",
+                "raw": "{\"name\": \"Apples\", \"category\": \"Fruits\", \"quantity\": 10}"
+              },
+              "url": {
+                "raw": "http://localhost:3000/items",
+                "protocol": "http",
+                "host": [
+                  "localhost"
+                ],
+                "port": "3000",
+                "path": [
+                  "items"
+                ]
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Missing Name",
+            "request": {
+              "method": "POST",
+              "header": [],
+              "body": {
+                "mode": "raw",
+                "raw": "{\"category\": \"Fruits\", \"quantity\": 10}"
+              },
+              "url": {
+                "raw": "http://localhost:3000/items",
+                "protocol": "http",
+                "host": [
+                  "localhost"
+                ],
+                "port": "3000",
+                "path": [
+                  "items"
+                ]
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Empty Name",
+            "request": {
+              "method": "POST",
+              "header": [],
+              "body": {
+                "mode": "raw",
+                "raw": "{\"name\": \"\", \"category\": \"Fruits\", \"quantity\": 10}"
+              },
+              "url": {
+                "raw": "http://localhost:3000/items",
+                "protocol": "http",
+                "host": [
+                  "localhost"
+                ],
+                "port": "3000",
+                "path": [
+                  "items"
+                ]
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Missing Category",
+            "request": {
+              "method": "POST",
+              "header": [],
+              "body": {
+                "mode": "raw",
+                "raw": "{\"name\": \"Apples\", \"quantity\": 10}"
+              },
+              "url": {
+                "raw": "http://localhost:3000/items",
+                "protocol": "http",
+                "host": [
+                  "localhost"
+                ],
+                "port": "3000",
+                "path": [
+                  "items"
+                ]
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Missing Quantity",
+            "request": {
+              "method": "POST",
+              "header": [],
+              "body": {
+                "mode": "raw",
+                "raw": "{\"name\": \"Apples\", \"category\": \"Fruits\"}"
+              },
+              "url": {
+                "raw": "http://localhost:3000/items",
+                "protocol": "http",
+                "host": [
+                  "localhost"
+                ],
+                "port": "3000",
+                "path": [
+                  "items"
+                ]
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Invalid Quantity (String)",
+            "request": {
+              "method": "POST",
+              "header": [],
+              "body": {
+                "mode": "raw",
+                "raw": "{\"name\": \"Apples\", \"category\": \"Fruits\", \"quantity\": \"ten\"}"
+              },
+              "url": {
+                "raw": "http://localhost:3000/items",
+                "protocol": "http",
+                "host": [
+                  "localhost"
+                ],
+                "port": "3000",
+                "path": [
+                  "items"
+                ]
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Invalid Quantity (Negative Number)",
+            "request": {
+              "method": "POST",
+              "header": [],
+              "body": {
+                "mode": "raw",
+                "raw": "{\"name\": \"Apples\", \"category\": \"Fruits\", \"quantity\": -5}"
+              },
+              "url": {
+                "raw": "http://localhost:3000/items",
+                "protocol": "http",
+                "host": [
+                  "localhost"
+                ],
+                "port": "3000",
+                "path": [
+                  "items"
+                ]
+              }
+            },
+            "response": []
+          }
+        ]
+      },
+      {
+        "name": "Update Item",
+        "item": [
+          {
+            "name": "Update with Valid Input",
+            "request": {
+              "method": "PUT",
+              "header": [],
+              "body": {
+                "mode": "raw",
+                "raw": "{\"name\": \"Bananas\", \"category\": \"Fruits\", \"quantity\": 15}"
+              },
+              "url": {
+                "raw": "http://localhost:3000/items/1",
+                "protocol": "http",
+                "host": [
+                  "localhost"
+                ],
+                "port": "3000",
+                "path": [
+                  "items",
+                  "1"
+                ]
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Update Non-Existing Item",
+            "request": {
+              "method": "PUT",
+              "header": [],
+              "body": {
+                "mode": "raw",
+                "raw": "{\"name\": \"Bananas\", \"category\": \"Fruits\", \"quantity\": 15}"
+              },
+              "url": {
+                "raw": "http://localhost:3000/items/999",
+                "protocol": "http",
+                "host": [
+                  "localhost"
+                ],
+                "port": "3000",
+                "path": [
+                  "items",
+                  "999"
+                ]
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Invalid Input (Missing Name)",
+            "request": {
+              "method": "PUT",
+              "header": [],
+              "body": {
+                "mode": "raw",
+                "raw": "{\"category\": \"Fruits\", \"quantity\": 15}"
+              },
+              "url": {
+                "raw": "http://localhost:3000/items/1",
+                "protocol": "http",
+                "host": [
+                  "localhost"
+                ],
+                "port": "3000",
+                "path": [
+                  "items",
+                  "1"
+                ]
+              }
+            },
+            "response": []
+          },
+          {
+            "name": "Invalid Quantity (Negative Number)",
+            "request": {
+              "method": "PUT",
+              "header": [],
+              "body": {
+                "mode": "raw",
+                "raw": "{\"name\": \"Bananas\", \"category\": \"Fruits\", \"quantity\": -5}"
+              },
+              "url": {
+                "raw": "http://localhost:3000/items/1",
+                "protocol": "http",
+                "host": [
+                  "localhost"
+                ],
+                "port": "3000",
+                "path": [
+                  "items",
+                  "1"
+                ]
+              }
+            },
+            "response": []
+          }
+        ]
+      }
+    ]
+  }
+  
