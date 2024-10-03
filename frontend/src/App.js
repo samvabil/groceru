@@ -6,6 +6,7 @@ import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import Inventory from './pages/Inventory';
 import GroceryList from './pages/GroceryList';
+import Recipes from './pages/Recipes';
 
 function App() {
   return (
@@ -15,6 +16,7 @@ function App() {
             <Route path="/" element={<Home />} />  {}
             <Route path="/inventory" element={<Inventory />} />
             <Route path="/grocery-list" element={<GroceryList />} />
+            <Route path="/recipes" element={<Recipes />} />
           </Routes>
         </div>
   );
