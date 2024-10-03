@@ -36,13 +36,17 @@ const Inventory = () => {
   };
 
   const handleSaveEditedItem = async () => {
-    try {
-      const updatedItem = await updateGroceryItem(editingItemId, editedItem);  
-      setGroceryItems(groceryItems.map(item => item.item_id === editingItemId ? updatedItem : item));
-      setEditingItemId(null);  
-      setEditedItem({ item_name: '', category: '', quantity: 1 });
-    } catch (error) {
-      console.error('Error saving item:', error);
+    const updatedItem = {
+      item_name: editedItem.item_name,
+      category: editedItem.category,
+      quantity: editedItem.quantity,
+    };
+  
+    const response = await updateGroceryItem(editingItemId, updatedItem);
+    
+    if (response) {
+      // Update the state or UI as needed
+      console.log('Item updated successfully:', response);
     }
   };
 
