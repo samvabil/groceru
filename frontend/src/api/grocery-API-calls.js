@@ -1,9 +1,9 @@
-const API_URL = 'http://backend:5000/'; //Change based on what is specified in flask
+const API_URL = 'http://localhost:5001/'; //Change based on what is specified in flask
 
 // Fetch groceries (GET request)
-export const getGroceries = async (id) => {
+export const getGroceries = async () => {
   try {
-    const response = await fetch(`${API_URL}items/${id}`);
+    const response = await fetch(`${API_URL}items`);
     if (!response.ok) {
       throw new Error('Failed to fetch groceries');
     }
