@@ -70,7 +70,7 @@ const Inventory = () => {
   return (
     <div className="inventory-container">
       <h1>Pantry Inventory</h1>
-
+  
       {/* Table to display items */}
       <table>
         <thead>
@@ -82,50 +82,57 @@ const Inventory = () => {
           </tr>
         </thead>
         <tbody>
-          {groceryItems.map(item => (
-            <tr key={item.item_id}>
-              {editingItemId === item.item_id ? (
-                <>
-                  <td>
-                    <input
-                      type="text"
-                      value={editedItem.item_name}
-                      onChange={(e) => handleEditedItemChange(e, 'item_name')}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="text"
-                      value={editedItem.category}
-                      onChange={(e) => handleEditedItemChange(e, 'category')}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      type="number"
-                      value={editedItem.quantity}
-                      onChange={(e) => handleEditedItemChange(e, 'quantity')}
-                    />
-                  </td>
-                  <td>
-                    <button onClick={handleSaveEditedItem}>Save</button>
-                    <button onClick={() => setEditingItemId(null)}>Cancel</button>
-                  </td>
-                </>
-              ) : (
-                <>
-                  <td>{item.item_name}</td>
-                  <td>{item.category}</td>
-                  <td>{item.quantity}</td>
-                  <td>
-                    <button onClick={() => handleEditItem(item.item_id)}>Edit</button>
-                    <button onClick={() => handleDeleteItem(item.item_id)}>Delete</button>
-                  </td>
-                </>
-              )}
+          {/* Ensure groceryItems is defined and not empty */}
+          {groceryItems && groceryItems.length > 0 ? (
+            groceryItems.map(item => (
+              <tr key={item.item_id}>
+                {editingItemId === item.item_id ? (
+                  <>
+                    <td>
+                      <input
+                        type="text"
+                        value={editedItem.item_name}
+                        onChange={(e) => handleEditedItemChange(e, 'item_name')}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        value={editedItem.category}
+                        onChange={(e) => handleEditedItemChange(e, 'category')}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        value={editedItem.quantity}
+                        onChange={(e) => handleEditedItemChange(e, 'quantity')}
+                      />
+                    </td>
+                    <td>
+                      <button onClick={handleSaveEditedItem}>Save</button>
+                      <button onClick={() => setEditingItemId(null)}>Cancel</button>
+                    </td>
+                  </>
+                ) : (
+                  <>
+                    <td>{item.item_name}</td>
+                    <td>{item.category}</td>
+                    <td>{item.quantity}</td>
+                    <td>
+                      <button onClick={() => handleEditItem(item.item_id)}>Edit</button>
+                      <button onClick={() => handleDeleteItem(item.item_id)}>Delete</button>
+                    </td>
+                  </>
+                )}
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td colSpan="4">No items found.</td>
             </tr>
-          ))}
-
+          )}
+  
           {/* Add new item row */}
           <tr>
             <td>
@@ -160,6 +167,7 @@ const Inventory = () => {
       </table>
     </div>
   );
+  
 };
 
 export default Inventory;
