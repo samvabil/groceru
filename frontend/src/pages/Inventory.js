@@ -60,7 +60,11 @@ const Inventory = () => {
   };
 
   const handleNewItemChange = (e, field) => {
-    setNewItem({ ...newItem, [field]: e.target.value });
+    const { value } = e.target;
+    setNewItem((prevItem) => ({
+        ...prevItem,
+        [field]: field === 'quantity' ? parseInt(value, 10) : value // Convert quantity to integer
+    }));
   };
 
   const handleEditedItemChange = (e, field) => {
