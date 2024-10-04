@@ -23,6 +23,20 @@ def get_db_connection():
 def home():
     return "Hello, Flask is working!"
 
+# Read all grocery items
+@app.route('/items', methods=['GET'])
+def get_all_items():
+    conn = get_db_connection()
+    items = conn.execute('SELECT * FROM Items').fetchall()  # Fetch all items
+    conn.close()
+
+    if not items:  # Check if the list is empty
+        return create_error_response(404, "No items found.")
+
+    # Convert the fetched items into a list of dictionaries
+    return jsonify([dict(item) for item in items])
+
+
 # Create a new item
 @app.route('/items', methods=['POST'])
 def create_item():
