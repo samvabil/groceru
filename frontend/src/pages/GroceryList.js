@@ -7,18 +7,29 @@ const GroceryList = () => {
     // Selected category
     const [selectedCategory, setSelectedCategory] = useState('All');
 
+    // State to track checked items
+    const [checkedItems, setCheckedItems] = useState({});
+
     // Handler for category selection
     const handleCategoryChange = (event) => {
         setSelectedCategory(event.target.value);
     };
 
-    // This will later be used to retrieve grocery items from a store's API or database here
+    // This will later be used to retrieve grocery items from a store's API or database
     const groceryItems = []; // Placeholder for future data
 
     // Filtered grocery items based on selected category
     const filteredItems = selectedCategory === 'All' 
         ? groceryItems 
         : groceryItems.filter(item => item.category === selectedCategory);
+
+    // Handle checkbox change
+    const handleCheckboxChange = (itemName) => {
+        setCheckedItems((prev) => ({
+            ...prev,
+            [itemName]: !prev[itemName], // Toggle the checked state
+        }));
+    };
 
     return (
         <div className="grocery-list-container">
@@ -40,11 +51,20 @@ const GroceryList = () => {
 
             {/* Displays filtered grocery items */}
             {filteredItems.length > 0 ? (
-                <ul>
+                <div>
                     {filteredItems.map((item, index) => (
-                        <li key={index}>{item.name}</li>
+                        <div key={index} style={{ marginBottom: '5px' }}>
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    checked={!!checkedItems[item.name]} // Convert undefined to false
+                                    onChange={() => handleCheckboxChange(item.name)}
+                                />
+                                {item.name}
+                            </label>
+                        </div>
                     ))}
-                </ul>
+                </div>
             ) : (
                 <p>No items available for this category.</p>
             )}
