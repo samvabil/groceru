@@ -5,7 +5,7 @@ import sqlite3
 from errorhandler import create_error_response, validate_item_data  # Importing the error handler functions
 
 app = Flask(__name__)
-#CORS(app)
+CORS(app)
 
 # In-memory storage for items
 items = {}
@@ -100,4 +100,4 @@ def internal_error(e):
     return create_error_response(500, "An internal server error occurred.")
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=3000)
+    app.run(host='0.0.0.0', port=5000)
