@@ -68,7 +68,11 @@ const Inventory = () => {
   };
 
   const handleEditedItemChange = (e, field) => {
-    setEditedItem({ ...editedItem, [field]: e.target.value });
+    const { value } = e.target;
+    setEditedItem((prevItem) => ({
+      ...prevItem,
+      [field]: field === 'quantity' ? parseInt(value, 10) : value
+    }));
   };
 
   return (
