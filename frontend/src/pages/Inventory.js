@@ -71,7 +71,7 @@ const Inventory = () => {
     const { value } = e.target;
     setEditedItem((prevItem) => ({
       ...prevItem,
-      [field]: field === 'quantity' ? parseInt(value, 10) : value
+      [field]: field === 'quantity' ? parseInt(value, 10) : value // Convert quantity to integer
     }));
   };
 
