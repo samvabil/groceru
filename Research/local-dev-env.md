@@ -57,13 +57,12 @@
 
 - I think we should use Docker for both ease of development and deployment. - Chloe
 
-## Notes on Docker commands
+## Notes on Docker
 
 - to pull containers from dockerhub: 
 
     ```bash
-    docker pull eggsiebacon/frontend:latest
-    docker pull eggsiebacon/backendend:latest
+    docker-compose pull
     ```
 
 - to run both containers: 
@@ -80,24 +79,44 @@
 
 - to stop containers: ^C
 
-- to REBUILD docker image locally after changes: 
+- If you need to make changes to the images:
+    1. Modify docker-compose.yml
+    - Remove 'image: eggsiebacon/frontend:latest' and 'image: eggsiebacon/backendend:latest' and replace with:
 
-    ```bash
-    docker-compose build
-    ```
+        ```bash
+        build: 
+            context: ./frontend 
+            dockerfile: Dockerfile 
+        ```
 
-- to PUSH LOCAL CHANGES to dockerhub (so others can pull)
-- Make sure you have re-built the image with your changes 
+        ```bash
+        build: 
+            context: ./backend
+            dockerfile: Dockerfile 
+        ```
+    2. Delete old containers and images from Docker desktop (can do this in the gui, you have to delete the   container before deleting the image)
 
-    ```bash
-    docker login
-    ```
+    3. Build the images 
 
-    ```bash
-    docker push eggsiebacon/frontend:latest
-    docker push eggsiebacon/backend:latest
-    ```       
+        ```bash
+        build: 
+            docker build -t eggsiebacon/frontend:latest ./frontend
+        ```
+
+        ```bash
+        build: 
+            docker build -t eggsiebacon/backend:latest ./backend
+        ```
+    4. Push to Dockerhub and let the team know so we can get your updated images
     
+        ```bash
+        docker push eggsiebacon/frontend:latest
+        ```
+
+        ```bash
+        docker push eggsiebacon/backendend:latest
+        ```
+
 - to remove all existing containers: 
 
     ```bash
