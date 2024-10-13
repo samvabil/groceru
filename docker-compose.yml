@@ -1,6 +1,7 @@
 services:
   frontend:
     image: eggsiebacon/frontend:latest
+    platform: linux/amd64
     ports:
       - "3000:3000"
     volumes:
@@ -16,11 +17,12 @@ services:
 
   backend:
     image: eggsiebacon/backend:latest
+    platform: linux/amd64
     ports:
       - "5001:5000"
     volumes:
       - ./backend:/app
-      #- ./backend/db:/app/db  # Mount the directory for SQLite
+      - ./backend/database:/app/database
     networks:
       - app-network
     environment:
