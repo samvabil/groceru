@@ -14,3 +14,10 @@ CREATE TABLE Users (
     password_hash TEXT NOT NULL
 );
 
+CREATE TABLE GroceryList (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    item_name TEXT NOT NULL,
+    category TEXT NOT NULL,
+    quantity INTEGER NOT NULL,
+    is_checked BOOLEAN DEFAULT 0
+);
