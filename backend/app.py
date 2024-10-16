@@ -144,7 +144,6 @@ def register_user():
     return jsonify({'message': 'User registered successfully.'}), 201
 
 #Login existing user 
-
 @app.route('/login', methods=['POST'])
 def login_user():
     data = request.json
@@ -160,9 +159,12 @@ def login_user():
     #     session['user_id'] = user['id']  # Store user ID in session
     #     return jsonify({"msg": "Login successful."}), 200
     # return jsonify({"msg": "Bad username or password"}), 401
+    return jsonify({"msg": "Login successful."}), 200
 
 # Error handling for 500 - Internal Server Error
 #-----------------------------------------------------------------------------------------------------
+
+
 @app.errorhandler(500)
 def internal_error(e):
     return create_error_response(500, "An internal server error occurred.")
