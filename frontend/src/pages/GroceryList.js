@@ -36,6 +36,12 @@ const GroceryList = () => {
         }));
     };
 
+    // Dummy function for submit button (currently non-functional)
+    const handleSubmit = (event) => {
+        event.preventDefault();
+        // Future logic to link to inventory file will go here
+    };
+
     return (
         <div className="grocery-list-container">
             <h1>Grocery List</h1>
@@ -80,8 +86,14 @@ const GroceryList = () => {
             ) : (
                 <p>No items available for this category.</p>
             )}
+
+            {/* Submit button - currently not functional */}
+            <button onClick={handleSubmit} style={{ marginTop: '20px' }}>
+                Submit
+            </button>
         </div>
     );
 };
 
 export default GroceryList;
+
