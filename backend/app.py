@@ -1,5 +1,5 @@
 import os
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, session
 from flask_cors import CORS
 import sqlite3
 from bcrypt import hashpw, gensalt
@@ -150,6 +150,8 @@ def login_user():
     username = data.get('username')
     password = data.get('password')
 
+    session['username'] = username
+
     conn = get_db_connection()
     user = conn.execute('SELECT * FROM Users WHERE username = ?', (username,)).fetchone()
     conn.close()
@@ -161,9 +163,14 @@ def login_user():
     # return jsonify({"msg": "Bad username or password"}), 401
     return jsonify({"msg": "Login successful."}), 200
 
+# Logout existing user 
+# include session.pop('username', None)
+
+# SESSION MANAGEMENT 
+app.secret_key = os.urandom(24)
+
 # Error handling for 500 - Internal Server Error
 #-----------------------------------------------------------------------------------------------------
-
 
 @app.errorhandler(500)
 def internal_error(e):
