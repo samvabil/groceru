@@ -3,8 +3,10 @@ CREATE TABLE Items (
     item_name TEXT NOT NULL,
     category TEXT NOT NULL,
     quantity INTEGER NOT NULL,
-    user_id INTEGER
+    user_id INTEGER,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
 );
+
 CREATE TABLE Users (
     user_id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT NOT NULL UNIQUE,
