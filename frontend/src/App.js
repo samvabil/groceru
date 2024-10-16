@@ -8,6 +8,7 @@ import Inventory from './pages/Inventory';
 import GroceryList from './pages/GroceryList';
 import Recipes from './pages/Recipes';
 import Register from './components/Register';
+import Login from './components/Login';
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
             <Route path="/grocery-list" element={<GroceryList />} />
             <Route path="/recipes" element={<Recipes />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/login" element={<Login />} />
           </Routes>
         </div>
   );
