@@ -2,6 +2,7 @@ import os
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 import sqlite3
+from bcrypt import hashpw, gensalt
 from errorhandler import create_error_response, validate_item_data  # Importing the error handler functions
 
 app = Flask(__name__)
@@ -107,6 +108,39 @@ def delete_item(item_id):
     conn.close()
 
     return jsonify({"message": "Item deleted."}), 204
+
+@app.route('/register', methods=['POST'])
+def register_user():
+    data = request.json
+    username = data.get('username')
+    email = data.get('email')
+    password = data.get('password')
+
+    # Basic validation
+    if not username or not email or not password:
+        return jsonify({'error': 'All fields are required.'}), 400
+
+    # Hash the password
+    password_hash = hashpw(password.encode('utf-8'), gensalt())
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    try:
+        # Insert user into the database
+        cursor.execute(
+            'INSERT INTO Users (username, email, password_hash) VALUES (?, ?, ?)',
+            (username, email, password_hash)
+        )
+        conn.commit()
+    except sqlite3.IntegrityError:
+        return jsonify({'error': 'Username or email already exists.'}), 409
+    except sqlite3.Error as e:
+        return jsonify({'error': f'Database error: {str(e)}'}), 500
+    finally:
+        conn.close()
+
+    return jsonify({'message': 'User registered successfully.'}), 201
 
 # Error handling for 500 - Internal Server Error
 @app.errorhandler(500)
