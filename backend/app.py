@@ -109,6 +109,7 @@ def delete_item(item_id):
 
     return jsonify({"message": "Item deleted."}), 204
 
+#Register new user
 @app.route('/register', methods=['POST'])
 def register_user():
     data = request.json
@@ -142,7 +143,26 @@ def register_user():
 
     return jsonify({'message': 'User registered successfully.'}), 201
 
+#Login existing user 
+
+@app.route('/login', methods=['POST'])
+def login_user():
+    data = request.json
+    username = data.get('username')
+    password = data.get('password')
+
+    conn = get_db_connection()
+    user = conn.execute('SELECT * FROM Users WHERE username = ?', (username,)).fetchone()
+    conn.close()
+
+    #ADD WHEN SESSION MANAGEMENT IS IN!! ------------------------------------------------------------
+    # if user and checkpw(password.encode('utf-8'), user['password_hash'].encode('utf-8')):
+    #     session['user_id'] = user['id']  # Store user ID in session
+    #     return jsonify({"msg": "Login successful."}), 200
+    # return jsonify({"msg": "Bad username or password"}), 401
+
 # Error handling for 500 - Internal Server Error
+#-----------------------------------------------------------------------------------------------------
 @app.errorhandler(500)
 def internal_error(e):
     return create_error_response(500, "An internal server error occurred.")
