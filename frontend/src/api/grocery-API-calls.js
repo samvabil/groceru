@@ -74,3 +74,32 @@ export const updateGroceryItem = async (id, updatedItem) => {
     console.error('Error updating grocery item:', error);
   }
 };
+
+export const checkLoginStatus = async () => {
+  try {
+      const response = await fetch('http://localhost:5001/login_status', {
+          method: 'GET',
+          credentials: 'include',  // Include credentials for session management
+          headers: {
+              'Content-Type': 'application/json',
+          },
+      });
+
+      if (response.ok) {  // Check if the response is successful
+          const data = await response.json();
+          if (data.logged_in) {
+              console.log("You are logged in as user ID:", data.user_id);
+              // Handle logged-in user state here (e.g., show user-specific UI)
+          } else {
+              console.log("You are not logged in.");
+              // Handle logged-out state (e.g., redirect to login page)
+          }
+      } else {
+          console.log("Failed to check login status. Status code:", response.status);
+          // Handle non-200 responses here
+      }
+  } catch (error) {
+      console.error("Error checking login status:", error);
+      // Handle errors here
+  }
+};
