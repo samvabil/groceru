@@ -3,7 +3,10 @@ const API_URL = 'http://localhost:5001/'; //Change based on what is specified in
 // Fetch groceries (GET request)
 export const getGroceries = async () => {
   try {
-    const response = await fetch(`${API_URL}items`);
+    const response = await fetch(`${API_URL}items`, { 
+      method: 'GET', 
+      credentials: 'include', 
+    });
     if (!response.ok) {
       throw new Error('Failed to fetch groceries');
     }
@@ -19,6 +22,7 @@ export const addGroceryItem = async (newItem) => {
   try {
     const response = await fetch(`${API_URL}items`, {
       method: 'POST',
+      credentials: 'include', 
       headers: {
         'Content-Type': 'application/json',
       },
@@ -41,6 +45,7 @@ export const deleteGroceryItem = async (id) => {
   try {
     const response = await fetch(`${API_URL}items/${id}`, {
       method: 'DELETE',
+      credentials: 'include', 
     });
 
     if (!response.ok) {
@@ -58,6 +63,7 @@ export const updateGroceryItem = async (id, updatedItem) => {
   try {
     const response = await fetch(`${API_URL}items/${id}`, {
       method: 'PUT',
+      credentials: 'include', 
       headers: {
         'Content-Type': 'application/json',
       },
@@ -79,7 +85,7 @@ export const checkLoginStatus = async () => {
   try {
       const response = await fetch('http://localhost:5001/login_status', {
           method: 'GET',
-          credentials: 'include',  // Include credentials for session management
+          credentials: 'include',
           headers: {
               'Content-Type': 'application/json',
           },
