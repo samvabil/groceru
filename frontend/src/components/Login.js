@@ -20,6 +20,7 @@ const Login = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
+            console.log('Form Data:', formData);
             const response = await axios.post('http://localhost:5001/login', formData, { withCredentials: true });
             if (response.status === 200) {
                 setMessage('Login successful');
