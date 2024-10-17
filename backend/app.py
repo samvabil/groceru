@@ -42,8 +42,9 @@ def home():
 @app.route('/items', methods=['GET'])
 @login_required
 def get_all_items():
+    user_id = session['user_id']
     conn = get_db_connection()
-    items = conn.execute('SELECT * FROM Items').fetchall()  # Fetch all items
+    items = conn.execute('SELECT * FROM Items WHERE user_id = ?', (user_id,)).fetchall()
     conn.close()
 
     if not items:  # Check if the list is empty
@@ -55,7 +56,9 @@ def get_all_items():
 
 # Create a new item
 @app.route('/items', methods=['POST'])
+@login_required
 def create_item():
+    user_id = session['user_id']
     data = request.json
 
     # Validate input using the new error handler
@@ -66,13 +69,13 @@ def create_item():
     # Insert the new item into the database
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute('INSERT INTO Items (item_name, category, quantity) VALUES (?, ?, ?)', 
-                   (data['item_name'], data['category'], data['quantity']))  # Using item_name as specified
+    cursor.execute('INSERT INTO Items (item_name, category, quantity, user_id) VALUES (?, ?, ?, ?)', 
+                   (data['item_name'], data['category'], data['quantity'], user_id))  # Add user_id to the insert
     conn.commit()
     item_id = cursor.lastrowid  # Get the ID of the newly created item
     conn.close()
 
-    return jsonify({"item_id": item_id, "item_name": data['item_name'], "category": data['category'], "quantity": data['quantity']}), 201
+    return jsonify({"item_id": item_id, "item_name": data['item_name'], "category": data['category'], "quantity": data['quantity'], "user_id": user_id}), 201
 
 # Retrieve an item by ID
 @app.route('/items/<int:item_id>', methods=['GET'])
@@ -195,6 +198,14 @@ def logout_user():
     session.pop('user_id', None)
     session.pop('username', None)
     return jsonify({"msg": "Logout successful."}), 200
+
+#test login status
+@app.route('/login_status', methods=['GET'])
+def login_status():
+    if 'user_id' in session:
+        return jsonify({"logged_in": True, "user_id": session['user_id']}), 200
+    else:
+        return jsonify({"logged_in": False}), 200
 
 # Error handling for 500 - Internal Server Error
 @app.errorhandler(500)
