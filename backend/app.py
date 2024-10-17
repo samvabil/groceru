@@ -10,7 +10,7 @@ app = Flask(__name__)
 CORS(app, resources={r"/*": {"origins": "http://localhost:3000"}}, supports_credentials=True)
 
 # SESSION MANAGEMENT 
-app.secret_key = os.urandom(24)
+app.secret_key = 'dev_secret_key' #os.urandom(24) #change #change
 
 items = {}
 item_id_counter = 1  # To keep track of item IDs
