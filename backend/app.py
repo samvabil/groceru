@@ -130,7 +130,17 @@ def update_item(item_id):
 @app.route('/items/<int:item_id>', methods=['DELETE'])
 @login_required
 def delete_item(item_id):
+    user_id = session['user_id']  # Get the current user's ID
     conn = get_db_connection()
+
+    # Check if the item belongs to the current user
+    item = conn.execute('SELECT * FROM Items WHERE item_id = ? AND user_id = ?', (item_id, user_id)).fetchone()
+    
+    if item is None:
+        conn.close()
+        return create_error_response(404, "Item not found or unauthorized to delete.")
+
+    # Proceed to delete the item
     conn.execute('DELETE FROM Items WHERE item_id = ?', (item_id,))
     conn.commit()
     conn.close()
