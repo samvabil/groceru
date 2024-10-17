@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import Logout from './Logout';
 
 const Navbar = () => {
   return (
@@ -11,6 +12,7 @@ const Navbar = () => {
         <li><Link to="/recipes">Recipes</Link></li>
         <li><Link to="/register">Register</Link></li>
         <li><Link to="/login">Log In</Link></li>
+        <li><Logout /></li>
       </ul>
     </nav>
   );
