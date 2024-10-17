@@ -1,22 +1,17 @@
 import React from 'react';
+import { Logout } from '/src/api/grocery-API-calls'; // Adjust the import path as necessary
 
-const Logout = () => {
+const LogoutButton = () => {
     const handleLogout = async () => {
         try {
-            const response = await fetch('http://localhost:5001/logout', {
-                method: 'POST',
-                credentials: 'include', // Include credentials for session cookies
-            });
-
-            if (response.ok) {
-                // Handle successful logout (e.g., redirect to login page or show a success message)
-                window.location.href = '/login'; // Redirect to login page
-            } else {
-                // Handle errors (e.g., show an error message)
-                console.error('Logout failed.');
-            }
+            const response = await Logout(); // Call your logout function here
+             if (response.ok) {
+                 window.location.href = 'http://localhost:3000/login'; // Redirecting to login page after logout
+             } else {
+                 console.error('Logout failed.');
+             }
         } catch (error) {
-            console.error('An error occurred while logging out:', error);
+            console.error('Error logging out:', error);
         }
     };
 
@@ -27,4 +22,4 @@ const Logout = () => {
     );
 };
 
-export default Logout;
+export default LogoutButton;

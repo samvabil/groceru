@@ -109,3 +109,22 @@ export const checkLoginStatus = async () => {
       // Handle errors here
   }
 };
+
+export const Logout = async () => {
+  try {
+      const response = await fetch(`${API_URL}logout`, {
+          method: 'POST',
+          credentials: 'include', // Include credentials for session cookies
+      });
+
+      if (response.ok) {
+          // Handle successful logout (e.g., redirect to login page or show a success message)
+          window.location.href = 'http://localhost:3000/login'; // Redirect to login page
+      } else {
+          // Handle errors (e.g., show an error message)
+          console.error('Logout failed.');
+      }
+  } catch (error) {
+      console.error('An error occurred while logging out:', error);
+  }
+};
