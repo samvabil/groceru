@@ -95,6 +95,7 @@ def get_item(item_id):
 @login_required
 def update_item(item_id):
     data = request.json
+    user_id = session['user_id']  # Get the user ID from the session
 
     # Validate input using the new error handler
     error_response = validate_item_data(data)
@@ -110,14 +111,20 @@ def update_item(item_id):
 
     # Update the item's fields if they are provided in the request
     conn.execute('UPDATE Items SET item_name = ?, category = ?, quantity = ? WHERE item_id = ?', 
-                 (data.get('item_name', item['item_name']),  # Changed to item_name
+                 (data.get('item_name', item['item_name']), 
                   data.get('category', item['category']), 
                   data.get('quantity', item['quantity']), 
                   item_id))
     conn.commit()
     conn.close()
 
-    return jsonify({"item_id": item_id, "item_name": data.get('item_name', item['item_name']), "category": data.get('category', item['category']), "quantity": data.get('quantity', item['quantity'])})
+    return jsonify({
+        "item_id": item_id,
+        "item_name": data.get('item_name', item['item_name']),
+        "category": data.get('category', item['category']),
+        "quantity": data.get('quantity', item['quantity']),
+        "user_id": user_id  # Include user_id in the response for confirmation
+    })
 
 # Delete an item by ID
 @app.route('/items/<int:item_id>', methods=['DELETE'])
