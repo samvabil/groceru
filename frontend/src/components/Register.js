@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import axios from 'axios';
 
 const Register = () => {
     const [formData, setFormData] = useState({
@@ -21,19 +20,25 @@ const Register = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            const response = await axios.post('http://localhost:5001/register', formData);  // Adjust the URL to match your backend
+            const response = await fetch('http://localhost:5001/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData),
+            });
+
             if (response.status === 201) {
                 setMessage('User registered successfully!');
+            } else {
+                const errorData = await response.json();
+                setMessage(errorData.error || 'An error occurred. Please try again.');
             }
         } catch (error) {
-            if (error.response) {
-                setMessage(error.response.data.error);
-            } else {
-                setMessage('An error occurred. Please try again.');
-            }
+            setMessage('An error occurred. Please try again.');
         }
     };
-
+    
     return (
         <div>
             <h2>Register</h2>
