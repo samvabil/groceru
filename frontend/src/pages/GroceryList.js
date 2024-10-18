@@ -15,8 +15,13 @@ const GroceryList = () => {
         setSelectedCategory(event.target.value);
     };
 
-    // This will later be used to retrieve grocery items from a store's API or database
-    const groceryItems = []; // Placeholder for future data
+    // Placeholder for future data
+    const groceryItems = [
+        { name: 'Apples', category: 'Produce' },
+        { name: 'Milk', category: 'Dairy' },
+        { name: 'Bread', category: 'Grains' },
+        { name: 'Frozen Peas', category: 'Frozen Foods' },
+    ];
 
     // Filtered grocery items based on selected category
     const filteredItems = selectedCategory === 'All' 
@@ -29,6 +34,12 @@ const GroceryList = () => {
             ...prev,
             [itemName]: !prev[itemName], // Toggle the checked state
         }));
+    };
+
+    // Dummy function for submit button (currently non-functional)
+    const handleSubmit = (event) => {
+        event.preventDefault();
+        // Future logic to link to inventory file will go here
     };
 
     return (
@@ -53,7 +64,14 @@ const GroceryList = () => {
             {filteredItems.length > 0 ? (
                 <div>
                     {filteredItems.map((item, index) => (
-                        <div key={index} style={{ marginBottom: '5px' }}>
+                        <div 
+                            key={index} 
+                            style={{ 
+                                marginBottom: '5px',
+                                textDecoration: checkedItems[item.name] ? 'line-through' : 'none', // Strike-through when checked
+                                color: checkedItems[item.name] ? 'gray' : 'black' // Gray out when checked
+                            }}
+                        >
                             <label>
                                 <input
                                     type="checkbox"
@@ -68,8 +86,14 @@ const GroceryList = () => {
             ) : (
                 <p>No items available for this category.</p>
             )}
+
+            {/* Submit button - currently not functional */}
+            <button onClick={handleSubmit} style={{ marginTop: '20px' }}>
+                Submit
+            </button>
         </div>
     );
 };
 
 export default GroceryList;
+
