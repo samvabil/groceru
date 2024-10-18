@@ -1,9 +1,10 @@
-const API_URL = 'http://localhost:5001/'; //Change based on what is specified in flask
+const BACK_URL = 'http://localhost:5001/';
+const FRONT_URL= 'http://localhost:3000/';
 
 // Fetch groceries (GET request)
 export const getGroceries = async () => {
   try {
-    const response = await fetch(`${API_URL}items`, { 
+    const response = await fetch(`${BACK_URL}items`, { 
       method: 'GET', 
       credentials: 'include', 
     });
@@ -20,7 +21,7 @@ export const getGroceries = async () => {
 // Add a new grocery item (POST request)
 export const addGroceryItem = async (newItem) => {
   try {
-    const response = await fetch(`${API_URL}items`, {
+    const response = await fetch(`${BACK_URL}items`, {
       method: 'POST',
       credentials: 'include', 
       headers: {
@@ -43,7 +44,7 @@ export const addGroceryItem = async (newItem) => {
 // Delete a grocery item (DELETE request)
 export const deleteGroceryItem = async (id) => {
   try {
-    const response = await fetch(`${API_URL}items/${id}`, {
+    const response = await fetch(`${BACK_URL}items/${id}`, {
       method: 'DELETE',
       credentials: 'include', 
     });
@@ -59,16 +60,16 @@ export const deleteGroceryItem = async (id) => {
   }
 };
 
-// Update an inventory item
+// Update an inventory item (PUT)
 export const updateGroceryItem = async (id, updatedItem) => {
   try {
-    const response = await fetch(`${API_URL}items/${id}`, {
+    const response = await fetch(`${BACK_URL}items/${id}`, {
       method: 'PUT',
       credentials: 'include', 
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(updatedItem), // Send the updated item data
+      body: JSON.stringify(updatedItem), 
     });
 
     if (!response.ok) {
@@ -76,16 +77,80 @@ export const updateGroceryItem = async (id, updatedItem) => {
     }
 
     const data = await response.json();
-    return data; // Return the updated item data
+    return data; 
   } catch (error) {
     console.error('Error updating grocery item:', error);
   }
 };
 
-//check login status for debugging
+// Register new user
+export const register = async (formData) => {
+  try {
+      const response = await fetch(`${BACK_URL}register`, {
+          method: 'POST',
+          headers: {
+              'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(formData),
+      });
+
+      if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || 'Registration failed');
+      }
+
+      window.location.href = `${FRONT_URL}login`; //route user to login on registration
+      return response.json(); 
+  } catch (error) {
+      throw error;
+  }
+};
+
+// Log in user
+export const login = async (formData) => {
+  try {
+      const response = await fetch(`${BACK_URL}login`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+              'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(formData),
+      });
+
+      if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || 'Login failed');
+      }
+      window.location.href = `${FRONT_URL}home`; //route user to home page on login
+      return response.json();
+  } catch (error) {
+      throw error;
+  }
+};
+
+// Logout logged in user
+export const Logout = async () => {
+  try {
+      const response = await fetch(`${BACK_URL}logout`, {
+          method: 'POST',
+          credentials: 'include', 
+      });
+
+      if (response.ok) {
+          window.location.href = `${FRONT_URL}`; //route user to landing page on logout
+      } else {
+          console.error('Logout failed.');
+      }
+  } catch (error) {
+      console.error('An error occurred while logging out:', error);
+  }
+};
+
+// Check login status for debugging
 export const checkLoginStatus = async () => {
   try {
-      const response = await fetch('http://localhost:5001/login_status', {
+      const response = await fetch(`${BACK_URL}login_status`, {
           method: 'GET',
           credentials: 'include',
           headers: {
@@ -105,22 +170,5 @@ export const checkLoginStatus = async () => {
       }
   } catch (error) {
       console.error("Error checking login status:", error);
-  }
-};
-
-export const Logout = async () => {
-  try {
-      const response = await fetch(`${API_URL}logout`, {
-          method: 'POST',
-          credentials: 'include', 
-      });
-
-      if (response.ok) {
-          window.location.href = 'http://localhost:3000/'; 
-      } else {
-          console.error('Logout failed.');
-      }
-  } catch (error) {
-      console.error('An error occurred while logging out:', error);
   }
 };

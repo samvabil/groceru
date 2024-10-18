@@ -30,7 +30,7 @@ def login_required(f):
         if 'user_id' not in session:
             return jsonify({"error": "Unauthorized access. Please log in."}), 401
         return f(*args, **kwargs)
-    wrap.__name__ = f.__name__  # Required to avoid Flask route issues
+    wrap.__name__ = f.__name__ 
     return wrap
 
 #Test root route

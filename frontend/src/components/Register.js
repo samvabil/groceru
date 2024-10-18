@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-
+import { register } from '/src/api/grocery-API-calls.js';
 const Register = () => {
     const [formData, setFormData] = useState({
         username: '',
@@ -20,22 +20,11 @@ const Register = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            const response = await fetch('http://localhost:5001/register', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(formData),
-            });
-
-            if (response.status === 201) {
-                setMessage('User registered successfully!');
-            } else {
-                const errorData = await response.json();
-                setMessage(errorData.error || 'An error occurred. Please try again.');
-            }
+            console.log('Form Data:', formData);
+            await register(formData);
+            setMessage('User registered successfully!');
         } catch (error) {
-            setMessage('An error occurred. Please try again.');
+            setMessage(error.message || 'An error occurred. Please try again.');
         }
     };
     
