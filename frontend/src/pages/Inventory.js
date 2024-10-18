@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getGroceries, addGroceryItem, deleteGroceryItem, updateGroceryItem } from '/src/api/grocery-API-calls';
+import { getGroceries, addGroceryItem, deleteGroceryItem, updateGroceryItem, checkLoginStatus } from '/src/api/grocery-API-calls';
 
 const Inventory = () => {
   const [groceryItems, setGroceryItems] = useState([]); 
@@ -7,6 +7,7 @@ const Inventory = () => {
   const [editingItemId, setEditingItemId] = useState(null); 
   const [editedItem, setEditedItem] = useState({ item_name: '', category: '', quantity: 1 }); 
   useEffect(() => {
+    checkLoginStatus();
     fetchItems();
   }, []);
 
