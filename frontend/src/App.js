@@ -17,7 +17,7 @@ function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false); 
   return (
         <div>
-          {isLoggedIn ? <Navbar /> : <PublicNavBar />}
+          {isLoggedIn ? <Navbar setIsLoggedIn={setIsLoggedIn} /> : <PublicNavBar />} 
           <Routes>
             <Route path="/" element={<LandingPage />} />  {}
             <Route path="/home" element={<Home />} />
