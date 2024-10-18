@@ -1,11 +1,12 @@
 import React from 'react';
 import { Logout } from '/src/api/grocery-API-calls';
 
-const LogoutButton = () => {
+const LogoutButton = ({ setIsLoggedIn }) => {
     const handleLogout = async () => {
         try {
             const response = await Logout();
              if (response.ok) {
+                setIsLoggedIn(false);
                 console.error('Logout succeeded.');
              } else {
                  console.error('Logout failed.');
