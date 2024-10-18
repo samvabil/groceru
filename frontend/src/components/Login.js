@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 
-const Login = () => {
+const Login = ({ setIsLoggedIn }) => {
     const [formData, setFormData] = useState({
         username: '',
         password: ''
@@ -23,6 +23,7 @@ const Login = () => {
             console.log('Form Data:', formData);
             const response = await axios.post('http://localhost:5001/login', formData, { withCredentials: true });
             if (response.status === 200) {
+                setIsLoggedIn(true);
                 setMessage('Login successful');
             }
         } catch (error) {
