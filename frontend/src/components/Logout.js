@@ -1,12 +1,13 @@
 import React from 'react';
-import { Logout } from '/src/api/grocery-API-calls'; // Adjust the import path as necessary
+import { Logout } from '/src/api/grocery-API-calls';
 
-const LogoutButton = () => {
+const LogoutButton = ({ setIsLoggedIn }) => {
     const handleLogout = async () => {
         try {
-            const response = await Logout(); // Call your logout function here
+            const response = await Logout();
              if (response.ok) {
-                 window.location.href = 'http://localhost:3000/login'; // Redirecting to login page after logout
+                setIsLoggedIn(false);
+                console.error('Logout succeeded.');
              } else {
                  console.error('Logout failed.');
              }

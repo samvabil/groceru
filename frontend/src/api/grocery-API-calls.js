@@ -59,6 +59,7 @@ export const deleteGroceryItem = async (id) => {
   }
 };
 
+// Update an inventory item
 export const updateGroceryItem = async (id, updatedItem) => {
   try {
     const response = await fetch(`${API_URL}items/${id}`, {
@@ -81,6 +82,7 @@ export const updateGroceryItem = async (id, updatedItem) => {
   }
 };
 
+//check login status for debugging
 export const checkLoginStatus = async () => {
   try {
       const response = await fetch('http://localhost:5001/login_status', {
@@ -91,22 +93,18 @@ export const checkLoginStatus = async () => {
           },
       });
 
-      if (response.ok) {  // Check if the response is successful
+      if (response.ok) { 
           const data = await response.json();
           if (data.logged_in) {
               console.log("You are logged in as user ID:", data.user_id);
-              // Handle logged-in user state here (e.g., show user-specific UI)
           } else {
               console.log("You are not logged in.");
-              // Handle logged-out state (e.g., redirect to login page)
           }
       } else {
           console.log("Failed to check login status. Status code:", response.status);
-          // Handle non-200 responses here
       }
   } catch (error) {
       console.error("Error checking login status:", error);
-      // Handle errors here
   }
 };
 
@@ -114,14 +112,12 @@ export const Logout = async () => {
   try {
       const response = await fetch(`${API_URL}logout`, {
           method: 'POST',
-          credentials: 'include', // Include credentials for session cookies
+          credentials: 'include', 
       });
 
       if (response.ok) {
-          // Handle successful logout (e.g., redirect to login page or show a success message)
-          window.location.href = 'http://localhost:3000/login'; // Redirect to login page
+          window.location.href = 'http://localhost:3000/'; 
       } else {
-          // Handle errors (e.g., show an error message)
           console.error('Logout failed.');
       }
   } catch (error) {
