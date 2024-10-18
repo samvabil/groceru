@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import { login } from '/src/api/grocery-API-calls.js';
 
 const Login = ({ setIsLoggedIn }) => {
     const [formData, setFormData] = useState({
@@ -17,28 +17,22 @@ const Login = ({ setIsLoggedIn }) => {
     };
 
     // Handle form submission
-    const handleSubmit = async (e) => {
+    const handleLogin = async (e) => {
         e.preventDefault();
         try {
             console.log('Form Data:', formData);
-            const response = await axios.post('http://localhost:5001/login', formData, { withCredentials: true });
-            if (response.status === 200) {
-                setIsLoggedIn(true);
-                setMessage('Login successful');
-            }
+            await login(formData);
+            setIsLoggedIn(true);
+            setMessage('Login successful');
         } catch (error) {
-            if (error.response) {
-                setMessage(error.response.data.error);
-            } else {
-                setMessage('An error occurred. Please try again.');
-            }
+            setMessage(error.message || 'An error occurred. Please try again.');
         }
     };
 
     return (
         <div>
             <h2>Login</h2>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleLogin}>
                 <div>
                     <label>Username:</label>
                     <input 
