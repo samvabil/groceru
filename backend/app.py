@@ -197,13 +197,12 @@ def login_user():
         user_id = user['user_id']  # Access user ID
         password_hash = user['password_hash']  # Access password hash
 
-        # Convert the password hash to bytes if necessary
         if isinstance(password_hash, str):
             password_hash = password_hash.encode('utf-8')  # Convert to bytes
 
         # Check the password
         if checkpw(password.encode('utf-8'), password_hash):
-            print(user)  # Debug: Print user data
+            print(user) 
             session['user_id'] = user_id  # Store user ID in session
             session['username'] = username  # Optionally store username
             return jsonify({"msg": "Login successful."}), 200
