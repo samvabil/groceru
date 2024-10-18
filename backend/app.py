@@ -34,7 +34,7 @@ def login_required(f):
     return wrap
 
 #Test root route
-@app.route('/')
+@app.route('/home')
 def home():
     return "Hello, Flask is working!"
 
