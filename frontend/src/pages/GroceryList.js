@@ -1,99 +1,61 @@
 import React, { useState } from 'react';
+import GroceryForm from './GroceryForm';
 
 const GroceryList = () => {
-    // Categories
-    const categories = ['All', 'Produce', 'Dairy', 'Grains', 'Frozen Foods'];
-    
-    // Selected category
-    const [selectedCategory, setSelectedCategory] = useState('All');
+    const [isFormVisible, setIsFormVisible] = useState(false); // State to control form visibility
+    const [groceryItems, setGroceryItems] = useState([]); // State to store grocery items
 
-    // State to track checked items
-    const [checkedItems, setCheckedItems] = useState({});
-
-    // Handler for category selection
-    const handleCategoryChange = (event) => {
-        setSelectedCategory(event.target.value);
+    // Toggle the visibility of the form
+    const toggleForm = () => {
+        setIsFormVisible(!isFormVisible);
     };
 
-    // Placeholder for future data
-    const groceryItems = [
-        { name: 'Apples', category: 'Produce' },
-        { name: 'Milk', category: 'Dairy' },
-        { name: 'Bread', category: 'Grains' },
-        { name: 'Frozen Peas', category: 'Frozen Foods' },
-    ];
-
-    // Filtered grocery items based on selected category
-    const filteredItems = selectedCategory === 'All' 
-        ? groceryItems 
-        : groceryItems.filter(item => item.category === selectedCategory);
-
-    // Handle checkbox change
-    const handleCheckboxChange = (itemName) => {
-        setCheckedItems((prev) => ({
-            ...prev,
-            [itemName]: !prev[itemName], // Toggle the checked state
-        }));
-    };
-
-    // Dummy function for submit button (currently non-functional)
-    const handleSubmit = (event) => {
-        event.preventDefault();
-        // Future logic to link to inventory file will go here
+    // Handle form submission from GroceryForm
+    const handleFormSubmit = (items) => {
+        setGroceryItems(items); // Update grocery items state
+        setIsFormVisible(false); // Hide the form
     };
 
     return (
-        <div className="grocery-list-container">
+        <div className="grocery-list-container" style={{ padding: '20px', position: 'relative', height: '100vh' }}>
             <h1>Grocery List</h1>
+            <p>Grocery Items</p>
+            <ul>
+                {groceryItems.length > 0 ? (
+                    groceryItems.map(item => (
+                        <li key={item.item_id}>
+                            {item.item_name} - {item.category} - {item.quantity}
+                        </li>
+                    ))
+                ) : (
+                    <li>No items found.</li>
+                )}
+            </ul>
 
-            {/* Dropdown for selecting category */}
-            <label htmlFor="category-select">Select Category:</label>
-            <select 
-                id="category-select" 
-                value={selectedCategory} 
-                onChange={handleCategoryChange}
-            >
-                {categories.map(category => (
-                    <option key={category} value={category}>
-                        {category}
-                    </option>
-                ))}
-            </select>
-
-            {/* Displays filtered grocery items */}
-            {filteredItems.length > 0 ? (
-                <div>
-                    {filteredItems.map((item, index) => (
-                        <div 
-                            key={index} 
-                            style={{ 
-                                marginBottom: '5px',
-                                textDecoration: checkedItems[item.name] ? 'line-through' : 'none', // Strike-through when checked
-                                color: checkedItems[item.name] ? 'gray' : 'black' // Gray out when checked
-                            }}
-                        >
-                            <label>
-                                <input
-                                    type="checkbox"
-                                    checked={!!checkedItems[item.name]} // Convert undefined to false
-                                    onChange={() => handleCheckboxChange(item.name)}
-                                />
-                                {item.name}
-                            </label>
-                        </div>
-                    ))}
-                </div>
-            ) : (
-                <p>No items available for this category.</p>
+            {/* Expandable form view */}
+            {isFormVisible && (
+                <GroceryForm onSubmit={handleFormSubmit} />
             )}
 
-            {/* Submit button - currently not functional */}
-            <button onClick={handleSubmit} style={{ marginTop: '20px' }}>
-                Submit
+            {/* Button to toggle the form visibility, positioned at bottom right */}
+            <button 
+                onClick={toggleForm} 
+                style={{
+                    position: 'absolute', 
+                    bottom: '20px', 
+                    right: '20px', 
+                    backgroundColor: '#4CAF50', // Green background
+                    color: 'white', // White text
+                    padding: '10px 20px', // Padding for button
+                    border: 'none', // No border
+                    borderRadius: '5px', // Rounded corners
+                    cursor: 'pointer', // Pointer cursor on hover
+                }}
+            >
+                {isFormVisible ? 'Hide Form' : 'Add Item'}
             </button>
         </div>
     );
 };
 
 export default GroceryList;
-
