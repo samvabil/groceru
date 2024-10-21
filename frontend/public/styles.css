@@ -70,6 +70,10 @@ body {
     background-color: #1F3A2A;
     color:#F5F5F5;
 }
+.public-nav button:hover {
+    cursor:pointer;
+    background-color: #375e47;
+}
 
 .public-actions { 
     width: 15%; 
@@ -115,7 +119,7 @@ body {
     width:120px;
 }
 .landing-info-container {
-    position: relative; /* Keep it relative to allow absolute children */
+    position: relative;
     width: 100%; 
     height: auto;
 }
@@ -129,7 +133,7 @@ body {
     width: 70%;
     height: 497px;
     left: 0px;
-    top: 20px; /* Adjusted top value to move it closer */
+    top: 20px;
     background-color: #1F3A2A;
 }
 .about-photo {
@@ -137,7 +141,7 @@ body {
     width: 500px;
     height: 500px;
     right:0;
-    top: 50px; /* Adjusted top value to align closer */
+    top: 50px;
 }
 .about-photo img {
     width: 100%; 
@@ -153,6 +157,71 @@ body {
 .about-text p {
     font-size: 25px;
     text-align:justify;
+}
+/*************************************************************/
+/******************Login page styling ************************/
+.login-wrapper { 
+    display: flex;
+    justify-content: center;
+    background-color: #E9E8DF;
+    height: 89.5vh; 
+}
+.login-container { 
+    text-align: left;
+    max-width: 90%;
+    width: 40%;
+    height: 55%;
+    padding: 40px;
+    margin-top: 70px;
+    font-family: "Maitree", serif;
+    border-radius: 10px;
+    background-color: #F5F5F5;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+.login-container label {
+    display: block;     
+    margin-bottom: 5px; 
+    font-weight: 600;
+}
+
+.login-container div {
+    margin-bottom: 15px;
+}
+
+.login-container input {
+    width: 100%;      
+    padding: 8px;          
+    box-sizing: border-box; 
+    border-radius: 10px;
+}
+.login-container button { 
+    margin-top:15px;
+    margin-bottom: 10px;
+    width: 100%; 
+    font-family: "Maitree", serif;
+    font-weight: 900;
+    font-size: 18px;
+    background-color: #1F3A2A;
+    color:#F5F5F5;
+    border-radius: 10px;
+    border: none;
+}
+.login-container button:hover {
+    cursor:pointer;
+    background-color: #375e47;
+}
+.forgot-pword { 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+.forgot-pword a{ 
+    color: black;
+    font-weight: 500;
+}
+.forgot-pword a:hover{ 
+    color: #375e47;
 }
 /*************************************************************/
 
