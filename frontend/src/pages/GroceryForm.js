@@ -49,10 +49,34 @@ const GroceryForm = ({ onSubmit }) => {
       return;
     }
 
-    const newItemToAdd = { ...newItem, item_id: groceryItems.length + 1, quantity: parseInt(newItem.quantity) };
-    setGroceryItems([...groceryItems, newItemToAdd]);
+    const newItemToAdd = {
+      ...newItem,
+      item_id: groceryItems.length + 1,
+      quantity: parseInt(newItem.quantity),
+    };
+
+    setGroceryItems((prevItems) => [...prevItems, newItemToAdd]);
     setNewItem({ item_name: '', category: '', quantity: '' });
     setErrorMessage('');
+  };
+
+  // Delete item from the grocery list
+  const handleDeleteItem = (itemId) => {
+    setGroceryItems(groceryItems.filter(item => item.item_id !== itemId));
+  };
+
+  // Increase item quantity
+  const handleIncreaseQuantity = (itemId) => {
+    setGroceryItems(groceryItems.map(item => 
+      item.item_id === itemId ? { ...item, quantity: item.quantity + 1 } : item
+    ));
+  };
+
+  // Decrease item quantity
+  const handleDecreaseQuantity = (itemId) => {
+    setGroceryItems(groceryItems.map(item => 
+      item.item_id === itemId ? { ...item, quantity: Math.max(item.quantity - 1, 0) } : item
+    ));
   };
 
   // Handle form submission
@@ -63,8 +87,9 @@ const GroceryForm = ({ onSubmit }) => {
 
   return (
     <div className="grocery-form-container" style={{ position: 'absolute', bottom: '20px', right: '20px', backgroundColor: '#fff', padding: '20px', boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)' }}>
-      <h1>Grocery List</h1>
-      {errorMessage && <div className="error-message">{errorMessage}</div>}
+      <h1> Add items to your List</h1>
+      {errorMessage && <div className="error-message" style={{ color: 'red' }}>{errorMessage}</div>}
+
       <table>
         <thead>
           <tr>
@@ -80,7 +105,15 @@ const GroceryForm = ({ onSubmit }) => {
               <tr key={item.item_id}>
                 <td>{item.item_name}</td>
                 <td>{item.category}</td>
-                <td>{item.quantity}</td>
+                <td>
+  <button onClick={() => handleDecreaseQuantity(item.item_id)}>-</button>
+  <span style={{ margin: '0 10px' }}>{item.quantity}</span>
+  <button onClick={() => handleIncreaseQuantity(item.item_id)}>+</button>
+</td>
+
+                <td>
+                  <button onClick={() => handleDeleteItem(item.item_id)}>Delete</button>
+                </td>
               </tr>
             ))
           ) : (
@@ -89,6 +122,7 @@ const GroceryForm = ({ onSubmit }) => {
             </tr>
           )}
 
+          {/* Input row for adding new items */}
           <tr>
             <td>
               <input
