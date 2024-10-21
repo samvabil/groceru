@@ -30,32 +30,37 @@ const Login = ({ setIsLoggedIn }) => {
     };
 
     return (
-        <div>
-            <h2>Login</h2>
-            <form onSubmit={handleLogin}>
-                <div>
-                    <label>Username:</label>
-                    <input 
-                        type="text" 
-                        name="username" 
-                        value={formData.username} 
-                        onChange={handleChange} 
-                        required 
-                    />
-                </div>
-                <div>
-                    <label>Password:</label>
-                    <input 
-                        type="password" 
-                        name="password" 
-                        value={formData.password} 
-                        onChange={handleChange} 
-                        required 
-                    />
-                </div>
-                <button type="submit">Login</button>
-            </form>
-            {message && <p>{message}</p>}
+        <div className="login-wrapper">
+            <div className="login-container">
+                <h2>Log in</h2>
+                <form onSubmit={handleLogin}>
+                    <div>
+                        <label>Username</label>
+                        <input 
+                            type="text" 
+                            name="username" 
+                            value={formData.username} 
+                            onChange={handleChange} 
+                            required 
+                        />
+                    </div>
+                    <div>
+                        <label>Password</label>
+                        <input 
+                            type="password" 
+                            name="password" 
+                            value={formData.password} 
+                            onChange={handleChange} 
+                            required 
+                        />
+                    </div>
+                    <button type="submit">Log in</button>
+                    <div className="forgot-pword">
+                        <a href="#">Forgot Password?</a>
+                    </div>
+                </form>
+                {message && <p>{message}</p>}
+            </div>
         </div>
     );
 };

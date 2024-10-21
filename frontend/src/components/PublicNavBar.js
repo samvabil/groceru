@@ -8,7 +8,7 @@ function PublicNavbar() {
       <nav>
         <div className="logo"><h1>GrocerU</h1></div>
         <div className="public-actions">
-        <button onClick={() => navigate('/login')}>Login</button>
+        <button onClick={() => navigate('/login')}>Log in</button>
           <button onClick={() => navigate('/register')}>Register</button>
         </div>
       </nav>
