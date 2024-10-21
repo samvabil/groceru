@@ -1,14 +1,18 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 function PublicNavbar() {
+  const navigate = useNavigate();
   return (
-    <nav>
-      <ul>
-        <li><Link to="/login">Login</Link></li>
-        <li><Link to="/register">Register</Link></li>
-      </ul>
-    </nav>
+    <div className="public-nav">
+      <nav>
+        <div className="logo"><h1>GrocerU</h1></div>
+        <div className="public-actions">
+        <button onClick={() => navigate('/login')}>Login</button>
+          <button onClick={() => navigate('/register')}>Register</button>
+        </div>
+      </nav>
+    </div>
   );
 }
 
