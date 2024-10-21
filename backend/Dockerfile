@@ -6,6 +6,7 @@ FROM python:3.10
 ENV PYTHONDONTWRITEBYTECODE 1
 ENV PYTHONUNBUFFERED 1
 ENV FLASK_ENV development
+ENV FLASK_APP app.py
 
 # Set the working directory inside the container
 WORKDIR /app
