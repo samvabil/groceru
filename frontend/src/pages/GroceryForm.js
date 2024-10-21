@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import { addGroceryItem } from '/src/api/grocerylist-API-calls';
 
-const GroceryForm = ({ onSubmit }) => {
-  const [groceryItems, setGroceryItems] = useState([]); // State to store grocery items
+const GroceryForm = () => {
+  const [groceryItems, setGroceryItems] = useState([]);
   const [newItem, setNewItem] = useState({ item_name: '', category: '', quantity: '' });
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -37,11 +38,11 @@ const GroceryForm = ({ onSubmit }) => {
     if (!Number.isInteger(parseInt(newItem.quantity)) || parseInt(newItem.quantity) <= 0) {
       return "🌟 Please enter a positive quantity. Let's keep it cheerful! 🥳";
     }
-    
+
     return null;
   };
 
-  // Add new item to the grocery list
+  // Add new item to the local state
   const handleAddItem = () => {
     const error = validateNewItem();
     if (error) {
@@ -49,54 +50,41 @@ const GroceryForm = ({ onSubmit }) => {
       return;
     }
 
-    const newItemToAdd = {
-      ...newItem,
-      item_id: groceryItems.length + 1,
-      quantity: parseInt(newItem.quantity),
+    const newItemToAdd = { 
+      ...newItem, 
+      item_id: groceryItems.length + 1, 
+      quantity: parseInt(newItem.quantity) 
     };
-
-    setGroceryItems((prevItems) => [...prevItems, newItemToAdd]);
+    setGroceryItems([...groceryItems, newItemToAdd]);
     setNewItem({ item_name: '', category: '', quantity: '' });
     setErrorMessage('');
   };
 
-  // Delete item from the grocery list
-  const handleDeleteItem = (itemId) => {
-    setGroceryItems(groceryItems.filter(item => item.item_id !== itemId));
-  };
-
-  // Increase item quantity
-  const handleIncreaseQuantity = (itemId) => {
-    setGroceryItems(groceryItems.map(item => 
-      item.item_id === itemId ? { ...item, quantity: item.quantity + 1 } : item
-    ));
-  };
-
-  // Decrease item quantity
-  const handleDecreaseQuantity = (itemId) => {
-    setGroceryItems(groceryItems.map(item => 
-      item.item_id === itemId ? { ...item, quantity: Math.max(item.quantity - 1, 0) } : item
-    ));
-  };
-
   // Handle form submission
-  const handleSubmit = () => {
-    onSubmit(groceryItems); // Pass items to parent component
-    setGroceryItems([]); // Clear items
+  const handleSubmit = async () => {
+    try {
+      // Send each item to the grocery database
+      for (const item of groceryItems) {
+        await addGroceryItem(item);
+      }
+      setGroceryItems([]); // Clear items after submission
+      alert("Grocery items submitted successfully!");
+    } catch (error) {
+      console.error('Error submitting items:', error);
+      alert("There was an error submitting your grocery items.");
+    }
   };
 
   return (
     <div className="grocery-form-container" style={{ position: 'absolute', bottom: '20px', right: '20px', backgroundColor: '#fff', padding: '20px', boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)' }}>
-      <h1> Add items to your List</h1>
-      {errorMessage && <div className="error-message" style={{ color: 'red' }}>{errorMessage}</div>}
-
+      <h1>Grocery List</h1>
+      {errorMessage && <div className="error-message">{errorMessage}</div>}
       <table>
         <thead>
           <tr>
             <th>Name</th>
             <th>Category</th>
             <th>Quantity</th>
-            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -105,58 +93,36 @@ const GroceryForm = ({ onSubmit }) => {
               <tr key={item.item_id}>
                 <td>{item.item_name}</td>
                 <td>{item.category}</td>
-                <td>
-  <button onClick={() => handleDecreaseQuantity(item.item_id)}>-</button>
-  <span style={{ margin: '0 10px' }}>{item.quantity}</span>
-  <button onClick={() => handleIncreaseQuantity(item.item_id)}>+</button>
-</td>
-
-                <td>
-                  <button onClick={() => handleDeleteItem(item.item_id)}>Delete</button>
-                </td>
+                <td>{item.quantity}</td>
               </tr>
             ))
           ) : (
             <tr>
-              <td colSpan="4">No items in the list.</td>
+              <td colSpan="3">No items added yet!</td>
             </tr>
           )}
-
-          {/* Input row for adding new items */}
-          <tr>
-            <td>
-              <input
-                type="text"
-                value={newItem.item_name}
-                onChange={(e) => handleNewItemChange(e, 'item_name')}
-                placeholder="Item name"
-              />
-            </td>
-            <td>
-              <input
-                type="text"
-                value={newItem.category}
-                onChange={(e) => handleNewItemChange(e, 'category')}
-                placeholder="Category"
-              />
-            </td>
-            <td>
-              <input
-                type="number"
-                value={newItem.quantity}
-                onChange={(e) => handleNewItemChange(e, 'quantity')}
-                placeholder="Quantity"
-              />
-            </td>
-            <td>
-              <button onClick={handleAddItem}>Add Item</button>
-            </td>
-          </tr>
         </tbody>
       </table>
-
-      {/* Submit Button at the bottom */}
-      <button onClick={handleSubmit} style={{ marginTop: '10px' }}>Submit</button>
+      <input
+        type="text"
+        placeholder="Item Name"
+        value={newItem.item_name}
+        onChange={(e) => handleNewItemChange(e, 'item_name')}
+      />
+      <input
+        type="text"
+        placeholder="Category"
+        value={newItem.category}
+        onChange={(e) => handleNewItemChange(e, 'category')}
+      />
+      <input
+        type="number"
+        placeholder="Quantity"
+        value={newItem.quantity}
+        onChange={(e) => handleNewItemChange(e, 'quantity')}
+      />
+      <button onClick={handleAddItem}>Add Item</button>
+      <button onClick={handleSubmit}>Submit Groceries</button>
     </div>
   );
 };
