@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import { login } from '/src/api/grocery-API-calls.js';
 
-const Login = () => {
+const Login = ({ setIsLoggedIn }) => {
     const [formData, setFormData] = useState({
         username: '',
         password: ''
@@ -17,50 +17,50 @@ const Login = () => {
     };
 
     // Handle form submission
-    const handleSubmit = async (e) => {
+    const handleLogin = async (e) => {
         e.preventDefault();
         try {
             console.log('Form Data:', formData);
-            const response = await axios.post('http://localhost:5001/login', formData, { withCredentials: true });
-            if (response.status === 200) {
-                setMessage('Login successful');
-            }
+            await login(formData);
+            setIsLoggedIn(true);
+            setMessage('Login successful');
         } catch (error) {
-            if (error.response) {
-                setMessage(error.response.data.error);
-            } else {
-                setMessage('An error occurred. Please try again.');
-            }
+            setMessage(error.message || 'An error occurred. Please try again.');
         }
     };
 
     return (
-        <div>
-            <h2>Login</h2>
-            <form onSubmit={handleSubmit}>
-                <div>
-                    <label>Username:</label>
-                    <input 
-                        type="text" 
-                        name="username" 
-                        value={formData.username} 
-                        onChange={handleChange} 
-                        required 
-                    />
-                </div>
-                <div>
-                    <label>Password:</label>
-                    <input 
-                        type="password" 
-                        name="password" 
-                        value={formData.password} 
-                        onChange={handleChange} 
-                        required 
-                    />
-                </div>
-                <button type="submit">Login</button>
-            </form>
-            {message && <p>{message}</p>}
+        <div className="login-wrapper">
+            <div className="login-container">
+                <h2>Log in</h2>
+                <form onSubmit={handleLogin}>
+                    <div>
+                        <label>Username</label>
+                        <input 
+                            type="text" 
+                            name="username" 
+                            value={formData.username} 
+                            onChange={handleChange} 
+                            required 
+                        />
+                    </div>
+                    <div>
+                        <label>Password</label>
+                        <input 
+                            type="password" 
+                            name="password" 
+                            value={formData.password} 
+                            onChange={handleChange} 
+                            required 
+                        />
+                    </div>
+                    <button type="submit">Log in</button>
+                    <div className="forgot-pword">
+                        <a href="#">Forgot Password?</a>
+                    </div>
+                </form>
+                {message && <p>{message}</p>}
+            </div>
         </div>
     );
 };

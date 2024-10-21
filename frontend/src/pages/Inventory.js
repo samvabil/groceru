@@ -79,101 +79,102 @@ const Inventory = () => {
   return (
     <div className="inventory-container">
       <h1>Pantry Inventory</h1>
-  
-      {/* Table to display items */}
-      <table>
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Category</th>
-            <th>Quantity</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {/* Ensure groceryItems is defined and not empty */}
-          {groceryItems && groceryItems.length > 0 ? (
-            groceryItems.map(item => (
-              <tr key={item.item_id}>
-                {editingItemId === item.item_id ? (
-                  <>
-                    <td>
-                      <input
-                        type="text"
-                        value={editedItem.item_name}
-                        onChange={(e) => handleEditedItemChange(e, 'item_name')}
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="text"
-                        value={editedItem.category}
-                        onChange={(e) => handleEditedItemChange(e, 'category')}
-                      />
-                    </td>
-                    <td>
-                      <input
-                        type="number"
-                        value={editedItem.quantity}
-                        onChange={(e) => handleEditedItemChange(e, 'quantity')}
-                      />
-                    </td>
-                    <td>
-                      <button onClick={handleSaveEditedItem}>Save</button>
-                      <button onClick={() => setEditingItemId(null)}>Cancel</button>
-                    </td>
-                  </>
-                ) : (
-                  <>
-                    <td>{item.item_name}</td>
-                    <td>{item.category}</td>
-                    <td>{item.quantity}</td>
-                    <td>
-                      <button onClick={() => handleEditItem(item.item_id)}>Edit</button>
-                      <button onClick={() => handleDeleteItem(item.item_id)}>Delete</button>
-                    </td>
-                  </>
-                )}
-              </tr>
-            ))
-          ) : (
+      <div className="inventory-table">
+        {/* Table to display items */}
+        <table>
+          <thead>
             <tr>
-              <td colSpan="4">No items found.</td>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Quantity</th>
+              <th>Actions</th>
             </tr>
-          )}
-  
-          {/* Add new item row */}
-          <tr>
-            <td>
-              <input
-                type="text"
-                value={newItem.item_name}
-                onChange={(e) => handleNewItemChange(e, 'item_name')}
-                placeholder="Item name"
-              />
-            </td>
-            <td>
-              <input
-                type="text"
-                value={newItem.category}
-                onChange={(e) => handleNewItemChange(e, 'category')}
-                placeholder="Category"
-              />
-            </td>
-            <td>
-              <input
-                type="number"
-                value={newItem.quantity}
-                onChange={(e) => handleNewItemChange(e, 'quantity')}
-                placeholder="Quantity"
-              />
-            </td>
-            <td>
-              <button onClick={handleAddItem}>Add Item</button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {/* Ensure groceryItems is defined and not empty */}
+            {groceryItems && groceryItems.length > 0 ? (
+              groceryItems.map(item => (
+                <tr key={item.item_id}>
+                  {editingItemId === item.item_id ? (
+                    <>
+                      <td>
+                        <input
+                          type="text"
+                          value={editedItem.item_name}
+                          onChange={(e) => handleEditedItemChange(e, 'item_name')}
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="text"
+                          value={editedItem.category}
+                          onChange={(e) => handleEditedItemChange(e, 'category')}
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          value={editedItem.quantity}
+                          onChange={(e) => handleEditedItemChange(e, 'quantity')}
+                        />
+                      </td>
+                      <td>
+                        <button onClick={handleSaveEditedItem}>Save</button>
+                        <button onClick={() => setEditingItemId(null)}>Cancel</button>
+                      </td>
+                    </>
+                  ) : (
+                    <>
+                      <td>{item.item_name}</td>
+                      <td>{item.category}</td>
+                      <td>{item.quantity}</td>
+                      <td>
+                        <button onClick={() => handleEditItem(item.item_id)}>Edit</button>
+                        <button onClick={() => handleDeleteItem(item.item_id)}>Delete</button>
+                      </td>
+                    </>
+                  )}
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="4">No items found.</td>
+              </tr>
+            )}
+    
+            {/* Add new item row */}
+            <tr>
+              <td>
+                <input
+                  type="text"
+                  value={newItem.item_name}
+                  onChange={(e) => handleNewItemChange(e, 'item_name')}
+                  placeholder="Item name"
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  value={newItem.category}
+                  onChange={(e) => handleNewItemChange(e, 'category')}
+                  placeholder="Category"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  value={newItem.quantity}
+                  onChange={(e) => handleNewItemChange(e, 'quantity')}
+                  placeholder="Quantity"
+                />
+              </td>
+              <td>
+                <button onClick={handleAddItem}>Add Item</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   );
   

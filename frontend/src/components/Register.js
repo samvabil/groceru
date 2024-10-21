@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
-
+import { register } from '/src/api/grocery-API-calls.js';
 const Register = () => {
     const [formData, setFormData] = useState({
         username: '',
@@ -21,19 +20,14 @@ const Register = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            const response = await axios.post('http://localhost:5001/register', formData);  // Adjust the URL to match your backend
-            if (response.status === 201) {
-                setMessage('User registered successfully!');
-            }
+            console.log('Form Data:', formData);
+            await register(formData);
+            setMessage('User registered successfully!');
         } catch (error) {
-            if (error.response) {
-                setMessage(error.response.data.error);
-            } else {
-                setMessage('An error occurred. Please try again.');
-            }
+            setMessage(error.message || 'An error occurred. Please try again.');
         }
     };
-
+    
     return (
         <div>
             <h2>Register</h2>
