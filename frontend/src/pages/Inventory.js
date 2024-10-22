@@ -7,6 +7,8 @@ const Inventory = () => {
   const [editingItemId, setEditingItemId] = useState(null);
   const [editedItem, setEditedItem] = useState({ item_name: '', category: '', quantity: '', item_state: 'Low' });
   const [errorMessage, setErrorMessage] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('All'); // State for selected category
+  const [selectedAvailability, setSelectedAvailability] = useState('All'); // State for selected availability
 
   useEffect(() => {
     checkLoginStatus();
@@ -120,10 +122,55 @@ const Inventory = () => {
     }));
   };
 
+  // Handle category change
+  const handleCategoryChange = (event) => {
+    setSelectedCategory(event.target.value);
+  };
+
+  // Handle availability change
+  const handleAvailabilityChange = (event) => {
+    setSelectedAvailability(event.target.value);
+  };
+
+  // Filtered grocery items based on selected category and availability
+  const filteredItems = groceryItems.filter(item => {
+    const categoryMatch = selectedCategory === 'All' || item.category === selectedCategory;
+    const availabilityMatch = selectedAvailability === 'All' || item.item_state === selectedAvailability;
+    return categoryMatch && availabilityMatch;
+  });
+
   return (
     <div className="inventory-container">
       <h1>Pantry Inventory</h1>
       {errorMessage && <div className="error-message">{errorMessage}</div>} {/* Display error messages */}
+
+      {/* Dropdown for selecting category */}
+      <label htmlFor="category-select">Select Category:</label>
+      <select 
+        id="category-select" 
+        value={selectedCategory} 
+        onChange={handleCategoryChange}
+      >
+        <option value="All">All</option>
+        <option value="Produce">Produce</option>
+        <option value="Dairy">Dairy</option>
+        <option value="Grains">Grains</option>
+        <option value="Frozen Foods">Frozen Foods</option>
+      </select>
+
+      {/* Dropdown for selecting availability */}
+      <label htmlFor="availability-select">Select Availability:</label>
+      <select 
+        id="availability-select" 
+        value={selectedAvailability} 
+        onChange={handleAvailabilityChange}
+      >
+        <option value="All">All</option>
+        <option value="Low">Low</option>
+        <option value="Medium">Medium</option>
+        <option value="High">High</option>
+      </select>
+
       <div className="inventory-table">
         <table>
           <thead>
@@ -136,8 +183,8 @@ const Inventory = () => {
             </tr>
           </thead>
           <tbody>
-            {groceryItems && groceryItems.length > 0 ? (
-              groceryItems.map(item => (
+            {filteredItems && filteredItems.length > 0 ? (
+              filteredItems.map(item => (
                 <tr key={item.item_id || Math.random()}>
                   {editingItemId === item.item_id ? (
                     <>
@@ -197,14 +244,14 @@ const Inventory = () => {
               </tr>
             )}
 
-            {/* Add new item row */}
+            {/* Add New Item Row */}
             <tr>
               <td>
                 <input
                   type="text"
                   value={newItem.item_name}
                   onChange={(e) => handleNewItemChange(e, 'item_name')}
-                  placeholder="Item name"
+                  placeholder="Item Name"
                 />
               </td>
               <td>
