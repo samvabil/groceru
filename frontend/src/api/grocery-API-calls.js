@@ -1,5 +1,5 @@
 const BACK_URL = 'http://localhost:5001/';
-const FRONT_URL= 'http://localhost:3000/';
+const FRONT_URL = 'http://localhost:3000/';
 
 // Fetch groceries (GET request)
 export const getGroceries = async () => {
@@ -27,7 +27,7 @@ export const addGroceryItem = async (newItem) => {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(newItem),
+      body: JSON.stringify(newItem), // Make sure newItem contains item_state
     });
 
     if (!response.ok) {
@@ -60,7 +60,7 @@ export const deleteGroceryItem = async (id) => {
   }
 };
 
-// Update an inventory item (PUT)
+// Update a grocery item (PUT)
 export const updateGroceryItem = async (id, updatedItem) => {
   try {
     const response = await fetch(`${BACK_URL}items/${id}`, {
@@ -69,7 +69,7 @@ export const updateGroceryItem = async (id, updatedItem) => {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(updatedItem), 
+      body: JSON.stringify(updatedItem), // Make sure updatedItem contains item_state
     });
 
     if (!response.ok) {
@@ -99,7 +99,7 @@ export const register = async (formData) => {
           throw new Error(errorData.error || 'Registration failed');
       }
 
-      window.location.href = `${FRONT_URL}login`; //route user to login on registration
+      window.location.href = `${FRONT_URL}login`; // Route user to login on registration
       return response.json(); 
   } catch (error) {
       throw error;
@@ -122,7 +122,7 @@ export const login = async (formData) => {
           const errorData = await response.json();
           throw new Error(errorData.error || 'Login failed');
       }
-      window.location.href = `${FRONT_URL}home`; //route user to home page on login
+      window.location.href = `${FRONT_URL}home`; // Route user to home page on login
       return response.json();
   } catch (error) {
       throw error;
@@ -138,7 +138,7 @@ export const Logout = async () => {
       });
 
       if (response.ok) {
-          window.location.href = `${FRONT_URL}`; //route user to landing page on logout
+          window.location.href = `${FRONT_URL}`; // Route user to landing page on logout
       } else {
           console.error('Logout failed.');
       }
