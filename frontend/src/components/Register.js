@@ -3,8 +3,8 @@ import { register } from '/src/api/grocery-API-calls.js';
 
 const Register = () => {
     const [formData, setFormData] = useState({
-        firstName: '',
-        lastName: '',
+        first_name: '', // Updated field names to match backend
+        last_name: '',
         username: '',
         email: '',
         password: ''
@@ -27,7 +27,8 @@ const Register = () => {
             await register(formData);
             setMessage('User registered successfully!');
         } catch (error) {
-            setMessage(error.message || 'An error occurred. Please try again.');
+            // Set a more specific error message if available
+            setMessage(error.response?.data?.error || 'An error occurred. Please try again.');
         }
     };
     
@@ -39,8 +40,8 @@ const Register = () => {
                     <label>First Name:</label>
                     <input 
                         type="text" 
-                        name="firstName" 
-                        value={formData.firstName} 
+                        name="first_name" // Changed to match backend expectations
+                        value={formData.first_name} 
                         onChange={handleChange} 
                         required 
                     />
@@ -49,8 +50,8 @@ const Register = () => {
                     <label>Last Name:</label>
                     <input 
                         type="text" 
-                        name="lastName" 
-                        value={formData.lastName} 
+                        name="last_name" // Changed to match backend expectations
+                        value={formData.last_name} 
                         onChange={handleChange} 
                         required 
                     />
@@ -93,3 +94,4 @@ const Register = () => {
 };
 
 export default Register;
+

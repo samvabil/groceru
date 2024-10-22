@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request, session
 from bcrypt import hashpw, gensalt, checkpw
 from services.database import get_db_connection
 from routes.auth import login_required
+import sqlite3
 
 users_bp = Blueprint('users', __name__)
 
@@ -9,11 +10,14 @@ users_bp = Blueprint('users', __name__)
 @users_bp.route('/register', methods=['POST'])
 def register_user():
     data = request.json
+    first_name = data.get('first_name')
+    last_name = data.get('last_name')
     username = data.get('username')
     email = data.get('email')
     password = data.get('password')
 
-    if not username or not email or not password:
+    # Validate required fields
+    if not first_name or not last_name or not username or not email or not password:
         return jsonify({'error': 'All fields are required.'}), 400
 
     password_hash = hashpw(password.encode('utf-8'), gensalt())
@@ -22,8 +26,9 @@ def register_user():
 
     try:
         cursor.execute(
-            'INSERT INTO Users (username, email, password_hash) VALUES (?, ?, ?)',
-            (username, email, password_hash)
+            '''INSERT INTO Users (first_name, last_name, username, email, password_hash) 
+            VALUES (?, ?, ?, ?, ?)''',
+            (first_name, last_name, username, email, password_hash)
         )
         conn.commit()
     except sqlite3.IntegrityError:
@@ -41,20 +46,24 @@ def login_user():
     password = data.get('password')
 
     conn = get_db_connection()
-    user = conn.execute('SELECT * FROM Users WHERE username = ?', (username,)).fetchone()
+    cursor = conn.cursor()
+    user = cursor.execute('SELECT * FROM Users WHERE username = ?', (username,)).fetchone()
     conn.close()
 
     if user:
         user_id = user['user_id']
         password_hash = user['password_hash']
 
+        # Ensure password_hash is in byte format for bcrypt check
         if isinstance(password_hash, str):
             password_hash = password_hash.encode('utf-8')
 
         if checkpw(password.encode('utf-8'), password_hash):
             session['user_id'] = user_id
             session['username'] = username
-            return jsonify({"msg": "Login successful."}), 200
+            session['first_name'] = user['first_name']  # Added to session
+            session['last_name'] = user['last_name']    # Added to session
+            return jsonify({"msg": f"Welcome, {user['first_name']}!"}), 200
 
     return jsonify({"error": "Invalid username or password."}), 401
 
@@ -64,4 +73,6 @@ def login_user():
 def logout_user():
     session.pop('user_id', None)
     session.pop('username', None)
+    session.pop('first_name', None)  # Remove first name from session
+    session.pop('last_name', None)   # Remove last name from session
     return jsonify({"msg": "Logout successful."}), 200
