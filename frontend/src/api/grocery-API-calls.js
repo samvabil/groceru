@@ -112,25 +112,37 @@ export const updateGroceryItem = async (id, updatedItem) => {
 // Register new user
 export const register = async (formData) => {
   try {
-    const response = await fetch(`${BACK_URL}register`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(formData),
-    });
+      // Adjusting formData to match backend expectations
+      const adjustedFormData = {
+          first_name: formData.first_name,
+          last_name: formData.last_name,
+          username: formData.username,
+          email: formData.email,
+          password: formData.password,
+      };
+
+      const response = await fetch(`${BACK_URL}register`, {
+          method: 'POST',
+          headers: {
+              'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(adjustedFormData), // Use adjustedFormData
+      });
 
     if (!response.ok) {
       const errorData = await response.json();
       throw new Error(errorData.error || 'Registration failed');
     }
 
-      // Store user's firstName and lastName in localStorage
+      // Store user's first_name and last_name in localStorage
       const userData = await response.json();
-      localStorage.setItem('firstName', userData.firstName);
-      localStorage.setItem('lastName', userData.lastName);
+      localStorage.setItem('first_name', userData.first_name);
+      localStorage.setItem('last_name', userData.last_name);
 
-      window.location.href = `${FRONT_URL}login`; // route user to login on registration
+      // Optional: Display a success message or notification before redirecting
+      alert('Registration successful! Redirecting to login...'); // Optional alert
+
+      window.location.href = `${FRONT_URL}login`; // Route user to login on registration
   } catch (error) {
     throw error;
   }
