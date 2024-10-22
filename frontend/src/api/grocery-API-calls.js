@@ -99,8 +99,12 @@ export const register = async (formData) => {
           throw new Error(errorData.error || 'Registration failed');
       }
 
-      window.location.href = `${FRONT_URL}login`; //route user to login on registration
-      return response.json(); 
+      // Store user's firstName and lastName in localStorage
+      const userData = await response.json();
+      localStorage.setItem('firstName', userData.firstName);
+      localStorage.setItem('lastName', userData.lastName);
+
+      window.location.href = `${FRONT_URL}login`; // route user to login on registration
   } catch (error) {
       throw error;
   }

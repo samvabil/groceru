@@ -1,6 +1,17 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 const GroceryList = () => {
+    // State to store the user's first name
+    const [firstName, setFirstName] = useState('');
+
+    // Fetch the user's first name from localStorage when the component mounts
+    useEffect(() => {
+        const storedFirstName = localStorage.getItem('firstName');
+        if (storedFirstName) {
+            setFirstName(storedFirstName);
+        }
+    }, []);
+
     // Categories
     const categories = ['All', 'Produce', 'Dairy', 'Grains', 'Frozen Foods'];
     
@@ -44,7 +55,10 @@ const GroceryList = () => {
 
     return (
         <div className="grocery-list-container">
-            <h1>Grocery List</h1>
+            {/* Greeting message */}
+            <h1>{firstName}'s Grocery List</h1>
+
+            <h2>Grocery List</h2>
 
             {/* Dropdown for selecting category */}
             <label htmlFor="category-select">Select Category:</label>
@@ -96,4 +110,5 @@ const GroceryList = () => {
 };
 
 export default GroceryList;
+
 
