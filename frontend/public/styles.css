@@ -1,29 +1,15 @@
-.small-image {
-    width: 200px;  
-    height: auto;  
+body { 
+    padding:0;
+    margin:0;
 }
 
-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-  
-th, td {
-    border: 1px solid #ddd;
-    padding: 8px;
-}
-  
-th {
-    background-color: #f2f2f2;
-}
-
-/* Navbar Styles */
-nav {
+/***************** Private nav bar styling *********************/
+.private-nav {
     background-color: #4CAF50;
     padding: 10px;
 }
 
-nav ul {
+.private-nav ul {
     list-style-type: none;
     margin: 0; 
     padding: 0;
@@ -31,17 +17,227 @@ nav ul {
     justify-content: space-around;
 }
 
-nav ul li {
+.private-nav ul li {
     display: inline;
 }
 
-nav a {
+.private-nav a {
     color: white;
     text-decoration: none;
     padding: 8px 16px;
     transition: background-color 0.3s; 
 }
 
-nav a:hover {
+.private-nav a:hover {
     background-color: #45a049;
 }
+/*************************************************************/
+
+/***************** Public nav bar styling *********************/
+.public-nav { 
+    position: sticky;
+    top:0;
+    z-index: 1000;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+.public-nav nav {
+    display: flex;
+    justify-content: space-between; 
+    align-items: center; 
+    padding: 5px 45px;
+    height: 55px;
+    font-family: "Maitree", serif;
+    background-color: #F5F5F5;
+}
+  
+.logo {
+    font-size: 20px;
+    color: #1F3A2A;
+}
+
+.public-nav button {
+    text-align: center;
+    margin: auto;
+    padding: 8px 16px;
+    font-size: 16px;
+    cursor: pointer;
+    font-family: "Maitree", serif;
+    width: 100px;
+    border-radius: 10px;
+    font-weight: 600;
+    padding: 5px;
+    border: none;
+    background-color: #1F3A2A;
+    color:#F5F5F5;
+}
+.public-nav button:hover {
+    cursor:pointer;
+    background-color: #375e47;
+}
+
+.public-actions { 
+    width: 15%; 
+    display: flex;
+    justify-content: space-between;
+    width: 20%;
+}
+/*************************************************************/
+
+/***************** Landing page styling *********************/
+.landing-container { 
+    font-family: "Maitree", serif;
+    text-align: center;
+}
+.landing-tagline { 
+    font-size: 125%;
+    color: #1F3A2A;
+}
+.landing-photo img { 
+    width: 100%; 
+}
+.landing-features { 
+    display: flex; 
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+    padding: 10px 10px 70px 10px;
+}
+.landing-card { 
+    background-color: #E9E8DF;
+    border-radius: 10px;;
+    height: 250px;
+    width: 225px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    padding: 20px;
+    font-weight: 600;
+    font-size: 20px;
+}
+.landing-card img { 
+    margin-top: 20px;
+    margin-bottom: 15px;
+    height: 120px;
+    width:120px;
+}
+.landing-info-container {
+    position: relative;
+    width: 100%; 
+    height: auto;
+}
+.about-container {
+    position: relative; 
+    width: 100%;
+    height: 1107px; 
+}
+.about-box {
+    position: absolute;
+    width: 70%;
+    height: 497px;
+    left: 0px;
+    top: 20px;
+    background-color: #1F3A2A;
+}
+.about-photo {
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    right:0;
+    top: 50px;
+}
+.about-photo img {
+    width: 100%; 
+    height: auto
+}
+.about-text {
+    margin-left: 100px;
+    color: #E9E8DF;
+}
+.about-text h1{
+    text-align:left; 
+}
+.about-text p {
+    font-size: 25px;
+    text-align:justify;
+}
+/*************************************************************/
+/******************Login page styling ************************/
+.login-wrapper { 
+    display: flex;
+    justify-content: center;
+    background-color: #E9E8DF;
+    height: 89.5vh; 
+}
+.login-container { 
+    text-align: left;
+    max-width: 90%;
+    width: 40%;
+    height: 55%;
+    padding: 40px;
+    margin-top: 70px;
+    font-family: "Maitree", serif;
+    border-radius: 10px;
+    background-color: #F5F5F5;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+.login-container label {
+    display: block;     
+    margin-bottom: 5px; 
+    font-weight: 600;
+}
+
+.login-container div {
+    margin-bottom: 15px;
+}
+
+.login-container input {
+    width: 100%;      
+    padding: 8px;          
+    box-sizing: border-box; 
+    border-radius: 10px;
+}
+.login-container button { 
+    margin-top:15px;
+    margin-bottom: 10px;
+    width: 100%; 
+    font-family: "Maitree", serif;
+    font-weight: 900;
+    font-size: 18px;
+    background-color: #1F3A2A;
+    color:#F5F5F5;
+    border-radius: 10px;
+    border: none;
+}
+.login-container button:hover {
+    cursor:pointer;
+    background-color: #375e47;
+}
+.forgot-pword { 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+.forgot-pword a{ 
+    color: black;
+    font-weight: 500;
+}
+.forgot-pword a:hover{ 
+    color: #375e47;
+}
+/*************************************************************/
+
+/******************Inventory page styling ******************/
+
+.inventory-table table{ 
+    width: 100%;
+    padding: 20px; 
+}
+  
+.inventory-table th, td {
+    border: 1px solid #ddd;
+    padding: 8px;
+}
+  
+.inventory-table th {
+    background-color: #f2f2f2;
+}
+/*************************************************************/
