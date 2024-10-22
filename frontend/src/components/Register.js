@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { register } from '/src/api/grocery-API-calls.js';
+
 const Register = () => {
     const [formData, setFormData] = useState({
+        firstName: '',
+        lastName: '',
         username: '',
         email: '',
         password: ''
@@ -32,6 +35,26 @@ const Register = () => {
         <div>
             <h2>Register</h2>
             <form onSubmit={handleSubmit}>
+                <div>
+                    <label>First Name:</label>
+                    <input 
+                        type="text" 
+                        name="firstName" 
+                        value={formData.firstName} 
+                        onChange={handleChange} 
+                        required 
+                    />
+                </div>
+                <div>
+                    <label>Last Name:</label>
+                    <input 
+                        type="text" 
+                        name="lastName" 
+                        value={formData.lastName} 
+                        onChange={handleChange} 
+                        required 
+                    />
+                </div>
                 <div>
                     <label>Username:</label>
                     <input 
