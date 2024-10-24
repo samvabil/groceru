@@ -77,3 +77,4 @@ def logout_user():
     session.pop('user_id', None)
     session.pop('username', None)
     return jsonify({"msg": "Logout successful."}), 200
+
