@@ -10,23 +10,25 @@ import Register from './components/Register';
 import LandingPage from './pages/LandingPage';
 import Login from './components/Login';
 import PublicNavBar from './components/PublicNavBar';
+import ForgotPwrd from './components/ForgotPwrd';
+import ResetPwrd from './components/ResetPwrd';
 import axios from 'axios';
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false); 
 
-  useEffect(() => {
-    const checkLoginStatus = async () => {
-      try {
-        const response = await axios.get('http://localhost:5001/login_status', { withCredentials: true });
-        setIsLoggedIn(response.data.logged_in); // Update based on your response
-      } catch (error) {
-        console.error('Error checking login status:', error);
-      }
-    };
+  // useEffect(() => {
+  //   const checkLoginStatus = async () => {
+  //     try {
+  //       const response = await axios.get('http://localhost:5001/login_status', { withCredentials: true });
+  //       setIsLoggedIn(response.data.logged_in); // Update based on your response
+  //     } catch (error) {
+  //       console.error('Error checking login status:', error);
+  //     }
+  //   };
 
-    checkLoginStatus();
-  }, []); 
+  //   checkLoginStatus();
+  // }, []); 
 
   return (
         <div>
@@ -39,6 +41,8 @@ function App() {
             <Route path="/recipes" element={<Recipes />} />
             <Route path="/register" element={<Register />} />
             <Route path="/login" element={<Login setIsLoggedIn={setIsLoggedIn} />} /> 
+            <Route path="/forgot-password" element={<ForgotPwrd />} />
+            <Route path="/reset_password/:token" element={<ResetPwrd />} />
           </Routes>
         </div>
   );
