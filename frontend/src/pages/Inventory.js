@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getGroceries, addGroceryItem, deleteGroceryItem, updateGroceryItem, checkLoginStatus } from '/src/api/grocery-API-calls';
+import { getInventoryItems, addGroceryItem, deleteGroceryItem, updateGroceryItem, checkLoginStatus } from '/src/api/grocery-API-calls';
 
 const Inventory = () => {
   const [groceryItems, setGroceryItems] = useState([]); 
@@ -13,7 +13,7 @@ const Inventory = () => {
 
   const fetchItems = async () => {
     try {
-      const data = await getGroceries(); 
+      const data = await getInventoryItems(); 
       setGroceryItems(data);
     } catch (error) {
       console.error('Error fetching items:', error);
@@ -22,14 +22,18 @@ const Inventory = () => {
 
   const handleAddItem = async () => {
     try {
-      const addedItem = await addGroceryItem(newItem); 
-      setGroceryItems([...groceryItems, addedItem]); 
-      setNewItem({ item_name: '', category: '', quantity: 1 });  
+      // Add new item and ensure `in_list = 0` by passing `false` for fromGroceryPage
+      const addedItem = await addGroceryItem(newItem, false); // Set `false` here for Inventory
+      
+      setGroceryItems([...groceryItems, addedItem]); // Update the local state with the new item
+      setNewItem({ item_name: '', category: '', quantity: 1 }); // Reset form fields
     } catch (error) {
       console.error('Error adding item:', error);
     }
   };
-
+  
+  
+  
   const handleEditItem = (item_id) => {
     setEditingItemId(item_id);
     const itemToEdit = groceryItems.find(item => item.item_id === item_id);

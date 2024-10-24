@@ -1,17 +1,23 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import GroceryForm from './GroceryForm';
+import { getGroceryItems, addGroceryItem, deleteGroceryItem } from '/src/api/grocery-API-calls';
+ 
+
+
 
 const GroceryList = () => {
     const categories = ['All', 'Produce', 'Dairy', 'Grains', 'Frozen Foods'];
     const [selectedCategory, setSelectedCategory] = useState('All');
     const [isFormVisible, setIsFormVisible] = useState(false);
-    
-    // Initialize with some test data
-    const [groceryItems, setGroceryItems] = useState([
-        { item_id: 1, item_name: 'Apple', category: 'Produce', quantity: 3 },
-        { item_id: 2, item_name: 'Milk', category: 'Dairy', quantity: 1 },
-        { item_id: 3, item_name: 'Bread', category: 'Grains', quantity: 2 }
-    ]);
+    const [groceryItems, setGroceryItems] = useState([]);
+
+    useEffect(() => {
+        const fetchGroceries = async () => {
+            const items = await getGroceryItems();
+            setGroceryItems(items || []);
+        };
+        fetchGroceries();
+    }, []);
 
     const handleCategoryChange = (event) => {
         setSelectedCategory(event.target.value);
@@ -21,46 +27,46 @@ const GroceryList = () => {
         ? groceryItems 
         : groceryItems.filter(item => item.category === selectedCategory);
 
-    const incrementQuantity = (itemId) => {
-        setGroceryItems(prevItems =>
-            prevItems.map(item =>
-                item.item_id === itemId
-                    ? { ...item, quantity: item.quantity + 1 }
-                    : item
-            )
-        );
+    const incrementQuantity = async (itemId) => {
+        const itemToUpdate = groceryItems.find(item => item.item_id === itemId);
+        if (itemToUpdate) {
+            const updatedItem = { ...itemToUpdate, quantity: itemToUpdate.quantity + 1 };
+            setGroceryItems(prevItems => prevItems.map(item => item.item_id === itemId ? updatedItem : item));
+        }
     };
 
-    const decrementQuantity = (itemId) => {
-        setGroceryItems(prevItems =>
-            prevItems.map(item =>
-                item.item_id === itemId && item.quantity > 0
-                    ? { ...item, quantity: item.quantity - 1 }
-                    : item
-            )
-        );
+    const decrementQuantity = async (itemId) => {
+        const itemToUpdate = groceryItems.find(item => item.item_id === itemId);
+        if (itemToUpdate && itemToUpdate.quantity > 0) {
+            const updatedItem = { ...itemToUpdate, quantity: itemToUpdate.quantity - 1 };
+            setGroceryItems(prevItems => prevItems.map(item => item.item_id === itemId ? updatedItem : item));
+        }
     };
 
-    const deleteItem = (itemId) => {
-        setGroceryItems(prevItems =>
-            prevItems.filter(item => item.item_id !== itemId)
-        );
+    const deleteItem = async (itemId) => {
+        const confirmed = window.confirm('Are you sure you want to delete this item?');
+        if (confirmed) {
+            await deleteGroceryItem(itemId);
+            setGroceryItems(prevItems => prevItems.filter(item => item.item_id !== itemId));
+        }
     };
 
     const toggleForm = () => {
         setIsFormVisible(!isFormVisible);
     };
 
-    const handleFormSubmit = (newItem) => {
-        console.log('New item submitted:', newItem); // Log the new item
-        setGroceryItems((prevItems) => [...prevItems, newItem]);
-        setIsFormVisible(false); // Hide the form after submission
+    const handleFormSubmit = async (newItem) => {
+        const addedItem = await addGroceryItem(newItem, true);  // Grocery items pass `true`
+
+        if (addedItem) {
+            setGroceryItems(prevItems => [...prevItems, addedItem]);
+        }
+        setIsFormVisible(false);
     };
 
     return (
         <div className="grocery-list-container" style={{ padding: '20px', position: 'relative', height: '100vh' }}>
             <h1>Grocery List</h1>
-
             <label htmlFor="category-select">Select Category:</label>
             <select 
                 id="category-select" 
@@ -119,7 +125,7 @@ const GroceryList = () => {
                     right: '20px', 
                     backgroundColor: '#4CAF50',
                     color: 'white',
-                    padding: '10px 20px',
+                    padding: ' 5px 10px ',
                     border: 'none',
                     borderRadius: '5px',
                     cursor: 'pointer',

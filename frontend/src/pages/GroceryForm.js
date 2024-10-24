@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { addGroceryItem } from '/src/api/grocerylist-API-calls';
+import { addGroceryItem } from '/src/api/grocery-API-calls';
 
 const GroceryForm = () => {
   const [groceryItems, setGroceryItems] = useState([]);
@@ -53,19 +53,20 @@ const GroceryForm = () => {
     const newItemToAdd = { 
       ...newItem, 
       item_id: groceryItems.length + 1, 
-      quantity: parseInt(newItem.quantity) 
+      quantity: parseInt(newItem.quantity), 
+      in_list: true // Set the in_list property to true
     };
     setGroceryItems([...groceryItems, newItemToAdd]);
     setNewItem({ item_name: '', category: '', quantity: '' });
     setErrorMessage('');
   };
 
-  // Handle form submission
+  // Handle form submission to the API
   const handleSubmit = async () => {
     try {
-      // Send each item to the grocery database
+      // Send each item to the grocery database via the API
       for (const item of groceryItems) {
-        await addGroceryItem(item);
+        await addGroceryItem(item, true);
       }
       setGroceryItems([]); // Clear items after submission
       alert("Grocery items submitted successfully!");
