@@ -189,6 +189,44 @@ export const Logout = async () => {
   }
 };
 
+// Trigger server to send the recovery email
+export const SendRecoveryEmail = async (email) => {
+  const response = await fetch(`${BACK_URL}recover_password`, {
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/json',
+        credentials: 'include', 
+    },
+    body: JSON.stringify({ email }), 
+  });
+
+  if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.message || 'Failed to send recovery email');
+  }
+
+  const data = await response.json(); 
+  return data; 
+} 
+
+// Trigger server to update user's password
+export const resetPassword = async (token, newPassword) => {
+  const response = await fetch(`${BACK_URL}reset_password/${token}`, {
+      method: 'POST',
+      headers: {
+          'Content-Type': 'application/json',
+          credentials: 'include', 
+      },
+      body: JSON.stringify({ password: newPassword }), 
+  });
+
+  if (!response.ok) {
+      throw new Error('Failed to reset password'); 
+  }
+  
+  return response.json();
+};
+
 // Check login status for debugging
 export const checkLoginStatus = async () => {
   try {
