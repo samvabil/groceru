@@ -3,11 +3,20 @@ from flask_cors import CORS
 from routes.items import items_bp
 from routes.users import users_bp
 from routes.auth import auth_bp
+from mail import Mail, Message
 
 app = Flask(__name__)
 CORS(app, resources={r"/*": {"origins": "http://localhost:3000"}}, supports_credentials=True)
+app.secret_key = 'dev_secret_key' # CHANGE FOR DEPLOYMENT TO DYNAMIC KEY, MOVE TO .ENV
 
-app.secret_key = 'dev_secret_key'
+# Mail configuration MOVE TO .ENV
+app.config['MAIL_SERVER'] = 'smtp.gmail.com'
+app.config['MAIL_PORT'] = 587
+app.config['MAIL_USE_TLS'] = True
+app.config['MAIL_USERNAME'] = 'groceru.team@gmail.com'
+app.config['MAIL_PASSWORD'] = 'Groceru@devteam'
+app.config['MAIL_DEFAULT_SENDER'] = 'groceru.team@gmail.com'
+mail.init_app(app)
 
 # Register blueprints
 app.register_blueprint(items_bp)
