@@ -9,3 +9,5 @@ WTForms==3.1.2
 Flask-Uploads==0.2.1
 bcrypt==4.2.0
 flask-bcrypt==1.0.1
+FlaskMail==0.9.1
+blinker==1.8.2
