@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getInventoryItems, addGroceryItem, deleteGroceryItem, updateGroceryItem, checkLoginStatus } from '/src/api/grocery-API-calls';
+import { getInventoryItems, addGroceryItem, deleteGroceryItem, updateGroceryItem, checkLoginStatus, updateItemInList } from '/src/api/grocery-API-calls'; // Assuming updateItemInList exists
 
 const Inventory = () => {
   const [groceryItems, setGroceryItems] = useState([]);
@@ -7,8 +7,9 @@ const Inventory = () => {
   const [editingItemId, setEditingItemId] = useState(null);
   const [editedItem, setEditedItem] = useState({ item_name: '', category: '', quantity: '', item_state: 'Low' });
   const [errorMessage, setErrorMessage] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('All'); // State for selected category
-  const [selectedAvailability, setSelectedAvailability] = useState('All'); // State for selected availability
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [selectedAvailability, setSelectedAvailability] = useState('All');
+  const [selectedItems, setSelectedItems] = useState([]); // State for checkboxes
 
   useEffect(() => {
     checkLoginStatus();
@@ -19,50 +20,73 @@ const Inventory = () => {
     try {
       const data = await getInventoryItems(); 
       if (Array.isArray(data)) {
-        setGroceryItems(data); // Set the items only if data is a valid array
+        setGroceryItems(data); 
       } else {
-        setGroceryItems([]); // If data is not an array, set it as an empty array
+        setGroceryItems([]);
         console.error('Unexpected data format:', data);
       }
     } catch (error) {
       console.error('Error fetching items:', error);
-      setGroceryItems([]); // Ensure groceryItems is an empty array if there's an error
+      setGroceryItems([]);
     }
   };
+
+  const handleCheckboxChange = (item_id) => {
+    setSelectedItems((prevSelectedItems) =>
+      prevSelectedItems.includes(item_id)
+        ? prevSelectedItems.filter(id => id !== item_id)
+        : [...prevSelectedItems, item_id]
+    );
+  };
+  
+  const checkboxSubmit = async () => {
+    console.log('Submit button clicked. Selected items:', selectedItems);
+    try {
+      if (selectedItems.length === 0) {
+        setErrorMessage('❌ No items selected to update.');
+        return;
+      }
+  
+      console.log('Sending bulk update for items:', selectedItems);
+      await updateItemInList(selectedItems, 1); // Call with the array and in_list = 1
+  
+      setErrorMessage('✅ Selected items have been updated to in_list = 1!');
+      setSelectedItems([]); // Clear selected items after updating
+      fetchItems(); // Refresh the list after updating
+    } catch (error) {
+      console.error('Error updating selected items:', error);
+      setErrorMessage('❌ Oops! Something went wrong while updating the items.');
+    }
+  };
+  
   
   const handleAddItem = async () => {
     const { item_name, category, quantity } = newItem;
 
-    // Validation
     if (!item_name || !category || quantity === '' || quantity < 0) {
       setErrorMessage('🌟 All fields are required, and quantity must be a non-negative number! 🌟');
       return;
     }
 
     try {
-      // Add new item and ensure `in_list = 0` by passing `false` for fromGroceryPage
-      const addedItem = await addGroceryItem(newItem, false); // Set `false` here for Inventory
-      
-      setGroceryItems([...groceryItems, addedItem]); // Update the local state with the new item
-      setNewItem({ item_name: '', category: '', quantity:  '', item_state: 'Low' });
-    
+      const addedItem = await addGroceryItem(newItem, false);
+      setGroceryItems([...groceryItems, addedItem]);
+      setNewItem({ item_name: '', category: '', quantity: '', item_state: 'Low' });
     } catch (error) {
       console.error('Error adding item:', error);
       setErrorMessage('❌ Oops! Something went wrong while adding the item. ❌');
     }
   };
-  
-  
-  
+
   const handleEditItem = (item_id) => {
     setEditingItemId(item_id);
     const itemToEdit = groceryItems.find(item => item.item_id === item_id);
     if (itemToEdit) {
-      setEditedItem({ 
-        item_name: itemToEdit.item_name, 
-        category: itemToEdit.category, 
-        quantity: itemToEdit.quantity, 
-        item_state: itemToEdit.item_state 
+      setEditedItem({
+        item_name: itemToEdit.item_name,
+        category: itemToEdit.category,
+        quantity: itemToEdit.quantity,
+        item_state: itemToEdit.item_state
       });
     } else {
       console.error('Error: Item not found');
@@ -73,7 +97,6 @@ const Inventory = () => {
   const handleSaveEditedItem = async () => {
     const { item_name, category, quantity } = editedItem;
 
-    // Validation
     if (!item_name || !category || quantity === '' || quantity < 0) {
       setErrorMessage('🌟 All fields are required, and quantity must be a non-negative number! 🌟');
       return;
@@ -90,8 +113,8 @@ const Inventory = () => {
       const response = await updateGroceryItem(editingItemId, updatedItem);
       if (response) {
         console.log('Item updated successfully:', response);
-        fetchItems(); // Refresh the list after updating
-        setEditingItemId(null); // Clear editing state
+        fetchItems(); 
+        setEditingItemId(null); 
         setErrorMessage('✅ Item updated successfully! ✅');
       }
     } catch (error) {
@@ -115,7 +138,7 @@ const Inventory = () => {
     const { value } = e.target;
     setNewItem((prevItem) => ({
       ...prevItem,
-      [field]: field === 'quantity' ? (value < 0 ? 0 : parseInt(value, 10)) : value // Prevent negative quantity
+      [field]: field === 'quantity' ? (value < 0 ? 0 : parseInt(value, 10)) : value
     }));
   };
 
@@ -123,40 +146,31 @@ const Inventory = () => {
     const { value } = e.target;
     setEditedItem((prevItem) => ({
       ...prevItem,
-      [field]: field === 'quantity' ? (value < 0 ? 0 : parseInt(value, 10)) : value // Prevent negative quantity
+      [field]: field === 'quantity' ? (value < 0 ? 0 : parseInt(value, 10)) : value
     }));
   };
 
-  // Handle category change
   const handleCategoryChange = (event) => {
     setSelectedCategory(event.target.value);
   };
 
-  // Handle availability change
   const handleAvailabilityChange = (event) => {
     setSelectedAvailability(event.target.value);
   };
 
-  // Filtered grocery items based on selected category and availability
-const filteredItems = Array.isArray(groceryItems) ? groceryItems.filter(item => {
-  const categoryMatch = selectedCategory === 'All' || item.category === selectedCategory;
-  const availabilityMatch = selectedAvailability === 'All' || item.item_state === selectedAvailability;
-  return categoryMatch && availabilityMatch;
-}) : [];
-
+  const filteredItems = Array.isArray(groceryItems) ? groceryItems.filter(item => {
+    const categoryMatch = selectedCategory === 'All' || item.category === selectedCategory;
+    const availabilityMatch = selectedAvailability === 'All' || item.item_state === selectedAvailability;
+    return categoryMatch && availabilityMatch;
+  }) : [];
 
   return (
     <div className="inventory-container">
       <h1>Pantry Inventory</h1>
-      {errorMessage && <div className="error-message">{errorMessage}</div>} {/* Display error messages */}
+      {errorMessage && <div className="error-message">{errorMessage}</div>}
 
-      {/* Dropdown for selecting category */}
       <label htmlFor="category-select">Select Category:</label>
-      <select 
-        id="category-select" 
-        value={selectedCategory} 
-        onChange={handleCategoryChange}
-      >
+      <select id="category-select" value={selectedCategory} onChange={handleCategoryChange}>
         <option value="All">All</option>
         <option value="Produce">Produce</option>
         <option value="Dairy">Dairy</option>
@@ -164,13 +178,8 @@ const filteredItems = Array.isArray(groceryItems) ? groceryItems.filter(item => 
         <option value="Frozen Foods">Frozen Foods</option>
       </select>
 
-      {/* Dropdown for selecting availability */}
       <label htmlFor="availability-select">Select Availability:</label>
-      <select 
-        id="availability-select" 
-        value={selectedAvailability} 
-        onChange={handleAvailabilityChange}
-      >
+      <select id="availability-select" value={selectedAvailability} onChange={handleAvailabilityChange}>
         <option value="All">All</option>
         <option value="Low">Low</option>
         <option value="Medium">Medium</option>
@@ -181,6 +190,7 @@ const filteredItems = Array.isArray(groceryItems) ? groceryItems.filter(item => 
         <table>
           <thead>
             <tr>
+              <th>Select</th>
               <th>Name</th>
               <th>Category</th>
               <th>Quantity</th>
@@ -192,6 +202,13 @@ const filteredItems = Array.isArray(groceryItems) ? groceryItems.filter(item => 
             {filteredItems && filteredItems.length > 0 ? (
               filteredItems.map(item => (
                 <tr key={item.item_id || Math.random()}>
+                  <td>
+                    <input
+                      type="checkbox"
+                      checked={selectedItems.includes(item.item_id)}
+                      onChange={() => handleCheckboxChange(item.item_id)}
+                    />
+                  </td>
                   {editingItemId === item.item_id ? (
                     <>
                       <td>
@@ -246,12 +263,13 @@ const filteredItems = Array.isArray(groceryItems) ? groceryItems.filter(item => 
               ))
             ) : (
               <tr>
-                <td colSpan="5">No items found.</td>
+                <td colSpan="6">No items found.</td>
               </tr>
             )}
 
             {/* Add New Item Row */}
             <tr>
+              <td></td>
               <td>
                 <input
                   type="text"
@@ -292,6 +310,7 @@ const filteredItems = Array.isArray(groceryItems) ? groceryItems.filter(item => 
             </tr>
           </tbody>
         </table>
+        <button onClick={checkboxSubmit}>Submit Selected</button> {/* Submit selected items */}
       </div>
     </div>
   );
