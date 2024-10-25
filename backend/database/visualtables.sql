@@ -4,7 +4,9 @@ CREATE TABLE Items (
     category TEXT NOT NULL,
     quantity INTEGER NOT NULL,
     user_id INTEGER,
-    FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
+    FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE,
+    is_checked BOOLEAN DEFAULT 0,
+    in_list BOOLEAN DEFAULT 0
 );
 
 CREATE TABLE Users (

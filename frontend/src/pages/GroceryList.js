@@ -1,52 +1,72 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import GroceryForm from './GroceryForm';
+import { getGroceryItems, addGroceryItem, deleteGroceryItem } from '/src/api/grocery-API-calls';
+ 
+
+
 
 const GroceryList = () => {
-    // Categories
     const categories = ['All', 'Produce', 'Dairy', 'Grains', 'Frozen Foods'];
-    
-    // Selected category
     const [selectedCategory, setSelectedCategory] = useState('All');
+    const [isFormVisible, setIsFormVisible] = useState(false);
+    const [groceryItems, setGroceryItems] = useState([]);
 
-    // State to track checked items
-    const [checkedItems, setCheckedItems] = useState({});
+    useEffect(() => {
+        const fetchGroceries = async () => {
+            const items = await getGroceryItems();
+            setGroceryItems(items || []);
+        };
+        fetchGroceries();
+    }, []);
 
-    // Handler for category selection
     const handleCategoryChange = (event) => {
         setSelectedCategory(event.target.value);
     };
 
-    // Placeholder for future data
-    const groceryItems = [
-        { name: 'Apples', category: 'Produce' },
-        { name: 'Milk', category: 'Dairy' },
-        { name: 'Bread', category: 'Grains' },
-        { name: 'Frozen Peas', category: 'Frozen Foods' },
-    ];
-
-    // Filtered grocery items based on selected category
     const filteredItems = selectedCategory === 'All' 
         ? groceryItems 
         : groceryItems.filter(item => item.category === selectedCategory);
 
-    // Handle checkbox change
-    const handleCheckboxChange = (itemName) => {
-        setCheckedItems((prev) => ({
-            ...prev,
-            [itemName]: !prev[itemName], // Toggle the checked state
-        }));
+    const incrementQuantity = async (itemId) => {
+        const itemToUpdate = groceryItems.find(item => item.item_id === itemId);
+        if (itemToUpdate) {
+            const updatedItem = { ...itemToUpdate, quantity: itemToUpdate.quantity + 1 };
+            setGroceryItems(prevItems => prevItems.map(item => item.item_id === itemId ? updatedItem : item));
+        }
     };
 
-    // Dummy function for submit button (currently non-functional)
-    const handleSubmit = (event) => {
-        event.preventDefault();
-        // Future logic to link to inventory file will go here
+    const decrementQuantity = async (itemId) => {
+        const itemToUpdate = groceryItems.find(item => item.item_id === itemId);
+        if (itemToUpdate && itemToUpdate.quantity > 0) {
+            const updatedItem = { ...itemToUpdate, quantity: itemToUpdate.quantity - 1 };
+            setGroceryItems(prevItems => prevItems.map(item => item.item_id === itemId ? updatedItem : item));
+        }
+    };
+
+    const deleteItem = async (itemId) => {
+        const confirmed = window.confirm('Are you sure you want to delete this item?');
+        if (confirmed) {
+            await deleteGroceryItem(itemId);
+            setGroceryItems(prevItems => prevItems.filter(item => item.item_id !== itemId));
+        }
+    };
+
+    const toggleForm = () => {
+        setIsFormVisible(!isFormVisible);
+    };
+
+    const handleFormSubmit = async (newItem) => {
+        const addedItem = await addGroceryItem(newItem, true);  // Grocery items pass `true`
+
+        if (addedItem) {
+            setGroceryItems(prevItems => [...prevItems, addedItem]);
+        }
+        setIsFormVisible(false);
     };
 
     return (
-        <div className="grocery-list-container">
+        <div className="grocery-list-container" style={{ padding: '20px', position: 'relative', height: '100vh' }}>
             <h1>Grocery List</h1>
-
-            {/* Dropdown for selecting category */}
             <label htmlFor="category-select">Select Category:</label>
             <select 
                 id="category-select" 
@@ -60,40 +80,61 @@ const GroceryList = () => {
                 ))}
             </select>
 
-            {/* Displays filtered grocery items */}
-            {filteredItems.length > 0 ? (
-                <div>
-                    {filteredItems.map((item, index) => (
-                        <div 
-                            key={index} 
-                            style={{ 
-                                marginBottom: '5px',
-                                textDecoration: checkedItems[item.name] ? 'line-through' : 'none', // Strike-through when checked
-                                color: checkedItems[item.name] ? 'gray' : 'black' // Gray out when checked
-                            }}
-                        >
-                            <label>
-                                <input
-                                    type="checkbox"
-                                    checked={!!checkedItems[item.name]} // Convert undefined to false
-                                    onChange={() => handleCheckboxChange(item.name)}
-                                />
-                                {item.name}
-                            </label>
-                        </div>
-                    ))}
-                </div>
-            ) : (
-                <p>No items available for this category.</p>
+            <table style={{ width: '100%', marginTop: '20px', borderCollapse: 'collapse' }}>
+                <thead>
+                    <tr>
+                        <th style={{ border: '1px solid #ddd', padding: '8px' }}>Item</th>
+                        <th style={{ border: '1px solid #ddd', padding: '8px' }}>Category</th>
+                        <th style={{ border: '1px solid #ddd', padding: '8px' }}>Quantity</th>
+                        <th style={{ border: '1px solid #ddd', padding: '8px' }}>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {filteredItems.length > 0 ? (
+                        filteredItems.map((item) => (
+                            <tr key={item.item_id}>
+                                <td style={{ border: '1px solid #ddd', padding: '8px' }}>{item.item_name}</td>
+                                <td style={{ border: '1px solid #ddd', padding: '8px' }}>{item.category}</td>
+                                <td style={{ border: '1px solid #ddd', padding: '8px' }}>
+                                    <button onClick={() => decrementQuantity(item.item_id)}>-</button>
+                                    {item.quantity}
+                                    <button onClick={() => incrementQuantity(item.item_id)}>+</button>
+                                </td>
+                                <td style={{ border: '1px solid #ddd', padding: '8px' }}>
+                                    <button onClick={() => deleteItem(item.item_id)}>Delete</button>
+                                </td>
+                            </tr>
+                        ))
+                    ) : (
+                        <tr>
+                            <td colSpan="4" style={{ textAlign: 'center', padding: '8px' }}>No items available for this category.</td>
+                        </tr>
+                    )}
+                </tbody>
+            </table>
+
+            {isFormVisible && (
+                <GroceryForm onSubmit={handleFormSubmit} />
             )}
 
-            {/* Submit button - currently not functional */}
-            <button onClick={handleSubmit} style={{ marginTop: '20px' }}>
-                Submit
+            <button 
+                onClick={toggleForm} 
+                style={{
+                    position: 'absolute', 
+                    bottom: '20px', 
+                    right: '20px', 
+                    backgroundColor: '#4CAF50',
+                    color: 'white',
+                    padding: ' 5px 10px ',
+                    border: 'none',
+                    borderRadius: '5px',
+                    cursor: 'pointer',
+                }}
+            >
+                {isFormVisible ? 'Hide Form' : 'Add Item'}
             </button>
         </div>
     );
 };
 
 export default GroceryList;
-

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getGroceries, addGroceryItem, deleteGroceryItem, updateGroceryItem, checkLoginStatus } from '/src/api/grocery-API-calls';
+import { getInventoryItems, addGroceryItem, deleteGroceryItem, updateGroceryItem, checkLoginStatus } from '/src/api/grocery-API-calls';
 
 const Inventory = () => {
   const [groceryItems, setGroceryItems] = useState([]);
@@ -17,13 +17,8 @@ const Inventory = () => {
 
   const fetchItems = async () => {
     try {
-      const data = await getGroceries();
-      console.log('Fetched items:', data);
-      if (Array.isArray(data)) {
-        setGroceryItems(data);
-      } else {
-        console.error('Error: Data is not in expected format.');
-      }
+      const data = await getInventoryItems(); 
+      setGroceryItems(data);
     } catch (error) {
       console.error('Error fetching items:', error);
     }
@@ -39,16 +34,20 @@ const Inventory = () => {
     }
 
     try {
-      const addedItem = await addGroceryItem({ ...newItem, quantity: parseInt(quantity, 10) });
-      setGroceryItems([...groceryItems, addedItem]);
-      setNewItem({ item_name: '', category: '', quantity: '', item_state: 'Low' });
-      setErrorMessage('✅ Item added successfully! ✅');
+      // Add new item and ensure `in_list = 0` by passing `false` for fromGroceryPage
+      const addedItem = await addGroceryItem(newItem, false); // Set `false` here for Inventory
+      
+      setGroceryItems([...groceryItems, addedItem]); // Update the local state with the new item
+      setNewItem({ item_name: '', category: '', quantity:  '', item_state: 'Low' });
+    
     } catch (error) {
       console.error('Error adding item:', error);
       setErrorMessage('❌ Oops! Something went wrong while adding the item. ❌');
     }
   };
-
+  
+  
+  
   const handleEditItem = (item_id) => {
     setEditingItemId(item_id);
     const itemToEdit = groceryItems.find(item => item.item_id === item_id);
