@@ -19,18 +19,18 @@ import axios from 'axios';
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false); 
 
-  // useEffect(() => {
-  //   const checkLoginStatus = async () => {
-  //     try {
-  //       const response = await axios.get('http://localhost:5001/login_status', { withCredentials: true });
-  //       setIsLoggedIn(response.data.logged_in); // Update based on your response
-  //     } catch (error) {
-  //       console.error('Error checking login status:', error);
-  //     }
-  //   };
+  useEffect(() => {
+    const checkLoginStatus = async () => {
+      try {
+        const response = await axios.get('http://localhost:5001/login_status', { withCredentials: true });
+        setIsLoggedIn(response.data.logged_in); // Update based on your response
+      } catch (error) {
+        console.error('Error checking login status:', error);
+      }
+    };
 
-  //   checkLoginStatus();
-  // }, []); 
+    checkLoginStatus();
+  }, []); 
 
   return (
         <div>
@@ -48,6 +48,7 @@ function App() {
             <Route path="/inventory" element={isLoggedIn ? <Inventory /> : <Navigate to="/" />} />
             <Route path="/grocery-list" element={isLoggedIn ? <GroceryList /> : <Navigate to="/" />} />
             <Route path="/recipes" element={isLoggedIn ? <Recipes /> : <Navigate to="/" />} />
+            <Route path="/reset_password" element={<ResetPwrd />} />
           </Routes>
         </div>
   );
