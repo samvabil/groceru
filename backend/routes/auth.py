@@ -47,10 +47,19 @@ def verify_password_reset_token(token, expiration=3600):
 # Helper function to send password reset link to email
 def send_email(to, reset_url):
     from app import mail
+    # Log the recipient and the reset URL
+    print(f"Sending password reset email to: {to}")
+    print(f"Reset URL: {reset_url}")
+    
     msg = Message("Password Reset Request", recipients=[to])
     msg.body = f"Please click the following link to reset your password: {reset_url}"
-    mail.send(msg)
-
+    
+    try:
+        mail.send(msg)
+        print("Password reset email sent successfully.")
+    except Exception as e:
+        print(f"Error sending email: {e}")
+        
 # Helper function to hash and update user password on password reset
 def set_password(user_id, new_password):
     password_hash = hashpw(new_password.encode('utf-8'), gensalt())
@@ -79,7 +88,7 @@ def recover_password():
             print(f"Password reset link for testing: {reset_url}")
 
             ######################################CHANGE BACK FOR DEPLOYMENT
-            #send_email(user.email, reset_url)
+            send_email(user['email'], reset_url)
             return jsonify({'message': 'A password reset link has been sent to your email.'}), 200
         else:
             return jsonify({'error': 'Email address not found.'}), 404
