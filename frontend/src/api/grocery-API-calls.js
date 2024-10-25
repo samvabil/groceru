@@ -195,9 +195,9 @@ export const SendRecoveryEmail = async (email) => {
     method: 'POST',
     headers: {
         'Content-Type': 'application/json',
-        credentials: 'include', 
+        credentials: 'include',
     },
-    body: JSON.stringify({ email }), 
+    body: JSON.stringify({ email }),  
   });
 
   if (!response.ok) {
