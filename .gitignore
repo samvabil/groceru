@@ -3,9 +3,14 @@
 # Learn more about .gitignore:
 #     https://www.atlassian.com/git/tutorials/saving-changes/gitignore
 
+# new_groceru.db  
+*.db
+<<<<<<< HEAD
 # new_groceru.db 
 **/*.db
 
+=======
+>>>>>>> 74ac67d (Fix ignore db)
 
 # Node artifact files
 node_modules/
@@ -51,4 +56,3 @@ Thumbs.db
 *.flv
 *.mov
 *.wmv
-
