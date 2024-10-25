@@ -2,34 +2,46 @@ from flask import Blueprint, jsonify, request, session
 from bcrypt import hashpw, gensalt, checkpw
 from services.database import get_db_connection
 from routes.auth import login_required
+import sqlite3
+
 
 users_bp = Blueprint('users', __name__)
 
 # Register new user
 @users_bp.route('/register', methods=['POST'])
 def register_user():
+    # Get JSON data from request
     data = request.json
     username = data.get('username')
     email = data.get('email')
     password = data.get('password')
 
+    # Validate input data
     if not username or not email or not password:
         return jsonify({'error': 'All fields are required.'}), 400
 
+    # Hash the password
     password_hash = hashpw(password.encode('utf-8'), gensalt())
+    
+    # Connect to the database
     conn = get_db_connection()
     cursor = conn.cursor()
 
     try:
+        # Insert new user into the database
         cursor.execute(
             'INSERT INTO Users (username, email, password_hash) VALUES (?, ?, ?)',
             (username, email, password_hash)
         )
         conn.commit()
     except sqlite3.IntegrityError:
+        # Handle case where username or email already exists
         return jsonify({'error': 'Username or email already exists.'}), 409
+    except Exception as e:
+        # Catch any other exceptions and log the error
+        return jsonify({'error': 'An error occurred while registering the user.'}), 500
     finally:
-        conn.close()
+        conn.close()  # Ensure the database connection is closed
 
     return jsonify({'message': 'User registered successfully.'}), 201
 

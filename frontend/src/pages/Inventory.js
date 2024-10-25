@@ -18,12 +18,18 @@ const Inventory = () => {
   const fetchItems = async () => {
     try {
       const data = await getInventoryItems(); 
-      setGroceryItems(data);
+      if (Array.isArray(data)) {
+        setGroceryItems(data); // Set the items only if data is a valid array
+      } else {
+        setGroceryItems([]); // If data is not an array, set it as an empty array
+        console.error('Unexpected data format:', data);
+      }
     } catch (error) {
       console.error('Error fetching items:', error);
+      setGroceryItems([]); // Ensure groceryItems is an empty array if there's an error
     }
   };
-
+  
   const handleAddItem = async () => {
     const { item_name, category, quantity } = newItem;
 
@@ -132,11 +138,12 @@ const Inventory = () => {
   };
 
   // Filtered grocery items based on selected category and availability
-  const filteredItems = groceryItems.filter(item => {
-    const categoryMatch = selectedCategory === 'All' || item.category === selectedCategory;
-    const availabilityMatch = selectedAvailability === 'All' || item.item_state === selectedAvailability;
-    return categoryMatch && availabilityMatch;
-  });
+const filteredItems = Array.isArray(groceryItems) ? groceryItems.filter(item => {
+  const categoryMatch = selectedCategory === 'All' || item.category === selectedCategory;
+  const availabilityMatch = selectedAvailability === 'All' || item.item_state === selectedAvailability;
+  return categoryMatch && availabilityMatch;
+}) : [];
+
 
   return (
     <div className="inventory-container">
