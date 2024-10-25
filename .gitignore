@@ -5,7 +5,10 @@
 
 # new_groceru.db  
 *.db
+<<<<<<< HEAD
 
+=======
+>>>>>>> 74ac67d (Fix ignore db)
 
 # Node artifact files
 node_modules/
@@ -51,4 +54,3 @@ Thumbs.db
 *.flv
 *.mov
 *.wmv
-
