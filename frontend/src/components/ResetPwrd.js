@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { resetPassword } from '/src/api/grocery-API-calls.js';
-import { useParams } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 
 const ResetPassword = () => {
-    const { token } = useParams(); // Get the token from the URL
+    const location = useLocation();
+    const query = new URLSearchParams(location.search);
+    const token = query.get('token');
     const [newPassword, setNewPassword] = useState('');
     const [message, setMessage] = useState('');
 
