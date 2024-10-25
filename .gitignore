@@ -6,6 +6,9 @@
 # new_groceru.db  
 *.db
 
+#environment variables
+.env
+
 # Node artifact files
 node_modules/
 dist/
