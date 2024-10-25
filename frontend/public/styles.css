@@ -257,8 +257,6 @@ body {
     position: relative;
     display: grid;
     grid-template-rows: auto 1fr auto;
-    gap: 20px;
-    padding: 20px;
   }
   
   .inventory-background {
@@ -267,17 +265,13 @@ body {
     left: 0;
     width: 80%;
     height: 80%;
-    /* slightly larger background behind the table */
-    background-color: #7C8B6A; 
     border-radius: 25px; 
     /* send the background behind the content */
     z-index: -1; 
   }
   
   .welcome-bubble {
-    background-color: #CBD6AE;
-    padding: 10px 20px;
-    border-radius: 15px;
+    font-weight: bold;
     text-align: center;
   }
   
@@ -285,14 +279,10 @@ body {
     display: grid;
     grid-template-rows: auto 1fr;
     gap: 10px;
-    background-color: #EAE0D6;
-    padding: 20px;
-    border-radius: 10px;
   }
   
   .inventory-header-row {
     font-weight: bold;
-    background-color: #EAE0D6;
   }
   
   .inventory-row {
@@ -302,7 +292,7 @@ body {
   }
   
   .even-row {
-    background-color: #CBD6AE;
+    background-color: #c3d29c;
   }
   
   .odd-row {
@@ -310,10 +300,10 @@ body {
   }
   
   .inventory-form {
+    /* single row so using flex */
     display: flex;
     gap: 5px;
-    /* form on bottom right */
-    justify-content: flex-end; 
+    justify-content: flex-end;
   }
   
   .inventory-form input {
@@ -322,11 +312,6 @@ body {
   
   .inventory-form button {
     padding: 5px 10px;
-    background-color: #CBD6AE;
-    color: white;
-    border: none;
-    border-radius: 10px;
     cursor: pointer;
   }
-  
 /*************************************************************/

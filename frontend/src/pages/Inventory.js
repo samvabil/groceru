@@ -78,106 +78,84 @@ const Inventory = () => {
 
   return (
     <div className="inventory-container">
-      <h1>Pantry Inventory</h1>
-      <div className="inventory-table">
-        {/* Table to display items */}
-        <table>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Category</th>
-              <th>Quantity</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {/* Ensure groceryItems is defined and not empty */}
-            {groceryItems && groceryItems.length > 0 ? (
-              groceryItems.map(item => (
-                <tr key={item.item_id}>
-                  {editingItemId === item.item_id ? (
-                    <>
-                      <td>
-                        <input
-                          type="text"
-                          value={editedItem.item_name}
-                          onChange={(e) => handleEditedItemChange(e, 'item_name')}
-                        />
-                      </td>
-                      <td>
-                        <input
-                          type="text"
-                          value={editedItem.category}
-                          onChange={(e) => handleEditedItemChange(e, 'category')}
-                        />
-                      </td>
-                      <td>
-                        <input
-                          type="number"
-                          value={editedItem.quantity}
-                          onChange={(e) => handleEditedItemChange(e, 'quantity')}
-                        />
-                      </td>
-                      <td>
-                        <button onClick={handleSaveEditedItem}>Save</button>
-                        <button onClick={() => setEditingItemId(null)}>Cancel</button>
-                      </td>
-                    </>
-                  ) : (
-                    <>
-                      <td>{item.item_name}</td>
-                      <td>{item.category}</td>
-                      <td>{item.quantity}</td>
-                      <td>
-                        <button onClick={() => handleEditItem(item.item_id)}>Edit</button>
-                        <button onClick={() => handleDeleteItem(item.item_id)}>Delete</button>
-                      </td>
-                    </>
-                  )}
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="4">No items found.</td>
-              </tr>
-            )}
-    
-            {/* Add new item row */}
-            <tr>
-              <td>
-                <input
-                  type="text"
-                  value={newItem.item_name}
-                  onChange={(e) => handleNewItemChange(e, 'item_name')}
-                  placeholder="Item name"
-                />
-              </td>
-              <td>
-                <input
-                  type="text"
-                  value={newItem.category}
-                  onChange={(e) => handleNewItemChange(e, 'category')}
-                  placeholder="Category"
-                />
-              </td>
-              <td>
-                <input
-                  type="number"
-                  value={newItem.quantity}
-                  onChange={(e) => handleNewItemChange(e, 'quantity')}
-                  placeholder="Quantity"
-                />
-              </td>
-              <td>
-                <button onClick={handleAddItem}>Add Item</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    {/* Background Bubble (Inventory Table) */}
+    <div className="inventory-background"></div>
+    {/* Welcome Message */}
+    <div className="welcome-bubble">
+      <h1>Welcome to your inventory!</h1>
     </div>
-  );
-  
+    {/* Inventory Table (CSS Grid Layout) */}
+    <div className="inventory-table">
+      <div className="inventory-row inventory-header-row">
+        <div className="inventory-cell">Item Name</div>
+        <div className="inventory-cell">Quantity</div>
+        <div className="inventory-cell">Category</div>
+      </div>
+      {/* Display existing items */}
+      {groceryItems && groceryItems.length > 0 ? (
+        groceryItems.map((item, index) => (
+          <div
+            key={item.item_id}
+            // Alternating row colors
+            className={`inventory-row ${index % 2 === 0 ? 'even-row' : 'odd-row'}`} 
+          >
+            {editingItemId === item.item_id ? (
+              <>
+                <div className="inventory-cell">
+                  <input
+                    type="text"
+                    value={editedItem.item_name}
+                    onChange={(e) => handleEditedItemChange(e, 'item_name')}
+                  />
+                </div>
+                <div className="inventory-cell">
+                  <input
+                    type="number"
+                    value={editedItem.quantity}
+                    onChange={(e) => handleEditedItemChange(e, 'quantity')}
+                  />
+                </div>
+                <div className="inventory-cell">
+                  <input
+                    type="text"
+                    value={editedItem.category}
+                    onChange={(e) => handleEditedItemChange(e, 'category')}
+                  />
+                </div>
+                <div className="inventory-cell">
+                  <button onClick={handleSaveEditedItem}>Save</button>
+                  <button onClick={() => setEditingItemId(null)}>Cancel</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="inventory-cell">{item.item_name}</div>
+                <div className="inventory-cell">{item.quantity}</div>
+                <div className="inventory-cell">{item.category}</div>
+                <div className="inventory-cell">
+                  <button onClick={() => {
+                    setEditingItemId(item.item_id);
+                    setEditedItem(item);  // Prepopulate the edit form with the current item's data
+                  }}>Edit</button>
+                </div>
+              </>
+            )}
+          </div>
+        ))
+      ) : (
+        <div className="no-items">No items in your inventory yet!</div>
+      )}
+    </div>
+
+    {/* Add Item Form and Button */}
+    <div className="inventory-form">
+      <input type="text" placeholder="Item Name" value={newItem.item_name} onChange={(e) => handleNewItemChange(e, 'item_name')} />
+      <input type="number" placeholder="Quantity" value={newItem.quantity} onChange={(e) => handleNewItemChange(e, 'quantity')} />
+      <input type="text" placeholder="Category" value={newItem.category} onChange={(e) => handleNewItemChange(e, 'category')} />
+      <button onClick={handleAddItem}>Add Item</button>
+    </div>
+  </div>
+);
 };
 
 export default Inventory;
