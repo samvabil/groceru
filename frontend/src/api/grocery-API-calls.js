@@ -198,3 +198,30 @@ export const checkLoginStatus = async () => {
     console.error("Error checking login status:", error);
   }
 };
+
+export const updateItemInList = async (itemIds, inListValue) => {
+  console.log('Sending bulk update request for items:', itemIds, 'with in_list value:', inListValue);
+  try {
+    const response = await fetch(`${BACK_URL}send_to_list`, {
+      method: 'PUT',
+      credentials :  'include',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        item_ids: itemIds, // Array of item IDs
+        in_list: inListValue // New in_list value
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to update items');
+    }
+
+    console.log('Bulk update successful for items:', itemIds);
+    return await response.json();
+  } catch (error) {
+    console.error('Error updating items:', error);
+    throw error;
+  }
+};
