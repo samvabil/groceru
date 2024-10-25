@@ -1,8 +1,9 @@
-from flask import Blueprint, jsonify, session, request, render_template, flash, redirect, url_for
+from flask import Blueprint, jsonify, session, request, render_template, flash, redirect, url_for, current_app
 from functools import wraps
-#from FlaskMail import Message
-from app import app
+from flask_mail import Message
+from bcrypt import hashpw, gensalt, checkpw
 from itsdangerous import URLSafeTimedSerializer
+from services.database import get_db_connection
 
 
 auth_bp = Blueprint('auth', __name__)
@@ -25,53 +26,30 @@ def login_status():
 
 
 # Password recovery ########################################################################
+# Helper function to generate token
 def generate_confirmation_token(email):
     s = URLSafeTimedSerializer(current_app.config['SECRET_KEY'])
-    return s.dumps(email, salt=current_app.config['SECURITY_PASSWORD_SALT'])
+    token = s.dumps(email, salt=current_app.config['SECURITY_PASSWORD_SALT'])
+    print(f"Generated token for {email}: {token}")
+    return token
 
+#Helper function to verify token
 def verify_password_reset_token(token, expiration=3600):
+    s = URLSafeTimedSerializer(current_app.config['SECRET_KEY'])
     try:
-        email = s.loads(token, salt='password-recovery-salt', max_age=expiration)
-    except:
+        print(f"Verifying token: {token}")
+        email = s.loads(token, salt=current_app.config['SECURITY_PASSWORD_SALT'], max_age=expiration)
+    except Exception as e:
+        print(f"Token verification failed: {e}")
         return None
     return email
 
-# Send password reset link to email
+# Helper function to send password reset link to email
 def send_email(to, reset_url):
     from app import mail
     msg = Message("Password Reset Request", recipients=[to])
     msg.body = f"Please click the following link to reset your password: {reset_url}"
     mail.send(msg)
-
-# Password recovery route
-@auth_bp.route('/recover_password', methods=['GET', 'POST'])
-def recover_password():
-    if request.method == 'POST':
-        email = request.form['email']
-        user = User.query.filter_by(email=email).first()  # Check if user exists
-        if user:
-            token = generate_password_reset_token(user.email)
-            reset_url = url_for('auth.reset_password', token=token, _external=True)
-            send_email(user.email, reset_url)
-            return jsonify({'message': 'A password reset link has been sent to your email.'}), 200
-        else:
-            return jsonify({'error': 'Email address not found.'}), 404
-
-# Password reset view (to handle resetting the password)
-@auth_bp.route('/reset_password/<token>', methods=['POST'])
-def reset_password(token):
-    email = verify_password_reset_token(token)
-    if not email:
-        return jsonify({'error': 'The password reset link is invalid or has expired.'}), 400
-
-    new_password = request.json.get('password')
-    user = User.query.filter_by(email=email).first()
-    if user:
-        user.set_password(new_password)
-        db.session.commit()
-        return jsonify({'message': 'Your password has been updated.'}), 200
-    
-    return jsonify({'error': 'User not found.'}), 404
 
 # Helper function to hash and update user password on password reset
 def set_password(user_id, new_password):
@@ -81,6 +59,53 @@ def set_password(user_id, new_password):
     cursor.execute('UPDATE Users SET password_hash = ? WHERE user_id = ?', (password_hash, user_id))
     conn.commit()
     conn.close()
+
+# Password recovery route
+@auth_bp.route('/recover_password', methods=['GET', 'POST'])
+def recover_password():
+    if request.method == 'POST':
+        data = request.json 
+        email = data.get('email')  
+        print(f"Password recovery request for email: {email}")
+
+        conn = get_db_connection()
+        user = conn.execute('SELECT * FROM Users WHERE email = ?', (email,)).fetchone()
+        conn.close()
+        if user: 
+            token = generate_confirmation_token(email)
+            reset_url = f"http://localhost:3000/reset_password?token={token}"  
+
+            # Link for testing: 
+            print(f"Password reset link for testing: {reset_url}")
+
+            ######################################CHANGE BACK FOR DEPLOYMENT
+            #send_email(user.email, reset_url)
+            return jsonify({'message': 'A password reset link has been sent to your email.'}), 200
+        else:
+            return jsonify({'error': 'Email address not found.'}), 404
+
+# Password reset view (to handle resetting the password)
+@auth_bp.route('/reset_password/<token>', methods=['GET', 'POST'])
+def reset_password(token):
+    email = verify_password_reset_token(token)
+    if not email:
+        print(f"Invalid or expired token: {token}")
+        return jsonify({'error': 'The password reset link is invalid or has expired.'}), 400
+
+    new_password = request.json.get('password')
+
+    conn = get_db_connection()
+    user = conn.execute('SELECT * FROM Users WHERE email = ?', (email,)).fetchone()
+    conn.close()
+
+    if user:
+        user_id = user['user_id']
+        set_password(user_id, new_password)
+        return jsonify({'message': 'Your password has been updated.'}), 200
+
+    print(f"User not found for email: {email}")
+    return jsonify({'error': 'User not found.'}), 404
+
 
 # Password update route
 @auth_bp.route('/update_password', methods=['POST'])
