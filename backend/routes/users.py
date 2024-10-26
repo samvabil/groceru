@@ -73,7 +73,7 @@ def login_user():
             session['username'] = username
             session['first_name'] = user['first_name']  # Added to session
             session['last_name'] = user['last_name']    # Added to session
-            return jsonify({"msg": f"Welcome, {user['first_name']}!"}), 200
+            return jsonify({"first_name": user['first_name'], "last_name": user['last_name']})
 
     return jsonify({"error": "Invalid username or password."}), 401
 

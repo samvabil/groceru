@@ -134,11 +134,6 @@ export const register = async (formData) => {
       throw new Error(errorData.error || 'Registration failed');
     }
 
-      // Store user's first_name and last_name in localStorage
-      const userData = await response.json();
-      localStorage.setItem('first_name', userData.first_name);
-      localStorage.setItem('last_name', userData.last_name);
-
       // Optional: Display a success message or notification before redirecting
       alert('Registration successful! Redirecting to login...'); // Optional alert
 
@@ -160,12 +155,17 @@ export const login = async (formData) => {
       body: JSON.stringify(formData),
     });
 
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error || 'Login failed');
-    }
-    window.location.href = `${FRONT_URL}home`; // route user to home page on login
-    return response.json();
+      if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || 'Login failed');
+      }
+
+        const userData = await response.json();
+        localStorage.setItem('first_name', userData.first_name);
+        localStorage.setItem('last_name', userData.last_name);
+
+      window.location.href = `${FRONT_URL}home`; //route user to home page on login
+      return response.json();
   } catch (error) {
     throw error;
   }

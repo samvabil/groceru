@@ -11,7 +11,7 @@ const GroceryList = () => {
 
     // Fetch the user's first name from localStorage when the component mounts
     useEffect(() => {
-        const storedFirstName = localStorage.getItem('firstName');
+        const storedFirstName = localStorage.getItem('first_name');
         if (storedFirstName) {
             setFirstName(storedFirstName);
         }
