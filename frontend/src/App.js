@@ -10,6 +10,8 @@ import Register from './components/Register';
 import LandingPage from './pages/LandingPage';
 import Login from './components/Login';
 import PublicNavBar from './components/PublicNavBar';
+import { Navigate } from 'react-router-dom';
+
 import axios from 'axios';
 
 function App() {
