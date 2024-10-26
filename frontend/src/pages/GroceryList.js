@@ -81,7 +81,6 @@ const GroceryList = () => {
             {/* Greeting message */}
             <h1>{firstName}'s Grocery List</h1>
 
-            <h2>Grocery List</h2>
 
             {/* Dropdown for selecting category */}
             <label htmlFor="category-select">Select Category:</label>
