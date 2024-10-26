@@ -1,21 +1,17 @@
 import React, { useState } from 'react';
 
 const GroceryList = () => {
-    // Categories
+    //hard coded category 
     const categories = ['All', 'Produce', 'Dairy', 'Grains', 'Frozen Foods'];
-    
-    // Selected category
+    //selected category
     const [selectedCategory, setSelectedCategory] = useState('All');
-
-    // State to track checked items
+    //state to track checked items
     const [checkedItems, setCheckedItems] = useState({});
-
-    // Handler for category selection
+    //handler for category selection
     const handleCategoryChange = (event) => {
         setSelectedCategory(event.target.value);
     };
-
-    // Placeholder for future data
+    //placeholder for future data
     const groceryItems = [
         { name: 'Apples', category: 'Produce' },
         { name: 'Milk', category: 'Dairy' },
@@ -23,12 +19,12 @@ const GroceryList = () => {
         { name: 'Frozen Peas', category: 'Frozen Foods' },
     ];
 
-    // Filtered grocery items based on selected category
-    const filteredItems = selectedCategory === 'All' 
-        ? groceryItems 
+    //filtered grocery items based on selected category
+    const filteredItems = selectedCategory === 'All'
+        ? groceryItems
         : groceryItems.filter(item => item.category === selectedCategory);
 
-    // Handle checkbox change
+    //handle checkbox change
     const handleCheckboxChange = (itemName) => {
         setCheckedItems((prev) => ({
             ...prev,
@@ -44,52 +40,56 @@ const GroceryList = () => {
 
     return (
         <div className="grocery-list-container">
-            <h1>Grocery List</h1>
+            <h1>Welcome to your Grocery List 🛒!</h1>
 
             {/* Dropdown for selecting category */}
-            <label htmlFor="category-select">Select Category:</label>
-            <select 
-                id="category-select" 
-                value={selectedCategory} 
-                onChange={handleCategoryChange}
-            >
-                {categories.map(category => (
-                    <option key={category} value={category}>
-                        {category}
-                    </option>
-                ))}
-            </select>
-
-            {/* Displays filtered grocery items */}
-            {filteredItems.length > 0 ? (
-                <div>
-                    {filteredItems.map((item, index) => (
-                        <div 
-                            key={index} 
-                            style={{ 
-                                marginBottom: '5px',
-                                textDecoration: checkedItems[item.name] ? 'line-through' : 'none', // Strike-through when checked
-                                color: checkedItems[item.name] ? 'gray' : 'black' // Gray out when checked
-                            }}
-                        >
-                            <label>
-                                <input
-                                    type="checkbox"
-                                    checked={!!checkedItems[item.name]} // Convert undefined to false
-                                    onChange={() => handleCheckboxChange(item.name)}
-                                />
-                                {item.name}
-                            </label>
-                        </div>
+            <div className="category-selector">
+                <label htmlFor="category-select">Select Category:</label>
+                <select
+                    id="category-select"
+                    value={selectedCategory}
+                    onChange={handleCategoryChange}
+                >
+                    {categories.map(category => (
+                        <option key={category} value={category}>
+                            {category}
+                        </option>
                     ))}
-                </div>
-            ) : (
-                <p>No items available for this category.</p>
-            )}
-
+                </select>
+            </div>
+            {/* Displays filtered grocery items */}
+            <div className="grocery-items">
+                {filteredItems.length > 0 ? (
+                    <div>
+                        {filteredItems.map((item, index) => (
+                            <div
+                                key={index}
+                                style={{
+                                    marginBottom: '5px',
+                                    // Strike-through when checked
+                                    textDecoration: checkedItems[item.name] ? 'line-through' : 'none',
+                                    // Gray out when checked
+                                    color: checkedItems[item.name] ? 'gray' : 'black'
+                                }}
+                            >
+                                <label>
+                                    <input
+                                        type="checkbox"
+                                        checked={!!checkedItems[item.name]} // Convert undefined to false
+                                        onChange={() => handleCheckboxChange(item.name)}
+                                    />
+                                    {item.name}
+                                </label>
+                            </div>
+                        ))}
+                    </div>
+                ) : (
+                    <p>No items available for this category.</p>
+                )}
+            </div>
             {/* Submit button - currently not functional */}
-            <button onClick={handleSubmit} style={{ marginTop: '20px' }}>
-                Submit
+            <button className="submit-button" onClick={handleSubmit}>
+                Done Shopping!
             </button>
         </div>
     );
