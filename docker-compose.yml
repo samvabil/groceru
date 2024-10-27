@@ -11,12 +11,15 @@ services:
       - app-network
     depends_on:
       - backend
-    environment: 
+    environment:
       - NODE_ENV=development
     command: npm start
 
   backend:
     image: eggsiebacon/backend:latest
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
     platform: linux/amd64
     ports:
       - "5001:5000"
@@ -28,7 +31,7 @@ services:
     environment:
       - FLASK_ENV=development
       - FLASK_APP=app.py
-
+      
 networks:
   app-network:
     driver: bridge
