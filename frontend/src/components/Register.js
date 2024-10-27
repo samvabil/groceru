@@ -33,10 +33,11 @@ const Register = () => {
     };
     
     return (
-        <div>
-            <h2>Register</h2>
-            <form onSubmit={handleSubmit}>
-                <div>
+        <div className="login-wrapper">
+            <div className="login-container">
+                <h2>Register</h2>
+                <form onSubmit={handleSubmit}>
+                    <div>
                     <label>First Name:</label>
                     <input 
                         type="text" 
@@ -45,7 +46,6 @@ const Register = () => {
                         onChange={handleChange} 
                         required 
                     />
-                </div>
                 <div>
                     <label>Last Name:</label>
                     <input 
@@ -62,8 +62,8 @@ const Register = () => {
                         type="text" 
                         name="username" 
                         value={formData.username} 
-                        onChange={handleChange} 
                         required 
+                        onChange={handleChange} 
                     />
                 </div>
                 <div>
@@ -89,6 +89,7 @@ const Register = () => {
                 <button type="submit">Register</button>
             </form>
             {message && <p>{message}</p>}
+                </div>
         </div>
     );
 };
