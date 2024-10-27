@@ -10,6 +10,8 @@ import Register from './components/Register';
 import LandingPage from './pages/LandingPage';
 import Login from './components/Login';
 import PublicNavBar from './components/PublicNavBar';
+import { Navigate } from 'react-router-dom';
+
 import axios from 'axios';
 
 function App() {
@@ -32,13 +34,16 @@ function App() {
         <div>
           {isLoggedIn ? <Navbar setIsLoggedIn={setIsLoggedIn} /> : <PublicNavBar />} 
           <Routes>
+            {/* Public Routes */}
             <Route path="/" element={<LandingPage />} />  {}
-            <Route path="/home" element={<Home />} />
-            <Route path="/inventory" element={<Inventory />} />
-            <Route path="/grocery-list" element={<GroceryList />} />
-            <Route path="/recipes" element={<Recipes />} />
             <Route path="/register" element={<Register />} />
             <Route path="/login" element={<Login setIsLoggedIn={setIsLoggedIn} />} /> 
+
+            {/* Protected Routes */}
+            <Route path="/home" element={isLoggedIn ? <Home /> : <Navigate to="/" />} />
+            <Route path="/inventory" element={isLoggedIn ? <Inventory /> : <Navigate to="/" />} />
+            <Route path="/grocery-list" element={isLoggedIn ? <GroceryList /> : <Navigate to="/" />} />
+            <Route path="/recipes" element={isLoggedIn ? <Recipes /> : <Navigate to="/" />} />
           </Routes>
         </div>
   );
