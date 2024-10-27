@@ -24,6 +24,7 @@ services:
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 >>>>>>> 15eeba7 (SCRUM-73 Shelf-Life API Backend Complete)
 =======
@@ -57,6 +58,9 @@ services:
 >>>>>>> 88f6286 (SCRUM-73 Shelf-Life API Backend Complete)
 =======
 >>>>>>> 15eeba7 (SCRUM-73 Shelf-Life API Backend Complete)
+=======
+    build:
+>>>>>>> 66d92aa (SCRUM-73 Shelf-Life API Backend Complete)
       context: ./backend
       dockerfile: Dockerfile
     platform: linux/amd64
