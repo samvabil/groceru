@@ -56,7 +56,7 @@ const Login = ({ setIsLoggedIn }) => {
                     </div>
                     <button type="submit">Log in</button>
                     <div className="forgot-pword">
-                        <a href="#">Forgot Password?</a>
+                        <a href="/forgot-password">Forgot Password?</a>
                     </div>
                 </form>
                 {message && <p>{message}</p>}

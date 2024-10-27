@@ -86,3 +86,4 @@ def logout_user():
     session.pop('first_name', None)  # Remove first name from session
     session.pop('last_name', None)   # Remove last name from session
     return jsonify({"msg": "Logout successful."}), 200
+
