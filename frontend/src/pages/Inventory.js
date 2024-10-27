@@ -10,9 +10,13 @@ const Inventory = () => {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedAvailability, setSelectedAvailability] = useState('All');
   const [selectedItems, setSelectedItems] = useState([]); // State for checkboxes
-
+  const [firstName, setFirstName] = useState('');
   useEffect(() => {
     checkLoginStatus();
+    const storedFirstName = localStorage.getItem('first_name');
+        if (storedFirstName) {
+            setFirstName(storedFirstName);
+        }
     fetchItems();
   }, []);
 
@@ -166,7 +170,7 @@ const Inventory = () => {
 
   return (
     <div className="inventory-container">
-      <h1>Pantry Inventory</h1>
+      <h1>Welcome to your current inventory, {firstName}!</h1>
       {errorMessage && <div className="error-message">{errorMessage}</div>}
 
       <label htmlFor="category-select">Select Category:</label>

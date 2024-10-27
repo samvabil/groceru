@@ -3,8 +3,8 @@
 # Learn more about .gitignore:
 #     https://www.atlassian.com/git/tutorials/saving-changes/gitignore
 
-# new_groceru.db  
-*.db
+# new_groceru.db 
+**/*.db
 
 
 # Node artifact files
