@@ -4,7 +4,6 @@ from routes.items import items_bp
 from routes.users import users_bp
 from routes.auth import auth_bp
 from routes.shelf_life import shelf_life_bp
-from routes.shelf_life import shelf_life_bp
 from flask_mail import Mail, Message
 from dotenv import load_dotenv
 import os
@@ -32,6 +31,7 @@ mail = Mail(app)
 app.register_blueprint(items_bp)
 app.register_blueprint(users_bp)
 app.register_blueprint(auth_bp)
+app.register_blueprint(shelf_life_bp)
 app.register_blueprint(recipes_bp)
 app.register_blueprint(shelf_life_bp)
 
