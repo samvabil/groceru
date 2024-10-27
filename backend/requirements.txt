@@ -13,13 +13,17 @@ flask-bcrypt==1.0.1
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 >>>>>>> 15eeba7 (SCRUM-73 Shelf-Life API Backend Complete)
+=======
+>>>>>>> 8ec3e03 (SCRUM-73 Shelf-Life API Backend Complete)
 Flask-Mail==0.9.1
 blinker==1.8.2
 python_dotenv==1.0.1
 =======
 >>>>>>> 66d92aa (SCRUM-73 Shelf-Life API Backend Complete)
+<<<<<<< HEAD
 <<<<<<< HEAD
 =======
 >>>>>>> 66d92aa (SCRUM-73 Shelf-Life API Backend Complete)
@@ -27,4 +31,6 @@ python_dotenv==1.0.1
 >>>>>>> 15eeba7 (SCRUM-73 Shelf-Life API Backend Complete)
 =======
 >>>>>>> 66d92aa (SCRUM-73 Shelf-Life API Backend Complete)
+=======
+>>>>>>> 8ec3e03 (SCRUM-73 Shelf-Life API Backend Complete)
 pandas==2.2.3
