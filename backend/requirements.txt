@@ -10,9 +10,12 @@ Flask-Uploads==0.2.1
 bcrypt==4.2.0
 flask-bcrypt==1.0.1
 <<<<<<< HEAD
+<<<<<<< HEAD
 Flask-Mail==0.9.1
 blinker==1.8.2
 python_dotenv==1.0.1
+=======
+>>>>>>> 66d92aa (SCRUM-73 Shelf-Life API Backend Complete)
 =======
 >>>>>>> 66d92aa (SCRUM-73 Shelf-Life API Backend Complete)
 pandas==2.2.3
