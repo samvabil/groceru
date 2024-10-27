@@ -18,7 +18,11 @@ services:
   backend:
     image: eggsiebacon/backend:latest
 <<<<<<< HEAD
+<<<<<<< HEAD
     build: 
+=======
+    build:
+>>>>>>> 66d92aa (SCRUM-73 Shelf-Life API Backend Complete)
 =======
     build:
 >>>>>>> 66d92aa (SCRUM-73 Shelf-Life API Backend Complete)
