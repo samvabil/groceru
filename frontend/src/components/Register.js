@@ -33,7 +33,7 @@ const Register = () => {
     };
     
     return (
-        <div className="login-wrapper">
+        <div className="login-wrapper" style={{height: 150 + 'vh'}}>
             <div className="login-container">
                 <h2>Register</h2>
                 <form onSubmit={handleSubmit}>
@@ -46,6 +46,7 @@ const Register = () => {
                         onChange={handleChange} 
                         required 
                     />
+                    </div>
                 <div>
                     <label>Last Name:</label>
                     <input 
