@@ -1,16 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { getInventoryItems, addGroceryItem, deleteGroceryItem, updateGroceryItem, checkLoginStatus, updateItemInList } from '/src/api/grocery-API-calls'; // Assuming updateItemInList exists
+import { getInventoryItems, addGroceryItem, deleteInventoryItem, updateGroceryItem, checkLoginStatus, updateItemInList } from '/src/api/grocery-API-calls'; // Assuming updateItemInList exists
 
 const Inventory = () => {
   const [groceryItems, setGroceryItems] = useState([]);
-  const [newItem, setNewItem] = useState({ item_name: '', category: '', quantity: '', item_state: 'Low' });
+
+  const [showAddRow, setShowAddRow] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [showCheckboxes, setShowCheckboxes] = useState(false);
+  const [anySelected, setAnySelected] = useState(false);
+
+  const [newItem, setNewItem] = useState({ item_name: '', category: '', quantity: '', item_state: 'High' });
   const [editingItemId, setEditingItemId] = useState(null);
-  const [editedItem, setEditedItem] = useState({ item_name: '', category: '', quantity: '', item_state: 'Low' });
+  const [editedItem, setEditedItem] = useState({ item_name: '', category: '', quantity: '', item_state: 'High' });
   const [errorMessage, setErrorMessage] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedAvailability, setSelectedAvailability] = useState('All');
   const [selectedItems, setSelectedItems] = useState([]); // State for checkboxes
   const [firstName, setFirstName] = useState('');
+
   useEffect(() => {
     checkLoginStatus();
     const storedFirstName = localStorage.getItem('first_name');
@@ -36,12 +43,18 @@ const Inventory = () => {
   };
 
   const handleCheckboxChange = (item_id) => {
-    setSelectedItems((prevSelectedItems) =>
-      prevSelectedItems.includes(item_id)
-        ? prevSelectedItems.filter(id => id !== item_id)
-        : [...prevSelectedItems, item_id]
-    );
-  };
+    setSelectedItems((prevSelectedItems) => {
+        const newSelectedItems = prevSelectedItems.includes(item_id)
+            ? prevSelectedItems.filter(id => id !== item_id) // Remove the item if already selected
+            : [...prevSelectedItems, item_id]; // Add the item if not selected
+
+        // Check if any items are selected
+        const isAnySelected = newSelectedItems.length > 0;
+        setAnySelected(isAnySelected); // Update the visibility state
+
+        return newSelectedItems; // Return the updated selection
+    });
+};
   
   const checkboxSubmit = async () => {
     console.log('Submit button clicked. Selected items:', selectedItems);
@@ -76,6 +89,7 @@ const Inventory = () => {
       const addedItem = await addGroceryItem(newItem, false);
       setGroceryItems([...groceryItems, addedItem]);
       setNewItem({ item_name: '', category: '', quantity: '', item_state: 'Low' });
+      setShowAddRow(false);
     } catch (error) {
       console.error('Error adding item:', error);
       setErrorMessage('❌ Oops! Something went wrong while adding the item. ❌');
@@ -129,7 +143,7 @@ const Inventory = () => {
 
   const handleDeleteItem = async (item_id) => {
     try {
-      await deleteGroceryItem(item_id);
+      await deleteInventoryItem(item_id);
       setGroceryItems(groceryItems.filter(item => item.item_id !== item_id));
       setErrorMessage('✅ Item deleted successfully! ✅');
     } catch (error) {
@@ -162,6 +176,14 @@ const Inventory = () => {
     setSelectedAvailability(event.target.value);
   };
 
+  const toggleModal = () => {
+    setIsModalOpen(!isModalOpen);
+  };
+
+  const toggleCheckboxes = () => {
+    setShowCheckboxes(!showCheckboxes);
+  };
+
   const filteredItems = Array.isArray(groceryItems) ? groceryItems.filter(item => {
     const categoryMatch = selectedCategory === 'All' || item.category === selectedCategory;
     const availabilityMatch = selectedAvailability === 'All' || item.item_state === selectedAvailability;
@@ -170,49 +192,64 @@ const Inventory = () => {
 
   return (
     <div className="inventory-container">
-      <h1>Welcome to your current inventory, {firstName}!</h1>
-      {errorMessage && <div className="error-message">{errorMessage}</div>}
+      <div className="inventory-welcome">
+        <h1>Welcome to your current inventory, {firstName}!</h1>
+        {errorMessage && <div className="error-message">{errorMessage}</div>}
+      </div>
 
-      <label htmlFor="category-select">Select Category:</label>
-      <select id="category-select" value={selectedCategory} onChange={handleCategoryChange}>
-        <option value="All">All</option>
-        <option value="Produce">Produce</option>
-        <option value="Dairy">Dairy</option>
-        <option value="Grains">Grains</option>
-        <option value="Frozen Foods">Frozen Foods</option>
-      </select>
+      {/* Filter Button */}
+      <button onClick={toggleModal} className="filter-button">Filter</button>
 
-      <label htmlFor="availability-select">Select Availability:</label>
-      <select id="availability-select" value={selectedAvailability} onChange={handleAvailabilityChange}>
-        <option value="All">All</option>
-        <option value="Low">Low</option>
-        <option value="Medium">Medium</option>
-        <option value="High">High</option>
-      </select>
+      {/* Toggle Checkboxes Button */}
+      <button onClick={toggleCheckboxes} className="toggle-checkboxes-button">
+        {showCheckboxes} Add to Grocery List
+      </button>
+
+
+      {/* Filter Modal */}
+      {isModalOpen && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <div>
+              <label htmlFor="category-select">Select Category:</label>
+              <select id="category-select" value={selectedCategory} onChange={handleCategoryChange}>
+                <option value="All">All</option>
+                <option value="Produce">Produce</option>
+                <option value="Dairy">Dairy</option>
+                <option value="Grains">Grains</option>
+                <option value="Frozen Foods">Frozen Foods</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="availability-select">Select Availability:</label>
+              <select id="availability-select" value={selectedAvailability} onChange={handleAvailabilityChange}>
+                <option value="All">All</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="inventory-table">
         <table>
           <thead>
             <tr>
-              <th>Select</th>
+              {showCheckboxes && <th>Select</th>} {/* Conditional checkbox column */}
               <th>Name</th>
               <th>Category</th>
               <th>Quantity</th>
-              <th>Item State</th>
-              <th>Actions</th>
+              <th>Stock</th>
+              <th>Info</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
             {filteredItems && filteredItems.length > 0 ? (
               filteredItems.map(item => (
                 <tr key={item.item_id || Math.random()}>
-                  <td>
-                    <input
-                      type="checkbox"
-                      checked={selectedItems.includes(item.item_id)}
-                      onChange={() => handleCheckboxChange(item.item_id)}
-                    />
-                  </td>
                   {editingItemId === item.item_id ? (
                     <>
                       <td>
@@ -253,10 +290,22 @@ const Inventory = () => {
                     </>
                   ) : (
                     <>
+                       {showCheckboxes && (
+                        <td>
+                          <input
+                           type="checkbox"
+                           checked={selectedItems.includes(item.item_id)} // Reflects the checkbox state
+                           onChange={() => handleCheckboxChange(item.item_id)} // Toggle checkbox on change
+                         />
+                        </td>
+                      )}
                       <td>{item.item_name}</td>
                       <td>{item.category}</td>
                       <td>{item.quantity}</td>
                       <td>{item.item_state}</td>
+                      <td>
+                        <button onClick={() => alert('Dummy Button Clicked!')}>Dummy Button</button></td>
+                      {/* Actions */}
                       <td>
                         <button onClick={() => handleEditItem(item.item_id)}>Edit</button>
                         <button onClick={() => handleDeleteItem(item.item_id)}>Delete</button>
@@ -272,8 +321,7 @@ const Inventory = () => {
             )}
 
             {/* Add New Item Row */}
-            <tr>
-              <td></td>
+            {/* <tr>
               <td>
                 <input
                   type="text"
@@ -311,10 +359,63 @@ const Inventory = () => {
               <td>
                 <button onClick={handleAddItem}>Add Item</button>
               </td>
+            </tr> */}
+
+          {/* Toggle the add row based on showAddRow state */}
+          {showAddRow ? (
+            <tr>
+              <td>
+                <input
+                  type="text"
+                  value={newItem.item_name}
+                  onChange={(e) => handleNewItemChange(e, 'item_name')}
+                  placeholder="Item Name"
+                />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  value={newItem.category}
+                  onChange={(e) => handleNewItemChange(e, 'category')}
+                  placeholder="Category"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  value={newItem.quantity}
+                  onChange={(e) => handleNewItemChange(e, 'quantity')}
+                  placeholder="Quantity"
+                />
+              </td>
+              <td>
+                <select
+                  value={newItem.item_state}
+                  onChange={(e) => handleNewItemChange(e, 'item_state')}
+                >
+                  <option value="Low">Low</option>
+                  <option value="Medium">Medium</option>
+                  <option value="High">High</option>
+                </select>
+              </td>
+              <td>
+                <button onClick={handleAddItem}>Add Item</button>
+                  {/* Close Button */}
+                <button onClick={() => setShowAddRow(false)} className="close-button">X</button>
+              </td>
             </tr>
+          ) : (
+            <tr>
+              <td colSpan="6">
+                <button onClick={() => setShowAddRow(true)}>Add New Item</button>
+              </td>
+            </tr>
+          )}
           </tbody>
         </table>
-        <button onClick={checkboxSubmit}>Submit Selected</button> {/* Submit selected items */}
+        {anySelected && (
+          <button onClick={checkboxSubmit}>Submit Selected</button>
+        )}
       </div>
     </div>
   );
