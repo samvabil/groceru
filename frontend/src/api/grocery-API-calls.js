@@ -64,10 +64,10 @@ export const addGroceryItem = async (newItem, fromGroceryPage = true) => {
 };
 
 
-// Delete a grocery item (DELETE request)
-export const deleteGroceryItem = async (id) => {
+// Delete an inventory item (DELETE request)
+export const deleteInventoryItem = async (id) => {
   try {
-    const response = await fetch(`${BACK_URL}items/${id}`, {
+    const response = await fetch(`${BACK_URL}inventory_items/${id}`, {
       method: 'DELETE',
       credentials: 'include',
     });
