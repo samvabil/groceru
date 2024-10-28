@@ -64,9 +64,6 @@ export const addGroceryItem = async (newItem, fromGroceryPage = true) => {
 };
 
 
-
-
-
 // Delete a grocery item (DELETE request)
 export const deleteGroceryItem = async (id) => {
   try {
@@ -155,17 +152,17 @@ export const login = async (formData) => {
       body: JSON.stringify(formData),
     });
 
-      if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData.error || 'Login failed');
-      }
+    if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Login failed');
+    }
 
-        const userData = await response.json();
-        localStorage.setItem('first_name', userData.first_name);
-        localStorage.setItem('last_name', userData.last_name);
+    const userData = await response.json();
+    localStorage.setItem('first_name', userData.first_name);
+    localStorage.setItem('last_name', userData.last_name);
+    
+    return userData;
 
-      window.location.href = `${FRONT_URL}home`; //route user to home page on login
-      return response.json();
   } catch (error) {
     throw error;
   }
