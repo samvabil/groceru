@@ -73,6 +73,25 @@ export const deleteInventoryItem = async (id) => {
     });
 
     if (!response.ok) {
+      throw new Error('Failed to delete inventory item');
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Error deleting inventory item:', error);
+  }
+};
+
+// Delete a grocery list item (DELETE request)
+export const deleteGroceryItem = async (id) => {
+  try {
+    const response = await fetch(`${BACK_URL}grocery_items/${id}`, {
+      method: 'DELETE',
+      credentials: 'include',
+    });
+
+    if (!response.ok) {
       throw new Error('Failed to delete grocery item');
     }
 

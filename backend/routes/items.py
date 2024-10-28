@@ -48,7 +48,6 @@ def delete_inventory_item(item_id):
     }), 200
 
 
-
 # Get all grocery items (in_list = 1)
 @items_bp.route('/grocery_items', methods=['GET'])
 @login_required
@@ -61,6 +60,33 @@ def get_grocery_items():
     if not items:
         return create_error_response(404, "No grocery items found.")
     return jsonify([dict(item) for item in items])
+
+# Delete a grocery item by ID, including `in_list`
+@items_bp.route('/grocery_items/<int:item_id>', methods=['DELETE'])
+@login_required
+def delete_grocery_item(item_id):
+    user_id = session['user_id']
+
+    # Connect to the database
+    conn = get_db_connection()
+    item = conn.execute('SELECT * FROM Items WHERE user_id = ? AND item_id = ? AND in_list = 1', (user_id, item_id)).fetchone()
+
+    # Check if the item exists
+    if item is None:
+        conn.close()
+        return create_error_response(404, "Item not found.")
+
+    # Delete the item
+    conn.execute('DELETE FROM Items WHERE user_id = ? AND item_id = ? AND in_list = 1', (user_id, item_id))
+    conn.commit()
+    conn.close()
+
+    return jsonify({
+        "message": "Item successfully deleted.",
+        "item_id": item_id,
+        "user_id": user_id
+    }), 200
+
 
 # Get all items regardless of `in_list`
 @items_bp.route('/items', methods=['GET'])
