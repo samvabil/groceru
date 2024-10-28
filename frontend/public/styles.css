@@ -4,7 +4,7 @@ body {
 }
 
 /***************** Private nav bar styling *********************/
-.private-nav {
+/* .private-nav {
     background-color: #4CAF50;
     padding: 10px;
 }
@@ -30,17 +30,18 @@ body {
 
 .private-nav a:hover {
     background-color: #45a049;
-}
+} */
 /*************************************************************/
 
-/***************** Public nav bar styling *********************/
-.public-nav { 
+/***************** Nav bar styling *********************/
+.navbar {
     position: sticky;
-    top:0;
+    top: 0;
     z-index: 1000;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
 }
-.public-nav nav {
+
+.navbar nav {
     display: flex;
     justify-content: space-between; 
     align-items: center; 
@@ -49,37 +50,32 @@ body {
     font-family: "Maitree", serif;
     background-color: #F5F5F5;
 }
-  
+
 .logo {
     font-size: 20px;
     color: #1F3A2A;
 }
 
-.public-nav button {
-    text-align: center;
-    margin: auto;
-    padding: 8px 16px;
-    font-size: 16px;
-    cursor: pointer;
-    font-family: "Maitree", serif;
-    width: 100px;
-    border-radius: 10px;
-    font-weight: 600;
-    padding: 5px;
-    border: none;
-    background-color: #1F3A2A;
-    color:#F5F5F5;
-}
-.public-nav button:hover {
-    cursor:pointer;
-    background-color: #375e47;
+.navbar-actions { 
+    display: flex; 
+    gap: 10px;
 }
 
-.public-actions { 
-    width: 15%; 
-    display: flex;
-    justify-content: space-between;
-    width: 20%;
+.navbar button {
+    padding: 8px 16px;
+    font-size: 16px; 
+    cursor: pointer; 
+    border: none;
+    border-radius: 10px; 
+    background-color: #1F3A2A;
+    color: #F5F5F5; 
+    font-weight: 600;
+    transition: background-color 0.3s; 
+    font-family: "Maitree", serif;
+}
+
+.navbar button:hover {
+    background-color: #375e47; /* Hover effect */
 }
 /*************************************************************/
 
@@ -159,7 +155,7 @@ body {
     text-align:justify;
 }
 /*************************************************************/
-/******************Login page styling ************************/
+/******************Login/Register page styling ************************/
 .login-wrapper { 
     display: flex;
     justify-content: center;
