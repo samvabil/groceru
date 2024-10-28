@@ -25,10 +25,14 @@ const Login = ({ setIsLoggedIn }) => {
             setIsLoggedIn(true);
             setMessage('Login successful');
         } catch (error) {
-            setMessage(error.message || 'An error occurred. Please try again.');
+            if (error.message.includes("Too many invalid login attempts")) {
+                setMessage("Too many failed attempts. Please try again later.");
+            } else {
+                setMessage(error.message || 'An error occurred. Please try again.');
+            }
         }
     };
-
+    
     return (
         <div className="login-wrapper">
             <div className="login-container">
