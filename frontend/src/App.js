@@ -1,6 +1,6 @@
 import React from 'react';
 import { useState, useEffect } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import Inventory from './pages/Inventory';
@@ -12,26 +12,30 @@ import Login from './components/Login';
 import PublicNavBar from './components/PublicNavBar';
 import ForgotPwrd from './components/ForgotPwrd';
 import ResetPwrd from './components/ResetPwrd';
-import { Navigate } from 'react-router-dom';
 
 import axios from 'axios';
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false); 
+  const [isLoading, setIsLoading] = useState(true); 
 
   useEffect(() => {
     const checkLoginStatus = async () => {
       try {
         const response = await axios.get('http://localhost:5001/login_status', { withCredentials: true });
-        setIsLoggedIn(response.data.logged_in); // Update based on your response
+        setIsLoggedIn(response.data.logged_in);
       } catch (error) {
         console.error('Error checking login status:', error);
+      } finally {
+        setIsLoading(false); // Set loading to false after check
       }
     };
 
     checkLoginStatus();
-  }, []); 
-
+  }, []);
+  if (isLoading) {
+    return <div>Loading...</div>; // Or a custom loading component
+  }
   return (
         <div>
           {isLoggedIn ? <Navbar setIsLoggedIn={setIsLoggedIn} /> : <PublicNavBar />} 
