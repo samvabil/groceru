@@ -344,52 +344,55 @@ const setErrorWithTimer = (message, duration = 3000) => {
             {/* Toggle the add row based on showAddRow state */}
             {showAddRow ? (
               <tr>
-                <td>
-                  <input
-                    type="text"
-                    value={newItem.item_name}
-                    onChange={(e) => handleNewItemChange(e, 'item_name')}
-                    placeholder="Item Name"
-                  />
-                </td>
-                <td>
-                  <input
-                    type="text"
-                    value={newItem.category}
-                    onChange={(e) => handleNewItemChange(e, 'category')}
-                    placeholder="Category"
-                  />
-                </td>
-                <td>
-                  <input
-                    type="number"
-                    value={newItem.quantity}
-                    onChange={(e) => handleNewItemChange(e, 'quantity')}
-                    placeholder="Quantity"
-                  />
-                </td>
-                <td>
-                  <select
-                    value={newItem.item_state}
-                    onChange={(e) => handleNewItemChange(e, 'item_state')}
-                  >
-                    <option value="Low">Low</option>
-                    <option value="Medium">Medium</option>
-                    <option value="High">High</option>
-                  </select>
-                </td>
-                <td>
-                  <button onClick={handleAddItem}>Add Item</button>
+                  <td>
+                    <input
+                      type="text"
+                      value={newItem.item_name}
+                      onChange={(e) => handleNewItemChange(e, 'item_name')}
+                      placeholder="Item Name"
+                    />
+                  </td>
+                  <td>
+                    <input
+                      type="text"
+                      value={newItem.category}
+                      onChange={(e) => handleNewItemChange(e, 'category')}
+                      placeholder="Category"
+                    />
+                  </td>
+                  <td>
+                    <input
+                      type="number"
+                      value={newItem.quantity}
+                      onChange={(e) => handleNewItemChange(e, 'quantity')}
+                      placeholder="Quantity"
+                    />
+                  </td>
+                  <td>
+                    <select
+                      value={newItem.item_state}
+                      onChange={(e) => handleNewItemChange(e, 'item_state')}
+                    >
+                      <option value="Low">Low</option>
+                      <option value="Medium">Medium</option>
+                      <option value="High">High</option>
+                    </select>
+                  </td>
+                  <td></td>
+                  <td>
+                    <div className="inventory-edit-buttons">
+                      <button onClick={handleAddItem}>Add Item</button>
 
-                  {/* Close Add item Button */}
-                  <button onClick={() => setShowAddRow(false)} className="close-button">X</button>
-                </td>
+                      {/* Close Add item Button */}
+                      <button onClick={() => setShowAddRow(false)} className="close-button">X</button>
+                    </div>
+                  </td>
               </tr>
             ) : (
               <tr>
                 <td colSpan="6">
                   <div className="inventory-add-new-row">
-                    <button onClick={() => setShowAddRow(true)}>Add Items<img src="\images\plussign.png" className="pluss-sign"></img></button>
+                      <button onClick={() => setShowAddRow(true)}>Add Items<img src="\images\plussign.png" className="pluss-sign"></img></button>
                   </div>
                 </td>
               </tr>
