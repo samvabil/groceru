@@ -6,6 +6,7 @@ from routes.auth import auth_bp
 from flask_mail import Mail, Message
 from dotenv import load_dotenv
 import os
+from routes.recipes import recipes_bp
 
 # Load environment variables from .env file
 load_dotenv()
@@ -29,6 +30,7 @@ mail = Mail(app)
 app.register_blueprint(items_bp)
 app.register_blueprint(users_bp)
 app.register_blueprint(auth_bp)
+app.register_blueprint(recipes_bp)
 
 # Root route for testing
 @app.route('/home')
