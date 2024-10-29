@@ -54,24 +54,31 @@ const Inventory = () => {
         return newSelectedItems; 
     });
 };
+
+const setErrorWithTimer = (message, duration = 3000) => {
+  setErrorMessage(message);
+  setTimeout(() => {
+      setErrorMessage(""); // Clear the error message
+  }, duration);
+};
   
   const checkboxSubmit = async () => {
     console.log('Submit button clicked. Selected items:', selectedItems);
     try {
       if (selectedItems.length === 0) {
-        setErrorMessage('❌ No items selected to update.');
+        setErrorWithTimer('❌ No items selected to update.');
         return;
       }
   
       console.log('Sending bulk update for items:', selectedItems);
       await updateItemInList(selectedItems, 1); 
   
-      setErrorMessage('✅ Selected items have been updated to in_list = 1!');
+      setErrorWithTimer('✅ Selected items have been added to grocery list!');
       setSelectedItems([]); 
       fetchItems();
     } catch (error) {
       console.error('Error updating selected items:', error);
-      setErrorMessage('❌ Oops! Something went wrong while updating the items.');
+      setErrorWithTimer('❌ Oops! Something went wrong while updating the items.');
     }
   };
   
@@ -80,7 +87,7 @@ const Inventory = () => {
     const { item_name, category, quantity } = newItem;
 
     if (!item_name || !category || quantity === '' || quantity < 0) {
-      setErrorMessage('🌟 All fields are required, and quantity must be a non-negative number! 🌟');
+      setErrorWithTimer('🌟 All fields are required, and quantity must be a non-negative number! 🌟');
       return;
     }
 
@@ -91,7 +98,7 @@ const Inventory = () => {
       setShowAddRow(false);
     } catch (error) {
       console.error('Error adding item:', error);
-      setErrorMessage('❌ Oops! Something went wrong while adding the item. ❌');
+      setErrorWithTimer('❌ Oops! Something went wrong while adding the item. ❌');
     }
   };
 
@@ -107,7 +114,7 @@ const Inventory = () => {
       });
     } else {
       console.error('Error: Item not found');
-      setErrorMessage('❌ Error: Item not found. ❌');
+      setErrorWithTimer('❌ Error: Item not found. ❌');
     }
   };
 
@@ -115,7 +122,7 @@ const Inventory = () => {
     const { item_name, category, quantity } = editedItem;
 
     if (!item_name || !category || quantity === '' || quantity < 0) {
-      setErrorMessage('🌟 All fields are required, and quantity must be a non-negative number! 🌟');
+      setErrorWithTimer('🌟 All fields are required, and quantity must be a non-negative number! 🌟');
       return;
     }
 
@@ -132,11 +139,11 @@ const Inventory = () => {
         console.log('Item updated successfully:', response);
         fetchItems(); 
         setEditingItemId(null); 
-        setErrorMessage('✅ Item updated successfully! ✅');
+        setErrorWithTimer('✅ Item updated successfully! ✅');
       }
     } catch (error) {
       console.error('Error updating item:', error);
-      setErrorMessage('❌ Oops! Something went wrong while updating the item. ❌');
+      setErrorWithTimer('❌ Oops! Something went wrong while updating the item. ❌');
     }
   };
 
@@ -144,10 +151,10 @@ const Inventory = () => {
     try {
       await deleteInventoryItem(item_id);
       setGroceryItems(groceryItems.filter(item => item.item_id !== item_id));
-      setErrorMessage('✅ Item deleted successfully! ✅');
+      setErrorWithTimer('✅ Item deleted successfully! ✅');
     } catch (error) {
       console.error('Error deleting item:', error);
-      setErrorMessage('❌ Oops! Something went wrong while deleting the item. ❌');
+      setErrorWithTimer('❌ Oops! Something went wrong while deleting the item. ❌');
     }
   };
 
@@ -193,7 +200,7 @@ const Inventory = () => {
     <div className="inventory-container">
         <div className="inventory-welcome">
           <h1>Welcome to your current inventory, {firstName}!</h1>
-          {errorMessage && <div className="error-message">{errorMessage}</div>}
+          {errorMessage && <div className="error-message-wrap"><div className="error-message">{errorMessage}</div></div>}
         </div>
 
         <div className="inventory-options-and-table">
@@ -288,10 +295,13 @@ const Inventory = () => {
                             <option value="Medium">Medium</option>
                             <option value="High">High</option>
                           </select>
-                        </td>
+                      </td>
+                      <td></td>
                         <td>
-                          <button onClick={handleSaveEditedItem}>Save</button>
-                          <button onClick={() => setEditingItemId(null)}>Cancel</button>
+                          <div className="inventory-edit-buttons">
+                              <button onClick={handleSaveEditedItem}>Save</button>
+                              <button onClick={() => setEditingItemId(null)}>Cancel</button>
+                          </div>
                         </td>
                       </>
                     ) : (
