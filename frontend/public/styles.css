@@ -270,6 +270,8 @@ body {
     margin-left: auto;
     margin-right: auto;
     margin-top: 20px;
+    position: relative; /* Set to relative or absolute */
+    z-index: 1; 
 }
 
 .inventory-actions { 
@@ -277,6 +279,11 @@ body {
     flex-direction: row;
     gap: 10px;
     justify-content: center;
+}
+.inventory-edit-buttons { 
+    display: flex; 
+    flex-direction: row;
+    gap: 10px; 
 }
 .inventory-table-options { 
     display: flex;
@@ -364,16 +371,40 @@ table tbody tr:hover {
     gap: 10px;
     justify-content: center;
 }
+
 .inventory-add-new-row { 
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
+    margin-left: auto;
+    margin-right: auto;
+    width:max-content;
 }
+
+
 .inventory-add-submit { 
     max-width:fit-content;
     margin-left: 50px;
     margin-top: 20px; 
-    border:solid;
+}
+
+.error-message-wrap { 
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    max-width: 85%;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.error-message { 
+    font-family: "Maitree", serif;
+    font-weight:500;
+    color:#f6f6ea;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    max-width: fit-content;
+    background-color: #356958;
+    position: absolute;
+    z-index: 10;
+    padding: 5px;
 }
   
 /*************************************************************/
