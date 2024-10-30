@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getInventoryItems, addGroceryItem, deleteInventoryItem, updateGroceryItem, checkLoginStatus, updateItemInList } from '/src/api/grocery-API-calls'; // Assuming updateItemInList exists
+import { getInventoryItems, addGroceryItem, deleteInventoryItem, updateGroceryItem, checkLoginStatus, updateItemInList, fetchShelfLife} from '/src/api/grocery-API-calls'; // Assuming updateItemInList exists
 
 const Inventory = () => {
   const [groceryItems, setGroceryItems] = useState([]);
@@ -18,6 +18,9 @@ const Inventory = () => {
   const [selectedItems, setSelectedItems] = useState([]); 
   const [selectedLocations, setSelectedLocations] = useState('All');
   const [firstName, setFirstName] = useState('');
+
+  const [shelfLifeData, setShelfLifeData] = useState(null);
+  const [hoveredItemId, setHoveredItemId] = useState(null);
 
   useEffect(() => {
     checkLoginStatus();
@@ -207,6 +210,55 @@ const setErrorWithTimer = (message, duration = 3000) => {
     return categoryMatch && availabilityMatch && locationMatch;
   }) : [];
 
+  const getShelfLifeInfo = async (itemName, itemId) => {
+    try {
+      const data = await fetchShelfLife(itemName);
+      if (data.error) {
+        setShelfLifeData("No data available.");
+      } else {
+        const info = data[0];
+        const formattedInfo = formatShelfLifeInfo(info);
+        setShelfLifeData(formattedInfo);
+        setHoveredItemId(itemId); // Show tooltip for clicked item
+      }
+    } catch (error) {
+      console.error("Error fetching shelf life data:", error);
+    }
+  };
+
+  const formatShelfLifeInfo = (data) => {
+    let formatted = `For freshness and quality, this item should be consumed within:`;
+    if (data.Pantry_tips) formatted += `\nPantry Tips: ${data.Pantry_tips}`;
+    if (data.DOP_Refrigerate_Min && data.DOP_Refrigerate_Max) {
+      formatted += `\n${data.DOP_Refrigerate_Min} - ${data.DOP_Refrigerate_Max} ${data.DOP_Refrigerate_Metric} if refrigerated from the date of purchase.`;
+    }
+    if (data.DOP_Freeze_Min && data.DOP_Freeze_Max) {
+      formatted += `\n${data.DOP_Freeze_Min} - ${data.DOP_Freeze_Max} ${data.DOP_Freeze_Metric} if frozen from the date of purchase.`;
+    }
+    return formatted;
+  };
+
+  const toggleTooltip = (item) => {
+    // Toggle visibility only for the current item
+    if (hoveredItemId === item.item_id) {
+      setHoveredItemId(null); // Hide tooltip if already visible
+      setShelfLifeData(null);
+    } else {
+      getShelfLifeInfo(item.item_name, item.item_id); // Fetch and show tooltip
+    }
+  };
+
+  const handleMouseEnter = (item) => {
+    setHoveredItemId(item.item_id);
+    getShelfLifeInfo(item.item_name);
+    setTimeout(() => setShowTooltip(true), 200); // Add a 200ms delay
+  };
+  
+  const handleMouseLeave = () => {
+    setShowTooltip(false);
+    setHoveredItemId(null);
+  };
+
   return (
     <div className="inventory-container">
         <div className="inventory-welcome">
@@ -351,8 +403,18 @@ const setErrorWithTimer = (message, duration = 3000) => {
                         <td>{item.item_state}</td>
                         <td>{item.location}</td>
                         <td>
-                          <div className="inventory-info">
-                            <button onClick={() => alert('Dummy Button Clicked!')}>Dummy Button</button>
+                          <div className="shelf-life-tooltip">
+                            <button
+                              className="shelf-life-button"
+                              onClick={() => toggleTooltip(item)}
+                            >
+                              Shelf Life Info
+                            </button>
+                            {shelfLifeData && hoveredItemId === item.item_id && (
+                              <div className="shelf-life-content">
+                                <pre>{shelfLifeData}</pre>
+                              </div>
+                            )}
                           </div>
                         </td>
                         {/* Actions */}
