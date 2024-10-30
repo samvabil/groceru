@@ -17,11 +17,7 @@ services:
 
   backend:
     image: eggsiebacon/backend:latest
-<<<<<<< HEAD
-    build: 
-=======
     build:
->>>>>>> 66d92aa (SCRUM-73 Shelf-Life API Backend Complete)
       context: ./backend
       dockerfile: Dockerfile
     platform: linux/amd64
