@@ -797,3 +797,39 @@ select {
     background-color: #5D6D7E;
     color: #FFFFFF;
 }
+
+
+/* SHELF LIFE DISPLAY STYLING */
+.shelf-life-tooltip {
+    position: relative;
+    display: inline-block;
+  }
+  
+  .shelf-life-button {
+    padding: 8px 12px;
+    cursor: pointer;
+    background-color: #f0f0f0;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+  }
+  
+  .shelf-life-content {
+    display: inline-block;
+    max-width: 250px; /* Limits the width */
+    max-height: 150px; /* Limits the height */
+    overflow-y: auto; /* Enables scrolling for overflowed content */
+    padding: 10px;
+    box-sizing: border-box;
+    word-wrap: break-word;
+    font-size: 0.9em;
+    background-color: #fff;
+    color: #333;
+    text-align: left;
+    border-radius: 5px;
+    position: absolute;
+    z-index: 1;
+    top: 30px;
+    left: 0;
+    border: 1px solid #ddd;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }  
