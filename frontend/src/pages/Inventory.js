@@ -353,12 +353,18 @@ const setErrorWithTimer = (message, duration = 3000) => {
                     />
                   </td>
                   <td>
-                    <input
-                      type="text"
+                    {/*Category dropdown */}
+                    <select
                       value={newItem.category}
-                      onChange={(e) => handleNewItemChange(e, 'category')}
-                      placeholder="Category"
-                    />
+                      onChange={(e)=> handleNewItemChange(e, 'category')}
+                    >
+                      <option value="">Select Category</option>
+                      <option value="Produce">Produce</option>
+                      <option value="Dairy">Dairy</option>
+                      <option value="Protein">Protein</option>
+                      <option value="Grains">Grains</option>
+                      <option value="Frozen Foods">Frozen Foods</option>
+                    </select>
                   </td>
                   <td>
                     <input

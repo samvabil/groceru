@@ -110,12 +110,17 @@ const GroceryForm = () => {
         value={newItem.item_name}
         onChange={(e) => handleNewItemChange(e, 'item_name')}
       />
-      <input
-        type="text"
-        placeholder="Category"
+      <select
         value={newItem.category}
-        onChange={(e) => handleNewItemChange(e, 'category')}
-      />
+        onChange={(e)=> handleNewItemChange(e, 'category')}
+      >
+          <option value="">Select Category</option>
+          <option value="Produce">Produce</option>
+          <option value="Dairy">Dairy</option>
+          <option value="Protein">Protein</option>
+          <option value="Grains">Grains</option>
+          <option value="Frozen Foods">Frozen Foods</option>
+      </select>
       <input
         type="number"
         placeholder="Quantity"
