@@ -27,7 +27,7 @@ const Profile = () => {
 }, []);
 return (
     <div>
-        <h1>Profile</h1>
+        <h1>{firstName} { lastName}'s Profile</h1>
         <p/>
         <div className= "inventory-table">
 <table>
