@@ -14,9 +14,9 @@ services:
     environment:
       - NODE_ENV=development
     command: npm start
-
   backend:
     image: eggsiebacon/backend:latest
+<<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
@@ -61,6 +61,9 @@ services:
 =======
     build:
 >>>>>>> 66d92aa (SCRUM-73 Shelf-Life API Backend Complete)
+=======
+    build:
+>>>>>>> ed38592 (Made changes to mine)
       context: ./backend
       dockerfile: Dockerfile
     platform: linux/amd64
@@ -74,7 +77,6 @@ services:
     environment:
       - FLASK_ENV=development
       - FLASK_APP=app.py
-      
 networks:
   app-network:
     driver: bridge
