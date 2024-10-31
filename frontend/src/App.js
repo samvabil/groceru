@@ -6,6 +6,7 @@ import Home from './pages/Home';
 import Inventory from './pages/Inventory';
 import GroceryList from './pages/GroceryList';
 import Recipes from './pages/Recipes';
+import Profile from './pages/Profile';
 import Register from './components/Register';
 import LandingPage from './pages/LandingPage';
 import Login from './components/Login';
@@ -52,6 +53,7 @@ function App() {
             <Route path="/inventory" element={isLoggedIn ? <Inventory /> : <Navigate to="/" />} />
             <Route path="/grocery-list" element={isLoggedIn ? <GroceryList /> : <Navigate to="/" />} />
             <Route path="/recipes" element={isLoggedIn ? <Recipes /> : <Navigate to="/" />} />
+            <Route path="/profile" element={isLoggedIn ? <Profile /> : <Navigate to="/" />} />
             <Route path="/reset_password" element={<ResetPwrd />} />
           </Routes>
         </div>
