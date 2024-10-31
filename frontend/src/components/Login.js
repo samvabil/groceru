@@ -28,10 +28,14 @@ const Login = ({ setIsLoggedIn }) => {
             setMessage('Login successful'); // Success message
             navigate('/home'); // Navigate to home after successful login
         } catch (error) {
-            setMessage(error.message || 'An error occurred. Please try again.');
+            if (error.message.includes("Too many invalid login attempts")) {
+                setMessage("Too many failed attempts. Please try again later.");
+            } else {
+                setMessage(error.message || 'An error occurred. Please try again.');
+            }
         }
     };
-
+    
     return (
         <div className="login-wrapper">
             <div className="login-container">
