@@ -426,3 +426,114 @@ table tbody tr:hover {
   }
   
   
+
+
+/****************** Grocery List Page Styling ******************/
+
+.grocery-container { 
+    font-family: "Maitree", serif;
+    font-weight: 500;
+    background-color: #F0EFEA;
+    height: 100vh;
+    border: solid #F0EFEA;
+}
+
+.grocery-container button { 
+    font-family: "Maitree", serif;
+    font-weight: 600;
+    background-color: #C4C4C4;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: solid #2C3E50;
+}
+.grocery-container button:hover {
+    background-color: #5D6D7E;
+    color: #FFFFFF;
+    cursor: pointer;
+}
+
+.grocery-welcome { 
+    text-align: center;
+    font-size: medium;
+    border-radius: 20px;
+    max-width: 90%;
+    height: 40px;
+    margin: 0 auto;
+    color: #2C3E50;
+}
+
+.grocery-options-and-table { 
+    background-color: #A7D8B8;
+    padding: 20px;
+    border-radius: 10px;
+    max-width: 85%;
+    margin: 20px auto;
+    position: relative;
+    z-index: 1;
+}
+
+.grocery-table-options { 
+    display: flex;
+    gap: 12px;
+    background-color: #2C3E50;
+    border-radius: 10px;
+    max-width: fit-content;
+    padding: 12px;
+    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.3);
+}
+
+.grocery-table { 
+    background-color: #E1F1DF;
+    max-width: 90%;
+    margin: 15px auto;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+.grocery-table table { 
+    width: 100%;
+    padding: 20px;
+    border-collapse: collapse;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.grocery-table th, .grocery-table td {
+    padding: 8px;
+}
+
+.grocery-table tbody tr:nth-child(odd) {
+    background-color: #F4FBF1;
+} 
+
+.grocery-table tbody tr:nth-child(even) {
+    background-color: #D9ECD8;
+}
+
+.grocery-table tbody tr:hover {
+    background-color: #B2D8A8;
+}
+
+.error-message-wrap { 
+    display: flex;
+    justify-content: center;
+    max-width: 85%;
+    margin: 0 auto;
+}
+
+.error-message { 
+    font-family: "Maitree", serif;
+    font-weight: 500;
+    color: #F6F6EA;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    max-width: fit-content;
+    background-color: #2C3E50;
+    position: absolute;
+    z-index: 10;
+    padding: 5px;
+}
+/*************************************************************/

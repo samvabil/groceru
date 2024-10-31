@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import GroceryForm from './GroceryForm';
-import { getGroceryItems, addGroceryItem, deleteGroceryItem } from '/src/api/grocery-API-calls';
- 
-
-
+import { getGroceryItems, addGroceryItem, deleteGroceryItem, updateGroceryItem } from '/src/api/grocery-API-calls';
 
 const GroceryList = () => {
-    // State to store the user's first name
     const [firstName, setFirstName] = useState('');
+    const [selectedCategory, setSelectedCategory] = useState('All');
+    const [isFormVisible, setIsFormVisible] = useState(false);
+    const [groceryItems, setGroceryItems] = useState([]);
+    const [editingItemId, setEditingItemId] = useState(null);
+    const [editedItem, setEditedItem] = useState({ item_name: '', category: '', quantity: '' });
+    const [errorMessage, setErrorMessage] = useState('');
 
-    // Fetch the user's first name from localStorage when the component mounts
     useEffect(() => {
         const storedFirstName = localStorage.getItem('first_name');
         if (storedFirstName) {
@@ -17,19 +18,21 @@ const GroceryList = () => {
         }
     }, []);
 
-    // Categories
-    const categories = ['All', 'Produce', 'Dairy', 'Grains', 'Frozen Foods'];
-    const [selectedCategory, setSelectedCategory] = useState('All');
-    const [isFormVisible, setIsFormVisible] = useState(false);
-    const [groceryItems, setGroceryItems] = useState([]);
-
     useEffect(() => {
-        const fetchGroceries = async () => {
-            const items = await getGroceryItems();
-            setGroceryItems(items || []);
-        };
         fetchGroceries();
     }, []);
+
+    const fetchGroceries = async () => {
+        try {
+            const items = await getGroceryItems();
+            setGroceryItems(items || []);
+        } catch (error) {
+            console.error('Error fetching grocery items:', error);
+            setErrorMessage('❌ Failed to load items. Please try again later.');
+        }
+    };
+
+    const categories = ['All', 'Produce', 'Dairy', 'Grains', 'Frozen Foods'];
 
     const handleCategoryChange = (event) => {
         setSelectedCategory(event.target.value);
@@ -39,114 +42,157 @@ const GroceryList = () => {
         ? groceryItems 
         : groceryItems.filter(item => item.category === selectedCategory);
 
-    const incrementQuantity = async (itemId) => {
-        const itemToUpdate = groceryItems.find(item => item.item_id === itemId);
-        if (itemToUpdate) {
-            const updatedItem = { ...itemToUpdate, quantity: itemToUpdate.quantity + 1 };
-            setGroceryItems(prevItems => prevItems.map(item => item.item_id === itemId ? updatedItem : item));
+    const handleEditItem = (item_id) => {
+        setEditingItemId(item_id);
+        const itemToEdit = groceryItems.find(item => item.item_id === item_id);
+        if (itemToEdit) {
+            setEditedItem({
+                item_name: itemToEdit.item_name,
+                category: itemToEdit.category,
+                quantity: itemToEdit.quantity,
+            });
+        } else {
+            setErrorMessage('❌ Error: Item not found.');
         }
     };
 
-    const decrementQuantity = async (itemId) => {
-        const itemToUpdate = groceryItems.find(item => item.item_id === itemId);
-        if (itemToUpdate && itemToUpdate.quantity > 0) {
-            const updatedItem = { ...itemToUpdate, quantity: itemToUpdate.quantity - 1 };
-            setGroceryItems(prevItems => prevItems.map(item => item.item_id === itemId ? updatedItem : item));
+    const handleSaveEditedItem = async () => {
+        const { quantity } = editedItem;
+
+        if (quantity === '' || quantity < 0) {
+            setErrorMessage('🌟 Quantity must be a non-negative number! 🌟');
+            return;
+        }
+
+        try {
+            const updatedItem = { ...editedItem, quantity: parseInt(quantity, 10) };
+            await updateGroceryItem(editingItemId, updatedItem);
+            setGroceryItems(prevItems =>
+                prevItems.map(item => (item.item_id === editingItemId ? updatedItem : item))
+            );
+            setEditingItemId(null);
+            setErrorMessage('✅ Item updated successfully!');
+        } catch (error) {
+            console.error('Error updating item:', error);
+            setErrorMessage('❌ Oops! Something went wrong while updating the item.');
         }
     };
 
-    const deleteItem = async (itemId) => {
-        const confirmed = window.confirm('Are you sure you want to delete this item?');
-        if (confirmed) {
-            await deleteGroceryItem(itemId);
-            setGroceryItems(prevItems => prevItems.filter(item => item.item_id !== itemId));
+    const handleDeleteItem = async (item_id) => {
+        try {
+            await deleteGroceryItem(item_id);
+            setGroceryItems(prevItems => prevItems.filter(item => item.item_id !== item_id));
+            setErrorMessage('✅ Item deleted successfully!');
+        } catch (error) {
+            console.error('Error deleting item:', error);
+            setErrorMessage('❌ Oops! Something went wrong while deleting the item.');
         }
-    };
-
-    const toggleForm = () => {
-        setIsFormVisible(!isFormVisible);
     };
 
     const handleFormSubmit = async (newItem) => {
-        const addedItem = await addGroceryItem(newItem, true);  // Grocery items pass `true`
-
-        if (addedItem) {
-            setGroceryItems(prevItems => [...prevItems, addedItem]);
+        // Validation for empty fields
+        const { item_name, category, quantity } = newItem;
+        if (!item_name || !category || quantity === '' || quantity < 0) {
+            setErrorMessage('🌟 All fields are required, and quantity must be a non-negative number! 🌟');
+            return;
         }
-        setIsFormVisible(false);
+
+        try {
+            const addedItem = await addGroceryItem(newItem, true);
+            if (addedItem) {
+                setGroceryItems(prevItems => [...prevItems, addedItem]);
+                setIsFormVisible(false);
+                setErrorMessage('✅ Item added successfully!');
+            }
+        } catch (error) {
+            console.error('Error adding item:', error);
+            setErrorMessage('❌ Oops! Something went wrong while adding the item.');
+        }
+    };
+
+    const handleEditedItemChange = (e, field) => {
+        const { value } = e.target;
+        setEditedItem(prevItem => ({
+            ...prevItem,
+            [field]: field === 'quantity' ? (value < 0 ? 0 : parseInt(value, 10)) : value,
+        }));
     };
 
     return (
-        <div className="grocery-list-container">
-            {/* Greeting message */}
-            <h1>{firstName}'s Grocery List</h1>
+        <div className="grocery-container">
+            <h1 className="grocery-welcome">{firstName}'s Grocery List</h1>
+            {errorMessage && <div className="error-message">{errorMessage}</div>}
 
+            <div className="grocery-options-and-table">
+                <div className="grocery-table-options">
+                    <label htmlFor="category-select">Select Category:</label>
+                    <select 
+                        id="category-select" 
+                        value={selectedCategory} 
+                        onChange={handleCategoryChange}
+                    >
+                        {categories.map(category => (
+                            <option key={category} value={category}>
+                                {category}
+                            </option>
+                        ))}
+                    </select>
+                </div>
 
-            {/* Dropdown for selecting category */}
-            <label htmlFor="category-select">Select Category:</label>
-            <select 
-                id="category-select" 
-                value={selectedCategory} 
-                onChange={handleCategoryChange}
-            >
-                {categories.map(category => (
-                    <option key={category} value={category}>
-                        {category}
-                    </option>
-                ))}
-            </select>
-
-            <table style={{ width: '100%', marginTop: '20px', borderCollapse: 'collapse' }}>
-                <thead>
-                    <tr>
-                        <th style={{ border: '1px solid #ddd', padding: '8px' }}>Item</th>
-                        <th style={{ border: '1px solid #ddd', padding: '8px' }}>Category</th>
-                        <th style={{ border: '1px solid #ddd', padding: '8px' }}>Quantity</th>
-                        <th style={{ border: '1px solid #ddd', padding: '8px' }}>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {filteredItems.length > 0 ? (
-                        filteredItems.map((item) => (
-                            <tr key={item.item_id}>
-                                <td style={{ border: '1px solid #ddd', padding: '8px' }}>{item.item_name}</td>
-                                <td style={{ border: '1px solid #ddd', padding: '8px' }}>{item.category}</td>
-                                <td style={{ border: '1px solid #ddd', padding: '8px' }}>
-                                    <button onClick={() => decrementQuantity(item.item_id)}>-</button>
-                                    {item.quantity}
-                                    <button onClick={() => incrementQuantity(item.item_id)}>+</button>
-                                </td>
-                                <td style={{ border: '1px solid #ddd', padding: '8px' }}>
-                                    <button onClick={() => deleteItem(item.item_id)}>Delete</button>
-                                </td>
+                <div className="grocery-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Category</th>
+                                <th>Quantity</th>
+                                <th>Actions</th>
                             </tr>
-                        ))
-                    ) : (
-                        <tr>
-                            <td colSpan="4" style={{ textAlign: 'center', padding: '8px' }}>No items available for this category.</td>
-                        </tr>
-                    )}
-                </tbody>
-            </table>
+                        </thead>
+                        <tbody>
+                            {filteredItems.length > 0 ? (
+                                filteredItems.map((item) => (
+                                    <tr key={item.item_id}>
+                                        <td>{item.item_name}</td>
+                                        <td>{item.category}</td>
+                                        <td>
+                                            {editingItemId === item.item_id ? (
+                                                <input
+                                                    type="number"
+                                                    value={editedItem.quantity}
+                                                    onChange={(e) => handleEditedItemChange(e, 'quantity')}
+                                                />
+                                            ) : (
+                                                item.quantity
+                                            )}
+                                        </td>
+                                        <td>
+                                            {editingItemId === item.item_id ? (
+                                                <button onClick={handleSaveEditedItem}>Save</button>
+                                            ) : (
+                                                <>
+                                                    <button onClick={() => handleEditItem(item.item_id)}>Edit</button>
+                                                    <button onClick={() => handleDeleteItem(item.item_id)}>Delete</button>
+                                                </>
+                                            )}
+                                        </td>
+                                    </tr>
+                                ))
+                            ) : (
+                                <tr>
+                                    <td colSpan="4">No items available for this category.</td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
 
             {isFormVisible && (
                 <GroceryForm onSubmit={handleFormSubmit} />
             )}
 
-            <button 
-                onClick={toggleForm} 
-                style={{
-                    position: 'absolute', 
-                    bottom: '20px', 
-                    right: '20px', 
-                    backgroundColor: '#4CAF50',
-                    color: 'white',
-                    padding: ' 5px 10px ',
-                    border: 'none',
-                    borderRadius: '5px',
-                    cursor: 'pointer',
-                }}
-            >
+            <button onClick={() => setIsFormVisible(!isFormVisible)} className="button">
                 {isFormVisible ? 'Hide Form' : 'Add Item'}
             </button>
         </div>
