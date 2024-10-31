@@ -4,14 +4,12 @@ const BACK_URL = 'http://localhost:5001/';
 
 /**
  * Sends selected meal details to the backend for further processing.
- * @param {string} mealType - Type of meal (breakfast, lunch, dinner).
- * @param {string} dietaryRestrictions - Dietary restrictions (e.g., low-carb, vegan).
  * @param {Array} items - List of inventory items.
  * @returns {Promise<Object>} - Backend response data.
  */
-export const sendMealsToBackend = async (mealType, dietaryRestrictions, items) => {
+export const sendMealsToBackend = async (items) => {
     const token = localStorage.getItem('token');
-    const payload = { meal_type: mealType, dietary_restrictions: dietaryRestrictions, items };
+    const payload = { items };  // Only include items
 
     // Log the payload being sent to the backend
     console.log("Sending payload to backend:", payload);

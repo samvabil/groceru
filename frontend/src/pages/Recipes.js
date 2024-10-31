@@ -16,8 +16,6 @@ const Recipes = () => {
 const BACK_URL = 'http://localhost:5001/';
 
 const Recipes = () => {
-    const [mealType, setMealType] = useState('');
-    const [dietaryRestrictions, setDietaryRestrictions] = useState('');
     const [inventoryItems, setInventoryItems] = useState([]);
     const [recipes, setRecipes] = useState([]);
 
@@ -36,8 +34,8 @@ const Recipes = () => {
                 if (!response.ok) throw new Error('Failed to fetch inventory items');
                 
                 const data = await response.json();
-                console.log("Fetched inventory items:", data.items);
-                setInventoryItems(data.items || []);
+                console.log("Fetched inventory items:", data);
+                setInventoryItems(data || []);
             } catch (error) {
                 console.error('Error fetching inventory items:', error);
             }
@@ -48,8 +46,6 @@ const Recipes = () => {
 
     const handleGenerateRecipes = async () => {
         console.log("Button clicked! Generate Recipe function triggered.");
-        console.log("Meal Type:", mealType);
-        console.log("Dietary Restrictions:", dietaryRestrictions);
         console.log("Inventory Items (before sending to backend):", inventoryItems);
 
         if (!Array.isArray(inventoryItems) || inventoryItems.length === 0) {
@@ -58,7 +54,7 @@ const Recipes = () => {
         }
 
         try {
-            const backendResponse = await sendMealsToBackend(mealType, dietaryRestrictions, inventoryItems);
+            const backendResponse = await sendMealsToBackend(inventoryItems);  // Only send items
             console.log("Response from backend:", backendResponse);
 
             if (backendResponse.recipes) {
@@ -80,27 +76,6 @@ const Recipes = () => {
             <h1>{firstName}'s Recipe Journal</h1>
             <h1>Recipe Generator</h1>
             <div>
-                <label>
-                    Meal Type:
-                    <select value={mealType} onChange={(e) => setMealType(e.target.value)} required>
-                        <option value="">Select a meal type</option>
-                        <option value="breakfast">Breakfast</option>
-                        <option value="lunch">Lunch</option>
-                        <option value="dinner">Dinner</option>
-                    </select>
-                </label>
-                <label>
-                    Dietary Restrictions:
-                    <select value={dietaryRestrictions} onChange={(e) => setDietaryRestrictions(e.target.value)}>
-                        <option value="">Select dietary restrictions</option>
-                        <option value="low-carb">Low Carb</option>
-                        <option value="low-fat">Low Fat</option>
-                        <option value="high-protein">High Protein</option>
-                        <option value="vegetarian">Vegetarian</option>
-                        <option value="vegan">Vegan</option>
-                    </select>
-                </label>
-                {/* Direct button click event */}
                 <button onClick={handleGenerateRecipes}>Generate Recipes</button>
             </div>
             <div>
