@@ -33,7 +33,7 @@ def receive_meals():
         logger.warning("Request missing required fields: items")
         return create_error_response(400, "Missing required field: items")
 
-    # Construct the item_query using item names, ensuring items is defined
+    # Construct the item_query using item names
     item_query = ','.join(item['item_name'].strip() for item in items)
     logger.info("Constructed item query: %s", item_query)
 
@@ -55,8 +55,16 @@ def receive_meals():
             logger.info("No recipes found for the given criteria.")
             return create_error_response(404, "No recipes found with the specified criteria.")
 
-        # Format recipes for response
-        recipe_links = [{"title": recipe['recipe']['label'], "link": recipe['recipe']['url']} for recipe in recipes]
+        # Format recipes for response, including calories and diet labels
+        recipe_links = [
+            {
+                "title": recipe['recipe']['label'],
+                "link": recipe['recipe']['url'],
+                "calories": recipe['recipe']['calories'],
+                "dietLabels": recipe['recipe']['dietLabels']
+            } for recipe in recipes
+        ]
+        
         logger.info("Fetched %d recipes from Edamam API.", len(recipe_links))
 
         return jsonify({

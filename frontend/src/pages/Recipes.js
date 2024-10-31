@@ -54,13 +54,15 @@ const Recipes = () => {
         }
 
         try {
-            const backendResponse = await sendMealsToBackend(inventoryItems);  // Only send items
+            const backendResponse = await sendMealsToBackend(inventoryItems);
             console.log("Response from backend:", backendResponse);
 
             if (backendResponse.recipes) {
                 const formattedRecipes = backendResponse.recipes.map(recipe => ({
                     title: recipe.title,
                     link: recipe.link,
+                    calories: recipe.calories,
+                    dietLabels: recipe.dietLabels,
                 }));
                 setRecipes(formattedRecipes);
             } else {
@@ -87,6 +89,8 @@ const Recipes = () => {
                                 <a href={recipe.link} target="_blank" rel="noopener noreferrer">
                                     {recipe.title}
                                 </a>
+                                <p>Calories: {recipe.calories}</p>
+                                <p>Diet Labels: {recipe.dietLabels.join(', ')}</p>
                             </li>
                         ))}
                     </ul>
