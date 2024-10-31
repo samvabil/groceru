@@ -478,12 +478,13 @@ table tbody tr:hover {
 .grocery-table-options { 
     display: flex;
     gap: 12px;
-    background-color: #2C3E50;
+    background-color: #145A32; /* Dark green */
     border-radius: 10px;
     max-width: fit-content;
     padding: 12px;
     box-shadow: 0 4px 4px rgba(0, 0, 0, 0.3);
 }
+
 
 .grocery-table { 
     background-color: #E1F1DF;
@@ -536,4 +537,17 @@ table tbody tr:hover {
     z-index: 10;
     padding: 5px;
 }
+
+.grocery-table th, .grocery-table td {
+    text-align: center;
+    padding: 8px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+
 /*************************************************************/
