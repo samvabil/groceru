@@ -62,7 +62,9 @@ const Recipes = () => {
                     title: recipe.title,
                     link: recipe.link,
                     calories: recipe.calories,
-                    dietLabels: recipe.dietLabels,
+                    dietLabels: Array.isArray(recipe.dietLabels) && recipe.dietLabels.length > 0 
+                        ? recipe.dietLabels.join(', ') 
+                        : null // Only include diet labels if they are an array and not empty
                 }));
                 setRecipes(formattedRecipes);
             } else {
@@ -90,7 +92,7 @@ const Recipes = () => {
                                     {recipe.title}
                                 </a>
                                 <p>Calories: {recipe.calories}</p>
-                                <p>Diet Labels: {recipe.dietLabels.join(', ')}</p>
+                                {recipe.dietLabels && <p>Diet Labels: {recipe.dietLabels}</p>} {/* Only show if dietLabels exists */}
                             </li>
                         ))}
                     </ul>

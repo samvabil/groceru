@@ -61,10 +61,15 @@ def receive_meals():
                 "title": recipe['recipe']['label'],
                 "link": recipe['recipe']['url'],
                 "calories": recipe['recipe']['calories'],
-                "dietLabels": recipe['recipe']['dietLabels']
+                "dietLabels": recipe['recipe']['dietLabels'] if recipe['recipe']['dietLabels'] else None  # Only include if not empty
             } for recipe in recipes
         ]
-        
+
+        # Remove dietLabels from response if None
+        for recipe in recipe_links:
+            if recipe['dietLabels'] is None:
+                del recipe['dietLabels']  # Remove the dietLabels key if it's None
+
         logger.info("Fetched %d recipes from Edamam API.", len(recipe_links))
 
         return jsonify({
