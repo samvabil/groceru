@@ -1,21 +1,23 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Logout from './Logout';
 
 const Navbar = ({ setIsLoggedIn }) => {
+  const navigate = useNavigate();
   return (
-    <div className="private-nav">
+    <div className="navbar">
       <nav>
-        <ul>
-          <li><Link to="/home">Home</Link></li>
-          <li><Link to="/inventory">Inventory</Link></li>
-          <li><Link to="/grocery-list">Grocery List</Link></li>
-          <li><Link to="/recipes">Recipes</Link></li>
-          <li><Logout setIsLoggedIn={setIsLoggedIn} /></li>
-        </ul>
+        <div className="logo"><h1>GrocerU</h1></div>
+        <div className="navbar-actions">
+          <button onClick={() => navigate('/home')}>Home</button>
+          <button onClick={() => navigate('/inventory')}>Inventory</button>
+          <button onClick={() => navigate('/grocery-list')}>Grocery List</button>
+          <button onClick={() => navigate('/recipes')}>Recipes</button>
+          <Logout setIsLoggedIn={setIsLoggedIn} />
+        </div>
       </nav>
     </div>
   );
-};
+}
 
 export default Navbar;

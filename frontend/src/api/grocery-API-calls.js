@@ -64,13 +64,29 @@ export const addGroceryItem = async (newItem, fromGroceryPage = true) => {
 };
 
 
+// Delete an inventory item (DELETE request)
+export const deleteInventoryItem = async (id) => {
+  try {
+    const response = await fetch(`${BACK_URL}inventory_items/${id}`, {
+      method: 'DELETE',
+      credentials: 'include',
+    });
 
+    if (!response.ok) {
+      throw new Error('Failed to delete inventory item');
+    }
 
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Error deleting inventory item:', error);
+  }
+};
 
-// Delete a grocery item (DELETE request)
+// Delete a grocery list item (DELETE request)
 export const deleteGroceryItem = async (id) => {
   try {
-    const response = await fetch(`${BACK_URL}items/${id}`, {
+    const response = await fetch(`${BACK_URL}grocery_items/${id}`, {
       method: 'DELETE',
       credentials: 'include',
     });
@@ -155,17 +171,17 @@ export const login = async (formData) => {
       body: JSON.stringify(formData),
     });
 
-      if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData.error || 'Login failed');
-      }
+    if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Login failed');
+    }
 
-        const userData = await response.json();
-        localStorage.setItem('first_name', userData.first_name);
-        localStorage.setItem('last_name', userData.last_name);
+    const userData = await response.json();
+    localStorage.setItem('first_name', userData.first_name);
+    localStorage.setItem('last_name', userData.last_name);
+    
+    return userData;
 
-      window.location.href = `${FRONT_URL}home`; //route user to home page on login
-      return response.json();
   } catch (error) {
     throw error;
   }

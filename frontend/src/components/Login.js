@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom'; // Import useNavigate
 import { login } from '/src/api/grocery-API-calls.js';
 
 const Login = ({ setIsLoggedIn }) => {
@@ -7,6 +8,7 @@ const Login = ({ setIsLoggedIn }) => {
         password: ''
     });
     const [message, setMessage] = useState('');
+    const navigate = useNavigate(); // Initialize navigate
 
     // Handle form input changes
     const handleChange = (e) => {
@@ -21,9 +23,10 @@ const Login = ({ setIsLoggedIn }) => {
         e.preventDefault();
         try {
             console.log('Form Data:', formData);
-            await login(formData);
-            setIsLoggedIn(true);
-            setMessage('Login successful');
+            await login(formData); // Call the login function
+            setIsLoggedIn(true); // Update login state
+            setMessage('Login successful'); // Success message
+            navigate('/home'); // Navigate to home after successful login
         } catch (error) {
             if (error.message.includes("Too many invalid login attempts")) {
                 setMessage("Too many failed attempts. Please try again later.");
