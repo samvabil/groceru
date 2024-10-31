@@ -22,3 +22,13 @@ CREATE TABLE IF NOT EXISTS Items (
     FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
 );
 
+-- Create Saved Recipes table
+CREATE TABLE saved_recipes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    recipe_name TEXT NOT NULL,
+    ingredients TEXT NOT NULL, 
+    instructions TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) -- Assuming you have a users table
+);
