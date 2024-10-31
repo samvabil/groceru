@@ -8,8 +8,6 @@ const GroceryList = () => {
     const [isFormVisible, setIsFormVisible] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [groceryItems, setGroceryItems] = useState([]);
-    const [editingItemId, setEditingItemId] = useState(null);
-    const [editedItem, setEditedItem] = useState({ item_name: '', category: '', quantity: '' });
     const [errorMessage, setErrorMessage] = useState('');
 
     useEffect(() => {
@@ -30,6 +28,17 @@ const GroceryList = () => {
         }
     };
 
+    const handleDeleteItem = async (item_id) => {
+        try {
+            await deleteGroceryItem(item_id); // Call delete API function
+            setGroceryItems(prevItems => prevItems.filter(item => item.item_id !== item_id)); // Update local state
+            setErrorMessage('✅ Item deleted successfully!');
+        } catch (error) {
+            console.error('Error deleting item:', error);
+            setErrorMessage('❌ Error deleting item. Please try again.');
+        }
+    };
+
     const handleFormSubmit = async (newItem) => {
         const { item_name, category, quantity } = newItem;
         if (!item_name || !category || quantity === '' || quantity < 0) {
@@ -41,7 +50,7 @@ const GroceryList = () => {
             const addedItem = await addGroceryItem(newItem);
             if (addedItem) {
                 setGroceryItems(prevItems => [...prevItems, addedItem]);
-                setIsFormVisible(false); // Hide the form after adding
+                setIsFormVisible(false);
                 setErrorMessage('✅ Item added successfully!');
             }
         } catch (error) {
@@ -105,6 +114,7 @@ const GroceryList = () => {
                                 <th>Name</th>
                                 <th>Category</th>
                                 <th>Quantity</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -116,7 +126,6 @@ const GroceryList = () => {
                                         <td>{item.quantity}</td>
                                         <td>
                                             <div className="action-buttons">
-                                                <button onClick={() => handleEditItem(item.item_id)}>Edit</button>
                                                 <button onClick={() => handleDeleteItem(item.item_id)}>Delete</button>
                                             </div>
                                         </td>
@@ -124,7 +133,7 @@ const GroceryList = () => {
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan="3">No items available for this category.</td>
+                                    <td colSpan="4">No items available for this category.</td>
                                 </tr>
                             )}
                         </tbody>
