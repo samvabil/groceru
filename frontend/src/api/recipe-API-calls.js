@@ -1,5 +1,4 @@
-const EDAMAM_APP_ID = '94a3d85e';
-const EDAMAM_APP_KEY = '414460cb70620765a59788238f3e3db7';
+
 const BACK_URL = 'http://localhost:5001/';
 
 /**

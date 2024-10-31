@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import React, { useState, useEffect } from 'react';
 import { sendMealsToBackend } from '/src/api/recipe-API-calls';
 
-const Recipes = () => {    
+const Recipes = () => {
     const [firstName, setFirstName] = useState('');
+    const [inventoryItems, setInventoryItems] = useState([]);
+    const [recipes, setRecipes] = useState([]);
+    const BACK_URL = 'http://localhost:5001/';
 
     // Fetch the user's first name from localStorage when the component mounts
     useEffect(() => {
@@ -12,12 +14,6 @@ const Recipes = () => {
             setFirstName(storedFirstName);
         }
     }, []);
-
-const BACK_URL = 'http://localhost:5001/';
-
-const Recipes = () => {
-    const [inventoryItems, setInventoryItems] = useState([]);
-    const [recipes, setRecipes] = useState([]);
 
     useEffect(() => {
         const fetchInventoryItems = async () => {

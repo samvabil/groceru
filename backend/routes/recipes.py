@@ -3,17 +3,32 @@ from services.database import get_db_connection
 from utils.errorhandler import create_error_response
 from routes.auth import login_required
 import logging
-import os
+from dotenv import load_dotenv
 import requests
+import os
+import logging
+from flask import Blueprint
+
+
+
+# Load environment variables from .env file
+load_dotenv()
+
 
 # Load Edamam API credentials from environment variables
-EDAMAM_APP_ID = os.getenv('EDAMAM_APP_ID', '94a3d85e')
-EDAMAM_APP_KEY = os.getenv('EDAMAM_APP_KEY', '414460cb70620765a59788238f3e3db7')
+EDAMAM_APP_ID = os.getenv('EDAMAM_APP_ID')
+EDAMAM_APP_KEY = os.getenv('EDAMAM_APP_KEY')
+
+# Check if credentials are loaded correctly
+if not EDAMAM_APP_ID or not EDAMAM_APP_KEY:
+    raise ValueError("Edamam API credentials are not set. Please check the .env file.")
 
 # Initialize Blueprint and Logger
 recipes_bp = Blueprint('recipes', __name__)
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+logger.info("Recipes blueprint initialized with Edamam API credentials.")
+
 
 @recipes_bp.route('/meals_generated', methods=['POST'])
 @login_required
