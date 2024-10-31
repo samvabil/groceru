@@ -6,7 +6,7 @@ const GroceryList = () => {
     const [firstName, setFirstName] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('All');
     const [isFormVisible, setIsFormVisible] = useState(false);
-    const [isModalOpen, setIsModalOpen] = useState(false); // New state for modal visibility
+    const [isModalOpen, setIsModalOpen] = useState(false);
     const [groceryItems, setGroceryItems] = useState([]);
     const [editingItemId, setEditingItemId] = useState(null);
     const [editedItem, setEditedItem] = useState({ item_name: '', category: '', quantity: '' });
@@ -30,16 +30,35 @@ const GroceryList = () => {
         }
     };
 
+    const handleFormSubmit = async (newItem) => {
+        const { item_name, category, quantity } = newItem;
+        if (!item_name || !category || quantity === '' || quantity < 0) {
+            setErrorMessage('🌟 All fields are required, and quantity must be a non-negative number! 🌟');
+            return;
+        }
+
+        try {
+            const addedItem = await addGroceryItem(newItem);
+            if (addedItem) {
+                setGroceryItems(prevItems => [...prevItems, addedItem]);
+                setIsFormVisible(false); // Hide the form after adding
+                setErrorMessage('✅ Item added successfully!');
+            }
+        } catch (error) {
+            console.error('Error adding item:', error);
+            setErrorMessage('❌ Oops! Something went wrong while adding the item.');
+        }
+    };
+
     const categories = ['All', 'Produce', 'Dairy', 'Grains', 'Frozen Foods'];
 
-    // Function to toggle the filter modal
     const toggleModal = () => {
         setIsModalOpen(!isModalOpen);
     };
 
     const handleCategoryChange = (event) => {
         setSelectedCategory(event.target.value);
-        setIsModalOpen(false); // Close modal after selecting category
+        setIsModalOpen(false);
     };
 
     const filteredItems = selectedCategory === 'All' 
@@ -53,13 +72,11 @@ const GroceryList = () => {
 
             <div className="grocery-options-and-table">
                 <div className="grocery-table-options">
-                    {/* Filter Button */}
                     <button onClick={toggleModal} className="filter-button">
                         Filter by Category
                     </button>
                 </div>
 
-                {/* Filter Modal */}
                 {isModalOpen && (
                     <div className="modal-overlay">
                         <div className="modal-content">
