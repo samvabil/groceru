@@ -4,7 +4,6 @@ from routes.items import items_bp
 from routes.users import users_bp
 from routes.auth import auth_bp
 from routes.shelf_life import shelf_life_bp
-from routes.shelf_life import shelf_life_bp
 from flask_mail import Mail, Message
 from dotenv import load_dotenv
 import os
