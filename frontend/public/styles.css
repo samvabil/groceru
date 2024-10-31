@@ -408,3 +408,21 @@ table tbody tr:hover {
 }
   
 /*************************************************************/
+.profile-table {
+    width: 100%;
+    max-width: 600px;
+    font-size: 14px;
+    border-collapse: collapse;
+    margin: 10px auto;
+    border: none; /* Remove the border from the entire table */
+    background-color: #fff; /* Set a neutral background if needed */
+  }
+  
+  .inventory-table {
+    background-color: transparent; /* Override background if needed */
+    padding: 0; /* Remove any extra padding */
+    border-radius: 0; /* Remove or adjust the border radius */
+    box-shadow: none; /* Remove or adjust the shadow */
+  }
+  
+  

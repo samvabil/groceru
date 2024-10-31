@@ -84,10 +84,16 @@ def login_user():
         if checkpw(password.encode('utf-8'), password_hash):
             session['user_id'] = user_id
             session['username'] = username
+            session['email'] = user['email']
             session['first_name'] = user['first_name']
             session['last_name'] = user['last_name']
             session['unsuccessful_login_attempts'] = 0  # Reset on successful login
-            return jsonify({"first_name": user['first_name'], "last_name": user['last_name']})
+            return jsonify({
+                "first_name": user['first_name'], 
+                "last_name": user['last_name'],
+                "username": user['username'],
+                "email": user['email'],
+                })
 
     # Increment unsuccessful login attempts
     session['unsuccessful_login_attempts'] += 1

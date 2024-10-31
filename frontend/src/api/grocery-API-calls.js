@@ -179,6 +179,8 @@ export const login = async (formData) => {
     const userData = await response.json();
     localStorage.setItem('first_name', userData.first_name);
     localStorage.setItem('last_name', userData.last_name);
+    localStorage.setItem('username', userData.username);
+    localStorage.setItem('email', userData.email);
     
     return userData;
 
