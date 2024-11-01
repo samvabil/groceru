@@ -23,12 +23,11 @@ CREATE TABLE IF NOT EXISTS Items (
 );
 
 -- Create Saved Recipes table
-CREATE TABLE saved_recipes (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER NOT NULL,
-    recipe_name TEXT NOT NULL,
-    ingredients TEXT NOT NULL, 
-    instructions TEXT NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) -- Assuming you have a users table
+CREATE TABLE IF NOT EXISTS SavedRecipes (
+    user_id INTEGER,
+    recipe_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    description TEXT,
+    api_id INTEGER,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id)
 );
