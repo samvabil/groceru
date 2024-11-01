@@ -9,13 +9,14 @@ const Inventory = () => {
   const [showCheckboxes, setShowCheckboxes] = useState(false);
   const [anySelected, setAnySelected] = useState(false);
 
-  const [newItem, setNewItem] = useState({ item_name: '', category: '', quantity: '', item_state: 'High' });
+  const [newItem, setNewItem] = useState({ item_name: '', category: '', quantity: '', item_state: 'High', location: 'Pantry' });
   const [editingItemId, setEditingItemId] = useState(null);
-  const [editedItem, setEditedItem] = useState({ item_name: '', category: '', quantity: '', item_state: 'High' });
+  const [editedItem, setEditedItem] = useState({ item_name: '', category: '', quantity: '', item_state: 'High', location: 'Pantry' });
   const [errorMessage, setErrorMessage] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedAvailability, setSelectedAvailability] = useState('All');
   const [selectedItems, setSelectedItems] = useState([]); 
+  const [selectedLocations, setSelectedLocations] = useState('All');
   const [firstName, setFirstName] = useState('');
 
   useEffect(() => {
@@ -84,9 +85,9 @@ const setErrorWithTimer = (message, duration = 3000) => {
   
   
   const handleAddItem = async () => {
-    const { item_name, category, quantity } = newItem;
+    const { item_name, category, quantity, location } = newItem;
 
-    if (!item_name || !category || quantity === '' || quantity < 0) {
+    if (!item_name || !category || quantity === '' || quantity < 0 || !location) {
       setErrorWithTimer('🌟 All fields are required, and quantity must be a non-negative number! 🌟');
       return;
     }
@@ -94,7 +95,7 @@ const setErrorWithTimer = (message, duration = 3000) => {
     try {
       const addedItem = await addGroceryItem(newItem, false);
       setGroceryItems([...groceryItems, addedItem]);
-      setNewItem({ item_name: '', category: '', quantity: '', item_state: 'Low' });
+      setNewItem({ item_name: '', category: '', quantity: '', item_state: 'Low', location: 'Pantry' });
       setShowAddRow(false);
     } catch (error) {
       console.error('Error adding item:', error);
@@ -110,7 +111,8 @@ const setErrorWithTimer = (message, duration = 3000) => {
         item_name: itemToEdit.item_name,
         category: itemToEdit.category,
         quantity: itemToEdit.quantity,
-        item_state: itemToEdit.item_state
+        item_state: itemToEdit.item_state,
+        location: itemToEdit.location
       });
     } else {
       console.error('Error: Item not found');
@@ -119,9 +121,9 @@ const setErrorWithTimer = (message, duration = 3000) => {
   };
 
   const handleSaveEditedItem = async () => {
-    const { item_name, category, quantity } = editedItem;
+    const { item_name, category, quantity, location } = editedItem;
 
-    if (!item_name || !category || quantity === '' || quantity < 0) {
+    if (!item_name || !category || quantity === '' || quantity < 0 || !location) {
       setErrorWithTimer('🌟 All fields are required, and quantity must be a non-negative number! 🌟');
       return;
     }
@@ -131,6 +133,7 @@ const setErrorWithTimer = (message, duration = 3000) => {
       category,
       quantity: parseInt(quantity, 10),
       item_state: editedItem.item_state,
+      location
     };
 
     try {
@@ -182,6 +185,13 @@ const setErrorWithTimer = (message, duration = 3000) => {
     setSelectedAvailability(event.target.value);
   };
 
+  const handleLocationChange = (event) => {
+    const { value, checked } = event.target;
+    setSelectedLocations((prevLocations) =>
+      checked ? [...prevLocations, value] : prevLocations.filter(loc => loc !== value)
+    );
+  };
+
   const toggleModal = () => {
     setIsModalOpen(!isModalOpen);
   };
@@ -193,7 +203,8 @@ const setErrorWithTimer = (message, duration = 3000) => {
   const filteredItems = Array.isArray(groceryItems) ? groceryItems.filter(item => {
     const categoryMatch = selectedCategory === 'All' || item.category === selectedCategory;
     const availabilityMatch = selectedAvailability === 'All' || item.item_state === selectedAvailability;
-    return categoryMatch && availabilityMatch;
+    const locationMatch = selectedLocations.includes("All") || selectedLocations.includes(item.location);
+    return categoryMatch && availabilityMatch && locationMatch;
   }) : [];
 
   return (
@@ -242,6 +253,15 @@ const setErrorWithTimer = (message, duration = 3000) => {
                   <option value="High">High</option>
                 </select>
               </div>
+              <div>
+                <label htmlFor="location-select">Location</label>
+                <select id="location-select" value={selectedLocations} onChange={handleLocationChange}>
+                  <option value="All">All</option>
+                  <option value="Pantry">Pantry</option>
+                  <option value="Fridge">Fridge</option>
+                  <option value="Freezer">Freezer</option>
+                </select>
+              </div>
             </div>
           </div>
         )}
@@ -255,6 +275,7 @@ const setErrorWithTimer = (message, duration = 3000) => {
                 <th>Category</th>
                 <th>Quantity</th>
                 <th>Stock</th>
+                <th>Location</th>
                 <th>Info</th>
                 <th></th>
               </tr>
@@ -296,7 +317,16 @@ const setErrorWithTimer = (message, duration = 3000) => {
                             <option value="High">High</option>
                           </select>
                       </td>
-                      <td></td>
+                      <td>
+                        <select
+                          value={newItem.location}
+                          onChange={(e) => handleNewItemChange(e, 'location')}
+                        >
+                          <option value="Pantry">Pantry</option>
+                          <option value="Fridge">Fridge</option>
+                          <option value="Freezer">Freezer</option>
+                        </select>
+                      </td>
                         <td>
                           <div className="inventory-edit-buttons">
                               <button onClick={handleSaveEditedItem}>Save</button>
@@ -319,6 +349,7 @@ const setErrorWithTimer = (message, duration = 3000) => {
                         <td>{item.category}</td>
                         <td>{item.quantity}</td>
                         <td>{item.item_state}</td>
+                        <td>{item.location}</td>
                         <td>
                           <div className="inventory-info">
                             <button onClick={() => alert('Dummy Button Clicked!')}>Dummy Button</button>
@@ -384,7 +415,16 @@ const setErrorWithTimer = (message, duration = 3000) => {
                       <option value="High">High</option>
                     </select>
                   </td>
-                  <td></td>
+                  <td>
+                    <select
+                      value={newItem.location}
+                      onChange={(e) => handleNewItemChange(e, 'location')}
+                    >
+                      <option value="Pantry">Pantry</option>
+                      <option value="Fridge">Fridge</option>
+                      <option value="Freezer">Freezer</option>
+                    </select>
+                  </td>
                   <td>
                     <div className="inventory-edit-buttons">
                       <button onClick={handleAddItem}>Add Item</button>

@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS Items (
     user_id INTEGER,
     is_checked BOOLEAN DEFAULT 0,
     item_state TEXT DEFAULT 'Low',
+    location TEXT NOT NULL,
     in_list BOOLEAN DEFAULT 0,
     FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
 );

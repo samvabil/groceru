@@ -118,8 +118,8 @@ def create_item():
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(
-        'INSERT INTO Items (item_name, category, quantity, in_list, user_id, item_state) VALUES (?, ?, ?, ?, ?, ?)', 
-        (data['item_name'], data['category'], data['quantity'], in_list, user_id, data.get('item_state', None))
+        'INSERT INTO Items (item_name, category, quantity, in_list, user_id, item_state, location) VALUES (?, ?, ?, ?, ?, ?, ?)', 
+        (data['item_name'], data['category'], data['quantity'], in_list, user_id, data.get('item_state', None), data['location'])
     )
     conn.commit()
     item_id = cursor.lastrowid
@@ -132,7 +132,8 @@ def create_item():
         "quantity": data['quantity'],
         "in_list": in_list,
         "user_id": user_id,
-        "item_state": data.get('item_state')
+        "item_state": data.get('item_state'),
+        "location": data['location']
     }), 201
 
 # Retrieve a single item by ID
@@ -166,12 +167,13 @@ def update_item(item_id):
         return create_error_response(404, "Item not found.")
 
     conn.execute(
-        'UPDATE Items SET item_name = ?, category = ?, quantity = ?, in_list = ?, item_state = ? WHERE item_id = ?', 
+        'UPDATE Items SET item_name = ?, category = ?, quantity = ?, in_list = ?, item_state = ?, location = ? WHERE item_id = ?', 
         (data.get('item_name', item['item_name']),
          data.get('category', item['category']),
          data.get('quantity', item['quantity']),
          data.get('in_list', item['in_list']),
          data.get('item_state', item['item_state']),
+         data.get('location', item['location']),
          item_id)
     )
     conn.commit()
@@ -184,6 +186,7 @@ def update_item(item_id):
         "quantity": data.get('quantity', item['quantity']),
         "in_list": data.get('in_list', item['in_list']),
         "item_state": data.get('item_state', item['item_state']),
+        "location": data.get('location', item['location']),
         "user_id": user_id
     })
 
