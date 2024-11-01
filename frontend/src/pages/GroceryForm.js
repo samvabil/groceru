@@ -15,17 +15,30 @@ const GroceryForm = () => {
   };
 
   const validateNewItem = () => {
+    if (!newItem.item_name.trim() && !newItem.category.trim() && !newItem.quantity) {
+        return "🌸 Oops! It looks like you forgot to add an item name, category, and quantity. Let's get everything ready! 🌟";
+    }
+    if (!newItem.item_name.trim() && !newItem.category.trim()) {
+        return "📝 Please add an item name and select a category to keep things organized! 💖";
+    }
+    if (!newItem.item_name.trim() && (!newItem.quantity || parseInt(newItem.quantity) <= 0)) {
+        return "🌼 An item name and a positive quantity will do the trick! Let’s add those. ✨";
+    }
+    if (!newItem.category.trim() && (!newItem.quantity || parseInt(newItem.quantity) <= 0)) {
+        return "📦 Don’t forget a category and a positive quantity! Almost there! 😊";
+    }
     if (!newItem.item_name.trim()) {
-      return "Please enter an item name.";
+        return "🌷 Please give your item a name! Can’t wait to see what you’re adding! 🌱";
     }
     if (!newItem.category.trim()) {
-      return "Please select a category.";
+        return "📂 Select a category to keep things tidy! 🌈";
     }
     if (!Number.isInteger(parseInt(newItem.quantity)) || parseInt(newItem.quantity) <= 0) {
-      return "Please enter a positive quantity.";
+        return "🔢 Please enter a positive quantity. Let’s keep it bright and organized! 🌞";
     }
     return null;
-  };
+};
+
 
   const handleAddItem = () => {
     const error = validateNewItem();
