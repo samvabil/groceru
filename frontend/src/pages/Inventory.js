@@ -210,54 +210,65 @@ const setErrorWithTimer = (message, duration = 3000) => {
     return categoryMatch && availabilityMatch && locationMatch;
   }) : [];
 
-  const getShelfLifeInfo = async (itemName, itemId) => {
-    try {
-      const data = await fetchShelfLife(itemName);
-      if (data.error) {
-        setShelfLifeData("No data available.");
-      } else {
-        const info = data[0];
-        const formattedInfo = formatShelfLifeInfo(info);
-        setShelfLifeData(formattedInfo);
-        setHoveredItemId(itemId); // Show tooltip for clicked item
+  // Function to fetch shelf life information based on item name and location
+const fetchShelfLife = async (itemName, location) => {
+  try {
+      const response = await fetch(`http://localhost:5001/shelf_life?name=${itemName}&location=${location}`);
+      if (!response.ok) {
+          throw new Error(`Error: ${response.statusText}`);
       }
-    } catch (error) {
+      const data = await response.json();
+      return data;
+  } catch (error) {
       console.error("Error fetching shelf life data:", error);
-    }
-  };
+      return { error: true };
+  }
+};
 
-  const formatShelfLifeInfo = (data) => {
-    let formatted = `For freshness and quality, this item should be consumed within:`;
-    if (data.Pantry_tips) formatted += `\nPantry Tips: ${data.Pantry_tips}`;
-    if (data.DOP_Refrigerate_Min && data.DOP_Refrigerate_Max) {
-      formatted += `\n${data.DOP_Refrigerate_Min} - ${data.DOP_Refrigerate_Max} ${data.DOP_Refrigerate_Metric} if refrigerated from the date of purchase.`;
-    }
-    if (data.DOP_Freeze_Min && data.DOP_Freeze_Max) {
-      formatted += `\n${data.DOP_Freeze_Min} - ${data.DOP_Freeze_Max} ${data.DOP_Freeze_Metric} if frozen from the date of purchase.`;
-    }
-    return formatted;
-  };
-
-  const toggleTooltip = (item) => {
-    // Toggle visibility only for the current item
-    if (hoveredItemId === item.item_id) {
-      setHoveredItemId(null); // Hide tooltip if already visible
-      setShelfLifeData(null);
+const getShelfLifeInfo = async (itemName, itemId, location) => {
+  try {
+    setShelfLifeData(null); 
+    
+    const data = await fetchShelfLife(itemName, location);
+    if (data.error) {
+      setShelfLifeData("No data available.");
     } else {
-      getShelfLifeInfo(item.item_name, item.item_id); // Fetch and show tooltip
+      const info = data[0];
+      const formattedInfo = formatShelfLifeInfo(info);
+      setShelfLifeData(formattedInfo);
+      setHoveredItemId(itemId); 
     }
-  };
+  } catch (error) {
+    console.error("Error fetching shelf life data:", error);
+  }
+};
 
-  const handleMouseEnter = (item) => {
-    setHoveredItemId(item.item_id);
-    getShelfLifeInfo(item.item_name);
-    setTimeout(() => setShowTooltip(true), 200); // Add a 200ms delay
-  };
-  
-  const handleMouseLeave = () => {
-    setShowTooltip(false);
-    setHoveredItemId(null);
-  };
+
+const formatShelfLifeInfo = (data) => {
+  let formatted = '';
+
+  // Check for minimum and maximum shelf life data before adding the main message
+  if ((data.Pantry_Min && data.Pantry_Max) || 
+      (data.DOP_Refrigerate_Min && data.DOP_Refrigerate_Max) ||
+      (data.DOP_Freeze_Min && data.DOP_Freeze_Max)) {
+    formatted += `For freshness and quality, this item should be consumed within:\n`;
+  }
+
+  // Add Pantry tips if available
+  if (data.Pantry_tips) formatted += `Pantry Tips: ${data.Pantry_tips}\n`;
+
+  // Add Refrigerate information if available
+  if (data.DOP_Refrigerate_Min && data.DOP_Refrigerate_Max) {
+    formatted += `${data.DOP_Refrigerate_Min} - ${data.DOP_Refrigerate_Max} ${data.DOP_Refrigerate_Metric} if refrigerated from the date of purchase.\n`;
+  }
+
+  // Add Freeze information if available
+  if (data.DOP_Freeze_Min && data.DOP_Freeze_Max) {
+    formatted += `${data.DOP_Freeze_Min} - ${data.DOP_Freeze_Max} ${data.DOP_Freeze_Metric} if frozen from the date of purchase.\n`;
+  }
+
+  return formatted.trim(); // Remove any trailing newline
+};
 
   return (
     <div className="inventory-container">
@@ -403,11 +414,11 @@ const setErrorWithTimer = (message, duration = 3000) => {
                         <td>{item.item_state}</td>
                         <td>{item.location}</td>
                         <td>
-                          <div className="shelf-life-tooltip">
+                          <div className="shelf-life">
                             <button
                               className="shelf-life-button"
-                              onClick={() => toggleTooltip(item)}
-                            >
+                              onClick={() => getShelfLifeInfo(item.item_name, item.item_id, item.location)}
+                              >
                               Shelf Life Info
                             </button>
                             {shelfLifeData && hoveredItemId === item.item_id && (
