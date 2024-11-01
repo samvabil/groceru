@@ -426,3 +426,374 @@ table tbody tr:hover {
   }
   
   
+
+
+/****************** Grocery List Page Styling ******************/
+
+.grocery-container { 
+    font-family: "Maitree", serif;
+    font-weight: 500;
+    background-color: #F0EFEA;
+    height: 100vh;
+    border: solid #F0EFEA;
+}
+
+.grocery-container button { 
+    font-family: "Maitree", serif;
+    font-weight: 600;
+    background-color: #C4C4C4;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: solid #2C3E50;
+}
+.grocery-container button:hover {
+    background-color: #5D6D7E;
+    color: #FFFFFF;
+    cursor: pointer;
+}
+
+.grocery-welcome { 
+    text-align: center;
+    font-size: medium;
+    border-radius: 20px;
+    max-width: 90%;
+    height: 40px;
+    margin: 0 auto;
+    color: #2C3E50;
+}
+
+.grocery-options-and-table { 
+    background-color: #A7D8B8;
+    padding: 20px;
+    border-radius: 10px;
+    max-width: 85%;
+    margin: 20px auto;
+    position: relative;
+    z-index: 1;
+}
+
+.grocery-table-options { 
+    display: flex;
+    gap: 12px;
+    background-color: #145A32; /* Dark green */
+    border-radius: 10px;
+    max-width: fit-content;
+    padding: 12px;
+    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.3);
+}
+
+
+.grocery-table { 
+    background-color: #E1F1DF;
+    max-width: 90%;
+    margin: 15px auto;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+.grocery-table table { 
+    width: 100%;
+    padding: 20px;
+    border-collapse: collapse;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.grocery-table th, .grocery-table td {
+    padding: 8px;
+}
+
+.grocery-table tbody tr:nth-child(odd) {
+    background-color: #F4FBF1;
+} 
+
+.grocery-table tbody tr:nth-child(even) {
+    background-color: #D9ECD8;
+}
+
+.grocery-table tbody tr:hover {
+    background-color: #B2D8A8;
+}
+
+.error-message-wrap { 
+    display: flex;
+    justify-content: center;
+    max-width: 85%;
+    margin: 0 auto;
+}
+
+.error-message { 
+    font-family: "Maitree", serif;
+    font-weight: 500;
+    color: #F6F6EA;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    max-width: fit-content;
+    background-color: #2C3E50;
+    position: absolute;
+    z-index: 10;
+    padding: 5px;
+}
+
+.grocery-table th, .grocery-table td {
+    text-align: center;
+    padding: 8px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.filter-icon {
+    width: 16px;
+    height: 16px;
+    margin-left: 8px;
+}
+
+.add-icon {
+    width: 16px;
+    height: 16px;
+    margin-left: 8px;
+}
+
+.add-item-button {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: #C4C4C4;
+    color: #2C3E50;
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: solid #2C3E50;
+    font-family: "Maitree", serif;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+}
+
+.add-item-button:hover {
+    background-color: #5D6D7E;
+    color: #FFFFFF;
+}
+/* Add Item / Hide Form Button */
+.button {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: #C4C4C4;
+    color: #2C3E50;
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: solid #2C3E50;
+    font-family: "Maitree", serif;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+}
+
+.button:hover {
+    background-color: #5D6D7E;
+    color: #FFFFFF;
+}
+
+/* Form container positioned above the Add Item button */
+.form-container {
+    position: fixed;
+    bottom: 70px; /* Adjust to place above the button */
+    right: 20px;
+    background-color: #FFFFFF;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    max-width: 300px;
+    z-index: 10;
+}
+
+
+.add-icon {
+    width: 16px;
+    height: 16px;
+    margin-left: 8px;
+}
+
+
+.grocery-form-container {
+    font-family: "Maitree", serif;
+    font-weight: 500;
+    background-color: #F0EFEA;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    max-width: 350px;
+    margin: 20px auto;
+}
+
+.form-title {
+    text-align: center;
+    color: #2C3E50;
+}
+
+.input-field {
+    background-color: #E1F1DF;
+    padding: 8px;
+    border-radius: 5px;
+    border: solid 1px #A7D8B8;
+    width: 100%;
+    margin: 5px 0;
+}
+
+.button-group {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+}
+
+.add-button, .submit-button {
+    background-color: #C4C4C4;
+    color: #2C3E50;
+    padding: 10px 15px;
+    border-radius: 5px;
+    border: solid 1px #2C3E50;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.add-button:hover, .submit-button:hover {
+    background-color: #5D6D7E;
+    color: #FFFFFF;
+}
+
+.form-title {
+    text-align: center;
+    color: #2C3E50;
+}
+
+.input-field {
+    background-color: #E1F1DF;
+    padding: 8px;
+    border-radius: 5px;
+    border: solid 1px #A7D8B8;
+    width: 100%;
+    margin: 5px 0;
+}
+
+.button-group {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+}
+
+
+
+
+/* 
+/* Form Container Styling */
+.grocery-form-container {
+    font-family: "Maitree", serif;
+    background-color: #F0EFEA;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    max-width: 400px;
+    margin: 20px auto;
+}
+
+h2 {
+    text-align: center;
+    color: #2C3E50;
+    margin-bottom: 15px;
+}
+
+.error-message {
+    color: #B22222;
+    text-align: center;
+    margin: 10px 0;
+    font-weight: 500;
+}
+
+/* Table Styling */
+table {
+    width: 100%;
+    margin-top: 10px;
+    border-collapse: collapse;
+    background-color: #E1F1DF;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+table th, table td {
+    padding: 10px;
+    text-align: center;
+    border: 1px solid #A7D8B8;
+}
+
+table tbody tr:nth-child(odd) {
+    background-color: #F4FBF1;
+}
+
+table tbody tr:nth-child(even) {
+    background-color: #D9ECD8;
+}
+
+table tbody tr:hover {
+    background-color: #B2D8A8;
+}
+
+button {
+    background-color: #C4C4C4;
+    color: #2C3E50;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+    margin: 5px;
+}
+
+button:hover {
+    background-color: #5D6D7E;
+    color: #FFFFFF;
+}
+
+input[type="text"],
+input[type="number"],
+select {
+    width: calc(100% - 20px);
+    padding: 8px;
+    margin: 5px 0;
+    border-radius: 5px;
+    border: solid 1px #A7D8B8;
+    background-color: #E1F1DF;
+}
+
+/* Button Group Styling */
+.button-group {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+}
+
+.add-button,
+.submit-button {
+    background-color: #C4C4C4;
+    color: #2C3E50;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.add-button:hover,
+.submit-button:hover {
+    background-color: #5D6D7E;
+    color: #FFFFFF;
+}
