@@ -95,3 +95,52 @@ def receive_meals():
     except requests.exceptions.RequestException as e:
         logger.error("Error fetching recipes from Edamam API: %s", e)
         return create_error_response(500, "Error fetching recipes from Edamam API.")
+    
+# Save a recipe TO the database
+@recipes_bp.route('/recipes', methods=['POST'])
+@login_required
+def save_recipe():
+    user_id = session.get('user_id')
+    if not user_id:
+        return create_error_response(401, "Unauthorized access. User ID is missing!")
+    data = request.json
+    title = data.get('title')
+    link = data.get('link')
+    calories = data.get('calories')
+    diet_labels = ','.join(data.get('dietLabels,[]'))
+
+    if not title or not link:
+        return create_error_response(401,"Missing link and title")
+    #inserts new recipe record into the recipes table 
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        'INSERT INTO Recipes (user_id, title, link, calories, diet_labels) VALUES (?, ?, ?, ?, ?)',
+        (user_id, title, link, calories, diet_labels)
+    )
+    conn.commit()
+    recipe_id = cursor.lastrowid
+    conn.close()
+
+    return jsonify({
+        "message": "Recipes saved successfully 💫",
+        "recipe_id": recipe_id,
+        "title": title,
+        "link": link,
+        "calories":calories,
+        "diet_labels": diet_labels
+    }), 201
+
+#Retrieve all saved recipes for the logged-in users 
+@recipes_bp.route('/recipes', methods=['GET'])
+@login_required
+def get_save_recipe():
+    user_id = session.get('user_id')
+    conn = get_db_connection()
+    recipes = conn.execute('SELECT * FROM Recipes WHERE user_id = ?', (user_id,)).fetchall()
+    conn.close()
+
+    if not recipes:
+        return create_error_response(404, "No saved recipes found 🙊!")
+    
+    return jsonify([dict(recipe) for recipe in recipes])
