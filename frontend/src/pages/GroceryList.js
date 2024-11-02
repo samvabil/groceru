@@ -9,6 +9,7 @@ const GroceryList = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [groceryItems, setGroceryItems] = useState([]);
     const [errorMessage, setErrorMessage] = useState('');
+    const [inventoryErrorMessage, setInventoryErrorMessage] = useState('');
 
     useEffect(() => {
         const storedFirstName = localStorage.getItem('first_name');
@@ -31,7 +32,7 @@ const GroceryList = () => {
             console.error('Error fetching grocery items:', error);
             setErrorMessage('❌ Failed to load items. Please try again later.');
         }
-    };    
+    };
 
     const handleDeleteItem = async (item_id) => {
         try {
@@ -55,7 +56,19 @@ const GroceryList = () => {
 
     const handleFormSubmit = (newItems) => {
         setGroceryItems(prevItems => [...prevItems, ...newItems.map(item => ({ ...item, selected: false }))]);
+        // Keep the form open if you want to allow continuous editing, otherwise hide it
         setIsFormVisible(false);
+    };
+
+    // Function to handle "Submit to Inventory" button click
+    const handleSubmitToInventory = () => {
+        if (groceryItems.length === 0) {
+            setInventoryErrorMessage('❌ No items in the grocery list to submit to inventory.');
+        } else {
+            setInventoryErrorMessage('');
+            // Dummy action: You can add logic here to handle transferring items to the inventory
+            alert('Items submitted to inventory!');
+        }
     };
 
     const categories = ['All', 'Produce', 'Dairy', 'Grains', 'Frozen Foods'];
@@ -77,6 +90,7 @@ const GroceryList = () => {
         <div className="grocery-container">
             <h1 className="grocery-welcome">{firstName}'s Grocery List</h1>
             {errorMessage && <div className="error-message">{errorMessage}</div>}
+            {inventoryErrorMessage && <div className="error-message">{inventoryErrorMessage}</div>}
 
             <div className="grocery-options-and-table">
                 <div className="grocery-table-options">
@@ -148,13 +162,20 @@ const GroceryList = () => {
                 </div>
             </div>
 
-            {isFormVisible && (
-                <GroceryForm onSubmit={handleFormSubmit} />
-            )}
+            {/* GroceryForm - Always Visible */}
+            <GroceryForm onSubmit={handleFormSubmit} />
 
+            {/* Add Item Button - Always Visible to Toggle the Form */}
             <button onClick={() => setIsFormVisible(!isFormVisible)} className="button">
                 {isFormVisible ? 'Hide Form' : 'Add Item'}
             </button>
+
+            {/* Submit to Inventory Button - Only Visible When Items Exist */}
+            {groceryItems.length > 0 && (
+                <button onClick={handleSubmitToInventory} className="button">
+                    Submit to Inventory
+                </button>
+            )}
         </div>
     );
 };
