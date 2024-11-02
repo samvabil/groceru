@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import GroceryForm from './GroceryForm';
-import { getGroceryItems, addGroceryItem, deleteGroceryItem, updateGroceryItem } from '/src/api/grocery-API-calls';
+import { getGroceryItems, addGroceryItem, deleteGroceryItem } from '/src/api/grocery-API-calls';
 
 const GroceryList = () => {
     const [firstName, setFirstName] = useState('');
@@ -21,12 +21,17 @@ const GroceryList = () => {
     const fetchGroceries = async () => {
         try {
             const items = await getGroceryItems();
-            setGroceryItems(items || []);
+            console.log('Fetched items:', items); // Debugging: log the fetched items
+            if (items && Array.isArray(items)) {
+                setGroceryItems(items.map(item => ({ ...item, selected: false })));
+            } else {
+                setGroceryItems([]); // Fallback to an empty array if items are invalid
+            }
         } catch (error) {
             console.error('Error fetching grocery items:', error);
             setErrorMessage('❌ Failed to load items. Please try again later.');
         }
-    };
+    };    
 
     const handleDeleteItem = async (item_id) => {
         try {
@@ -39,10 +44,18 @@ const GroceryList = () => {
         }
     };
 
-    // Function to handle adding items from GroceryForm
+    // Function to handle checkbox changes
+    const handleCheckboxChange = (item_id) => {
+        setGroceryItems(prevItems =>
+            prevItems.map(item =>
+                item.item_id === item_id ? { ...item, selected: !item.selected } : item
+            )
+        );
+    };
+
     const handleFormSubmit = (newItems) => {
-        setGroceryItems(prevItems => [...prevItems, ...newItems]);
-        setIsFormVisible(false); // Hide the form after submission
+        setGroceryItems(prevItems => [...prevItems, ...newItems.map(item => ({ ...item, selected: false }))]);
+        setIsFormVisible(false);
     };
 
     const categories = ['All', 'Produce', 'Dairy', 'Grains', 'Frozen Foods'];
@@ -97,6 +110,7 @@ const GroceryList = () => {
                     <table>
                         <thead>
                             <tr>
+                                <th>Select</th>
                                 <th>Name</th>
                                 <th>Category</th>
                                 <th>Quantity</th>
@@ -106,7 +120,14 @@ const GroceryList = () => {
                         <tbody>
                             {filteredItems.length > 0 ? (
                                 filteredItems.map((item) => (
-                                    <tr key={item.item_id}>
+                                    <tr key={item.item_id} style={{ backgroundColor: item.selected ? '#d3d3d3' : 'white' }}>
+                                        <td>
+                                            <input
+                                                type="checkbox"
+                                                checked={item.selected}
+                                                onChange={() => handleCheckboxChange(item.item_id)}
+                                            />
+                                        </td>
                                         <td>{item.item_name}</td>
                                         <td>{item.category}</td>
                                         <td>{item.quantity}</td>
@@ -119,7 +140,7 @@ const GroceryList = () => {
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan="4">No items available for this category.</td>
+                                    <td colSpan="5">No items available for this category.</td>
                                 </tr>
                             )}
                         </tbody>
