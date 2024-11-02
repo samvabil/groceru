@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { addGroceryItem } from '/src/api/grocery-API-calls';
 
-const GroceryForm = () => {
+const GroceryForm = ({ onSubmit }) => {
   const [groceryItems, setGroceryItems] = useState([]);
   const [newItem, setNewItem] = useState({ item_name: '', category: '', quantity: '' });
   const [errorMessage, setErrorMessage] = useState('');
@@ -37,8 +37,7 @@ const GroceryForm = () => {
         return "🔢 Please enter a positive quantity. Let’s keep it bright and organized! 🌞";
     }
     return null;
-};
-
+  };
 
   const handleAddItem = () => {
     const error = validateNewItem();
@@ -63,7 +62,8 @@ const GroceryForm = () => {
       for (const item of groceryItems) {
         await addGroceryItem(item, true);
       }
-      setGroceryItems([]);
+      onSubmit(groceryItems); // Transfer items to GroceryList
+      setGroceryItems([]); // Clear form items
       alert("Grocery items submitted successfully!");
     } catch (error) {
       console.error('Error submitting items:', error);

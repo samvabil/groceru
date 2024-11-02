@@ -30,8 +30,8 @@ const GroceryList = () => {
 
     const handleDeleteItem = async (item_id) => {
         try {
-            await deleteGroceryItem(item_id); // Call delete API function
-            setGroceryItems(prevItems => prevItems.filter(item => item.item_id !== item_id)); // Update local state
+            await deleteGroceryItem(item_id);
+            setGroceryItems(prevItems => prevItems.filter(item => item.item_id !== item_id));
             setErrorMessage('✅ Item deleted successfully!');
         } catch (error) {
             console.error('Error deleting item:', error);
@@ -39,24 +39,10 @@ const GroceryList = () => {
         }
     };
 
-    const handleFormSubmit = async (newItem) => {
-        const { item_name, category, quantity } = newItem;
-        if (!item_name || !category || quantity === '' || quantity < 0) {
-            setErrorMessage('🌟 All fields are required, and quantity must be a non-negative number! 🌟');
-            return;
-        }
-
-        try {
-            const addedItem = await addGroceryItem(newItem);
-            if (addedItem) {
-                setGroceryItems(prevItems => [...prevItems, addedItem]);
-                setIsFormVisible(false);
-                setErrorMessage('✅ Item added successfully!');
-            }
-        } catch (error) {
-            console.error('Error adding item:', error);
-            setErrorMessage('❌ Oops! Something went wrong while adding the item.');
-        }
+    // Function to handle adding items from GroceryForm
+    const handleFormSubmit = (newItems) => {
+        setGroceryItems(prevItems => [...prevItems, ...newItems]);
+        setIsFormVisible(false); // Hide the form after submission
     };
 
     const categories = ['All', 'Produce', 'Dairy', 'Grains', 'Frozen Foods'];
