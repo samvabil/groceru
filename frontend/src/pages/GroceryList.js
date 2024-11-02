@@ -5,11 +5,15 @@ import { getGroceryItems, addGroceryItem, deleteGroceryItem } from '/src/api/gro
 const GroceryList = () => {
     const [firstName, setFirstName] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('All');
+    const [selectedLocation, setSelectedLocation] = useState('All');
     const [isFormVisible, setIsFormVisible] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [groceryItems, setGroceryItems] = useState([]);
     const [errorMessage, setErrorMessage] = useState('');
     const [inventoryErrorMessage, setInventoryErrorMessage] = useState('');
+
+    const categories = ['All', 'Produce', 'Dairy', 'Grains', 'Frozen Foods'];
+    const locations = ['All', 'Pantry', 'Fridge', 'Freezer'];
 
     useEffect(() => {
         const storedFirstName = localStorage.getItem('first_name');
@@ -45,14 +49,12 @@ const GroceryList = () => {
         }
     };
 
-    // Function to handle checkbox changes
-    const handleCheckboxChange = (item_id) => {
-        setGroceryItems(prevItems =>
-            prevItems.map(item =>
-                item.item_id === item_id ? { ...item, selected: !item.selected } : item
-            )
-        );
-    };
+    const handleFormSubmit = async (newItem) => {
+        const { item_name, category, quantity, location } = newItem;
+        if (!item_name || !category || quantity === '' || quantity < 0 || !location) {
+            setErrorMessage('🌟 All fields are required, and quantity must be a non-negative number! 🌟');
+            return;
+        }
 
     const handleFormSubmit = (newItems) => {
         setGroceryItems(prevItems => [...prevItems, ...newItems.map(item => ({ ...item, selected: false }))]);
@@ -71,20 +73,23 @@ const GroceryList = () => {
         }
     };
 
-    const categories = ['All', 'Produce', 'Dairy', 'Grains', 'Frozen Foods'];
-
     const toggleModal = () => {
         setIsModalOpen(!isModalOpen);
     };
 
     const handleCategoryChange = (event) => {
         setSelectedCategory(event.target.value);
-        setIsModalOpen(false);
     };
 
-    const filteredItems = selectedCategory === 'All' 
-        ? groceryItems 
-        : groceryItems.filter(item => item.category === selectedCategory);
+    const handleLocationChange = (event) => {
+        setSelectedLocation(event.target.value);
+    };
+
+    const filteredItems = groceryItems.filter(item => {
+        const categoryMatch = selectedCategory === 'All' || item.category === selectedCategory;
+        const locationMatch = selectedLocation === 'All' || item.location === selectedLocation;
+        return categoryMatch && locationMatch;
+    });
 
     return (
         <div className="grocery-container">
@@ -95,7 +100,7 @@ const GroceryList = () => {
             <div className="grocery-options-and-table">
                 <div className="grocery-table-options">
                     <button onClick={toggleModal} className="filter-button">
-                        Filter by Category
+                        Filter
                     </button>
                 </div>
 
@@ -115,6 +120,18 @@ const GroceryList = () => {
                                     </option>
                                 ))}
                             </select>
+                            <label htmlFor="location-select">Location</label>
+                            <select 
+                                id="location-select" 
+                                value={selectedLocation} 
+                                onChange={handleLocationChange}
+                            >
+                                {locations.map(location => (
+                                    <option key={location} value={location}>
+                                        {location}
+                                    </option>
+                                ))}
+                            </select>
                             <button onClick={toggleModal} className="close-modal">Close</button>
                         </div>
                     </div>
@@ -128,6 +145,7 @@ const GroceryList = () => {
                                 <th>Name</th>
                                 <th>Category</th>
                                 <th>Quantity</th>
+                                <th>Location</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -145,6 +163,7 @@ const GroceryList = () => {
                                         <td>{item.item_name}</td>
                                         <td>{item.category}</td>
                                         <td>{item.quantity}</td>
+                                        <td>{item.location}</td>
                                         <td>
                                             <div className="action-buttons">
                                                 <button onClick={() => handleDeleteItem(item.item_id)}>Delete</button>
@@ -154,7 +173,7 @@ const GroceryList = () => {
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan="5">No items available for this category.</td>
+                                    <td colSpan="5">No items available for this filter.</td>
                                 </tr>
                             )}
                         </tbody>
