@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import GroceryForm from './GroceryForm';
-import { getGroceryItems, addGroceryItem, deleteGroceryItem, updateGroceryItem } from '/src/api/grocery-API-calls';
+import { getGroceryItems, addGroceryItem, deleteGroceryItem } from '/src/api/grocery-API-calls';
 
 const GroceryList = () => {
     const [firstName, setFirstName] = useState('');
@@ -9,6 +9,7 @@ const GroceryList = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [groceryItems, setGroceryItems] = useState([]);
     const [errorMessage, setErrorMessage] = useState('');
+    const [inventoryErrorMessage, setInventoryErrorMessage] = useState('');
 
     useEffect(() => {
         const storedFirstName = localStorage.getItem('first_name');
@@ -21,7 +22,12 @@ const GroceryList = () => {
     const fetchGroceries = async () => {
         try {
             const items = await getGroceryItems();
-            setGroceryItems(items || []);
+            console.log('Fetched items:', items); // Debugging: log the fetched items
+            if (items && Array.isArray(items)) {
+                setGroceryItems(items.map(item => ({ ...item, selected: false })));
+            } else {
+                setGroceryItems([]); // Fallback to an empty array if items are invalid
+            }
         } catch (error) {
             console.error('Error fetching grocery items:', error);
             setErrorMessage('❌ Failed to load items. Please try again later.');
@@ -30,8 +36,8 @@ const GroceryList = () => {
 
     const handleDeleteItem = async (item_id) => {
         try {
-            await deleteGroceryItem(item_id); // Call delete API function
-            setGroceryItems(prevItems => prevItems.filter(item => item.item_id !== item_id)); // Update local state
+            await deleteGroceryItem(item_id);
+            setGroceryItems(prevItems => prevItems.filter(item => item.item_id !== item_id));
             setErrorMessage('✅ Item deleted successfully!');
         } catch (error) {
             console.error('Error deleting item:', error);
@@ -39,23 +45,29 @@ const GroceryList = () => {
         }
     };
 
-    const handleFormSubmit = async (newItem) => {
-        const { item_name, category, quantity } = newItem;
-        if (!item_name || !category || quantity === '' || quantity < 0) {
-            setErrorMessage('🌟 All fields are required, and quantity must be a non-negative number! 🌟');
-            return;
-        }
+    // Function to handle checkbox changes
+    const handleCheckboxChange = (item_id) => {
+        setGroceryItems(prevItems =>
+            prevItems.map(item =>
+                item.item_id === item_id ? { ...item, selected: !item.selected } : item
+            )
+        );
+    };
 
-        try {
-            const addedItem = await addGroceryItem(newItem);
-            if (addedItem) {
-                setGroceryItems(prevItems => [...prevItems, addedItem]);
-                setIsFormVisible(false);
-                setErrorMessage('✅ Item added successfully!');
-            }
-        } catch (error) {
-            console.error('Error adding item:', error);
-            setErrorMessage('❌ Oops! Something went wrong while adding the item.');
+    const handleFormSubmit = (newItems) => {
+        setGroceryItems(prevItems => [...prevItems, ...newItems.map(item => ({ ...item, selected: false }))]);
+        // Keep the form open if you want to allow continuous editing, otherwise hide it
+        setIsFormVisible(false);
+    };
+
+    // Function to handle "Submit to Inventory" button click
+    const handleSubmitToInventory = () => {
+        if (groceryItems.length === 0) {
+            setInventoryErrorMessage('❌ No items in the grocery list to submit to inventory.');
+        } else {
+            setInventoryErrorMessage('');
+            // Dummy action: You can add logic here to handle transferring items to the inventory
+            alert('Items submitted to inventory!');
         }
     };
 
@@ -78,6 +90,7 @@ const GroceryList = () => {
         <div className="grocery-container">
             <h1 className="grocery-welcome">{firstName}'s Grocery List</h1>
             {errorMessage && <div className="error-message">{errorMessage}</div>}
+            {inventoryErrorMessage && <div className="error-message">{inventoryErrorMessage}</div>}
 
             <div className="grocery-options-and-table">
                 <div className="grocery-table-options">
@@ -111,6 +124,7 @@ const GroceryList = () => {
                     <table>
                         <thead>
                             <tr>
+                                <th>Select</th>
                                 <th>Name</th>
                                 <th>Category</th>
                                 <th>Quantity</th>
@@ -120,7 +134,14 @@ const GroceryList = () => {
                         <tbody>
                             {filteredItems.length > 0 ? (
                                 filteredItems.map((item) => (
-                                    <tr key={item.item_id}>
+                                    <tr key={item.item_id} style={{ backgroundColor: item.selected ? '#d3d3d3' : 'white' }}>
+                                        <td>
+                                            <input
+                                                type="checkbox"
+                                                checked={item.selected}
+                                                onChange={() => handleCheckboxChange(item.item_id)}
+                                            />
+                                        </td>
                                         <td>{item.item_name}</td>
                                         <td>{item.category}</td>
                                         <td>{item.quantity}</td>
@@ -133,7 +154,7 @@ const GroceryList = () => {
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan="4">No items available for this category.</td>
+                                    <td colSpan="5">No items available for this category.</td>
                                 </tr>
                             )}
                         </tbody>
@@ -141,13 +162,20 @@ const GroceryList = () => {
                 </div>
             </div>
 
-            {isFormVisible && (
-                <GroceryForm onSubmit={handleFormSubmit} />
-            )}
+            {/* GroceryForm - Always Visible */}
+            <GroceryForm onSubmit={handleFormSubmit} />
 
+            {/* Add Item Button - Always Visible to Toggle the Form */}
             <button onClick={() => setIsFormVisible(!isFormVisible)} className="button">
                 {isFormVisible ? 'Hide Form' : 'Add Item'}
             </button>
+
+            {/* Submit to Inventory Button - Only Visible When Items Exist */}
+            {groceryItems.length > 0 && (
+                <button onClick={handleSubmitToInventory} className="button">
+                    Submit to Inventory
+                </button>
+            )}
         </div>
     );
 };
