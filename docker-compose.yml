@@ -25,12 +25,15 @@ services:
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 >>>>>>> 15eeba7 (SCRUM-73 Shelf-Life API Backend Complete)
 =======
 >>>>>>> 8ec3e03 (SCRUM-73 Shelf-Life API Backend Complete)
 =======
 >>>>>>> 88f6286 (SCRUM-73 Shelf-Life API Backend Complete)
+=======
+>>>>>>> origin/feature/SCRUM-73-shelf-life-api-integration
 =======
 >>>>>>> 15eeba7 (SCRUM-73 Shelf-Life API Backend Complete)
     build: 
@@ -41,6 +44,9 @@ services:
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> origin/feature/SCRUM-73-shelf-life-api-integration
 =======
     build:
 >>>>>>> 66d92aa (SCRUM-73 Shelf-Life API Backend Complete)
@@ -50,6 +56,7 @@ services:
     build:
 >>>>>>> 66d92aa (SCRUM-73 Shelf-Life API Backend Complete)
 =======
+<<<<<<< HEAD
 >>>>>>> 8ec3e03 (SCRUM-73 Shelf-Life API Backend Complete)
 =======
 =======
@@ -64,6 +71,10 @@ services:
 =======
     build:
 >>>>>>> ed38592 (Made changes to mine)
+=======
+    build:
+>>>>>>> origin/feature/SCRUM-73-shelf-life-api-integration
+>>>>>>> origin/feature/SCRUM-73-shelf-life-api-integration
       context: ./backend
       dockerfile: Dockerfile
     platform: linux/amd64
@@ -77,6 +88,13 @@ services:
     environment:
       - FLASK_ENV=development
       - FLASK_APP=app.py
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+      
+=======
+>>>>>>> origin/feature/SCRUM-73-shelf-life-api-integration
+>>>>>>> origin/feature/SCRUM-73-shelf-life-api-integration
 networks:
   app-network:
     driver: bridge
