@@ -5,9 +5,11 @@ const Recipes = () => {
     const [firstName, setFirstName] = useState('');
     const [inventoryItems, setInventoryItems] = useState([]);
     const [recipes, setRecipes] = useState([]);
+    const [hoveredLink, setHoveredLink] = useState(null);
+    const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
     const BACK_URL = 'http://localhost:5001/';
 
-    // Fetch the user's first name from localStorage when the component mounts
+    // Fetch user's first name
     useEffect(() => {
         const storedFirstName = localStorage.getItem('first_name');
         if (storedFirstName) {
@@ -60,7 +62,7 @@ const Recipes = () => {
                     calories: recipe.calories,
                     dietLabels: Array.isArray(recipe.dietLabels) && recipe.dietLabels.length > 0 
                         ? recipe.dietLabels.join(', ') 
-                        : null // Only include diet labels if they are an array and not empty
+                        : null
                 }));
                 setRecipes(formattedRecipes);
             } else {
@@ -70,6 +72,37 @@ const Recipes = () => {
             console.error('Error generating recipes:', error);
         }
     };
+
+    const handleMouseEnter = (link, event) => {
+        setHoveredLink(link);
+        // Set mouse position using event coordinates to ensure consistency
+        setMousePosition({ x: event.clientX, y: event.clientY });
+    };
+
+    const handleMouseLeave = () => {
+        setHoveredLink(null);
+    };
+
+    const getAdjustedPosition = () => {
+        const previewWidth = 500; // Width of the iframe
+        const previewHeight = 400; // Height of the iframe
+        const offset = 10; // Offset from the mouse
+
+        let x = mousePosition.x + offset;
+        let y = mousePosition.y + offset;
+
+        // Adjust position if the preview goes outside the viewport
+        if (x + previewWidth > window.innerWidth) {
+            x = window.innerWidth - previewWidth - offset;
+        }
+        if (y + previewHeight > window.innerHeight) {
+            y = window.innerHeight - previewHeight - offset;
+        }
+
+        return { x, y };
+    };
+
+    const { x, y } = getAdjustedPosition();
 
     return (
         <div className="recipes-container">
@@ -83,12 +116,47 @@ const Recipes = () => {
                 {recipes.length > 0 ? (
                     <ul>
                         {recipes.map((recipe, index) => (
-                            <li key={index}>
-                                <a href={recipe.link} target="_blank" rel="noopener noreferrer">
+                            <li key={index} style={{ position: 'relative' }}>
+                                <a
+                                    href={recipe.link}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onMouseEnter={(event) => handleMouseEnter(recipe.link, event)}
+                                    onMouseLeave={handleMouseLeave}
+                                >
                                     {recipe.title}
                                 </a>
+                                {hoveredLink === recipe.link && (
+                                    <div
+                                        className="hover-preview"
+                                        style={{
+                                            position: 'fixed',
+                                            top: y + 'px',
+                                            left: x + 'px',
+                                            backgroundColor: 'white',
+                                            border: '1px solid #ccc',
+                                            padding: '10px',
+                                            boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
+                                            zIndex: 10,
+                                        }}
+                                        onMouseEnter={() => setHoveredLink(recipe.link)} // Keep preview visible
+                                        onMouseLeave={handleMouseLeave} // Hide when mouse leaves
+                                    >
+                                        <iframe
+                                            src={recipe.link}
+                                            title={recipe.title}
+                                            style={{
+                                                width: '500px', 
+                                                height: '400px',
+                                                border: '1px solid #ccc',
+                                                overflow: 'auto',
+                                            }}
+                                            sandbox="allow-same-origin allow-scripts"
+                                        ></iframe>
+                                    </div>
+                                )}
                                 <p>Calories: {recipe.calories}</p>
-                                {recipe.dietLabels && <p>Diet Labels: {recipe.dietLabels}</p>} {/* Only show if dietLabels exists */}
+                                {recipe.dietLabels && <p>Diet Labels: {recipe.dietLabels}</p>}
                             </li>
                         ))}
                     </ul>
