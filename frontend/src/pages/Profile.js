@@ -28,6 +28,7 @@ const Profile = () => {
 
   return (
     <div>
+      <div className="profile-page">
       <h1>{firstName} {lastName}'s Profile</h1>
       <div className="inventory-table">
         <table className="profile-table">
@@ -51,6 +52,7 @@ const Profile = () => {
           </tbody>
         </table>
       </div>
+    </div>
     </div>
   );
 };

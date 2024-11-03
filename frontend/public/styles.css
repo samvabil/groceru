@@ -1,4 +1,4 @@
-body { 
+ body { 
     padding:0;
     margin:0;
     height: 100%;
@@ -407,7 +407,14 @@ table tbody tr:hover {
     padding: 5px;
 }
   
-/*************************************************************/
+/********************Profile Page************************************/
+.profile-page {
+    font-family: "Maitree", serif;
+    background-color: #E9E8DF;
+    min-height: 100vh;
+    padding: 20px; /* Optional: Add some padding if needed */
+}
+
 .profile-table {
     width: 100%;
     max-width: 600px;
