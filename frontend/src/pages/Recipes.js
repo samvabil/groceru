@@ -75,7 +75,6 @@ const Recipes = () => {
 
     const handleMouseEnter = (link, event) => {
         setHoveredLink(link);
-        // Set mouse position using event coordinates to ensure consistency
         setMousePosition({ x: event.clientX, y: event.clientY });
     };
 
@@ -91,7 +90,6 @@ const Recipes = () => {
         let x = mousePosition.x + offset;
         let y = mousePosition.y + offset;
 
-        // Adjust position if the preview goes outside the viewport
         if (x + previewWidth > window.innerWidth) {
             x = window.innerWidth - previewWidth - offset;
         }
@@ -105,75 +103,77 @@ const Recipes = () => {
     const { x, y } = getAdjustedPosition();
 
     return (
-        <div className="recipes-container">
+        <div className="grocery-container">
             <h1>{firstName}'s Recipe Journal</h1>
             <div>
-                <button onClick={handleGenerateRecipes}>Generate Recipes</button>
+                <button className="fern-color-button" onClick={handleGenerateRecipes}>
+                    Generate Recipes
+                </button>
             </div>
             <div>
-            <h2 className="left-aligned">Recipes:</h2>
-    {recipes.length > 0 ? (
-        <table style={{ width: '40%', borderCollapse: 'collapse', float: 'left' }}>
-            <thead>
-                <tr>
-                    <th style={{ border: '1px solid #ccc', padding: '8px' }}>Title</th>
-                    <th style={{ border: '1px solid #ccc', padding: '8px' }}>Calories</th>
-                    <th style={{ border: '1px solid #ccc', padding: '8px' }}>Diet Labels</th>
-                </tr>
-            </thead>
-            <tbody>
-                {recipes.map((recipe, index) => (
-                    <tr key={index}>
-                        <td style={{ border: '1px solid #ccc', padding: '8px' }}>
-                            <a
-                                href={recipe.link}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onMouseEnter={(event) => handleMouseEnter(recipe.link, event)}
-                                onMouseLeave={handleMouseLeave}
-                            >
-                                {recipe.title}
-                            </a>
-                            {hoveredLink === recipe.link && (
-                                <div
-                                    className="hover-preview"
-                                    style={{
-                                        position: 'fixed',
-                                        top: y + 'px',
-                                        left: x + 'px',
-                                        backgroundColor: 'white',
-                                        border: '1px solid #ccc',
-                                        padding: '10px',
-                                        boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
-                                        zIndex: 10,
-                                    }}
-                                    onMouseEnter={() => setHoveredLink(recipe.link)}
-                                    onMouseLeave={handleMouseLeave}
-                                >
-                                    <iframe
-                                        src={recipe.link}
-                                        title={recipe.title}
-                                        style={{
-                                            width: '500px',
-                                            height: '500px',
-                                            border: '1px solid #ccc',
-                                            overflow: 'auto',
-                                        }}
-                                        sandbox="allow-same-origin allow-scripts"
-                                    ></iframe>
-                                </div>
-                            )}
-                        </td>
-                        <td style={{ border: '1px solid #ccc', padding: '8px' }}>{recipe.calories}</td>
-                        <td style={{ border: '1px solid #ccc', padding: '8px' }}>{recipe.dietLabels || 'N/A'}</td>
-                    </tr>
-                ))}
-            </tbody>
-        </table>
-    ) : (
-        <p>No recipes available. Try adjusting your selections.</p>
-    )}
-</div>
+                <h2 className="left-aligned">Recipes:</h2>
+                {recipes.length > 0 ? (
+                    <table className="fern-color-table">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Calories</th>
+                                <th>Diet Labels</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {recipes.map((recipe, index) => (
+                                <tr key={index}>
+                                    <td>
+                                        <a
+                                            href={recipe.link}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            onMouseEnter={(event) => handleMouseEnter(recipe.link, event)}
+                                            onMouseLeave={handleMouseLeave}
+                                        >
+                                            {recipe.title}
+                                        </a>
+                                        {hoveredLink === recipe.link && (
+                                            <div
+                                                className="hover-preview"
+                                                style={{
+                                                    position: 'fixed',
+                                                    top: y + 'px',
+                                                    left: x + 'px',
+                                                    backgroundColor: 'white',
+                                                    border: '1px solid #ccc',
+                                                    padding: '10px',
+                                                    boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
+                                                    zIndex: 10,
+                                                }}
+                                                onMouseEnter={() => setHoveredLink(recipe.link)}
+                                                onMouseLeave={handleMouseLeave}
+                                            >
+                                                <iframe
+                                                    src={recipe.link}
+                                                    title={recipe.title}
+                                                    style={{
+                                                        width: '500px',
+                                                        height: '500px',
+                                                        border: '1px solid #ccc',
+                                                        overflow: 'auto',
+                                                    }}
+                                                    sandbox="allow-same-origin allow-scripts"
+                                                ></iframe>
+                                            </div>
+                                        )}
+                                    </td>
+                                    <td>{recipe.calories}</td>
+                                    <td>{recipe.dietLabels || 'N/A'}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                ) : (
+                    <p>No recipes available. Try adjusting your selections.</p>
+                )}
+            </div>
         </div>
     );
 };
