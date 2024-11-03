@@ -26,12 +26,8 @@ const GroceryList = () => {
     const fetchGroceries = async () => {
         try {
             const items = await getGroceryItems();
-            console.log('Fetched items:', items); // Debugging: log the fetched items
-            if (items && Array.isArray(items)) {
-                setGroceryItems(items.map(item => ({ ...item, selected: false })));
-            } else {
-                setGroceryItems([]); // Fallback to an empty array if items are invalid
-            }
+            console.log('Fetched items:', items);
+            setGroceryItems(items ? items.map(item => ({ ...item, selected: false })) : []);
         } catch (error) {
             console.error('Error fetching grocery items:', error);
             setErrorMessage('❌ Failed to load items. Please try again later.');
@@ -55,20 +51,15 @@ const GroceryList = () => {
             setErrorMessage('🌟 All fields are required, and quantity must be a non-negative number! 🌟');
             return;
         }
-
-    const handleFormSubmit = (newItems) => {
-        setGroceryItems(prevItems => [...prevItems, ...newItems.map(item => ({ ...item, selected: false }))]);
-        // Keep the form open if you want to allow continuous editing, otherwise hide it
+        setGroceryItems(prevItems => [...prevItems, { ...newItem, selected: false }]);
         setIsFormVisible(false);
     };
 
-    // Function to handle "Submit to Inventory" button click
     const handleSubmitToInventory = () => {
         if (groceryItems.length === 0) {
             setInventoryErrorMessage('❌ No items in the grocery list to submit to inventory.');
         } else {
             setInventoryErrorMessage('');
-            // Dummy action: You can add logic here to handle transferring items to the inventory
             alert('Items submitted to inventory!');
         }
     };
@@ -83,6 +74,14 @@ const GroceryList = () => {
 
     const handleLocationChange = (event) => {
         setSelectedLocation(event.target.value);
+    };
+
+    const handleCheckboxChange = (item_id) => {
+        setGroceryItems(prevItems =>
+            prevItems.map(item =>
+                item.item_id === item_id ? { ...item, selected: !item.selected } : item
+            )
+        );
     };
 
     const filteredItems = groceryItems.filter(item => {
@@ -174,7 +173,7 @@ const GroceryList = () => {
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan="5">No items available for this filter.</td>
+                                    <td colSpan="6">No items available for this filter.</td>
                                 </tr>
                             )}
                         </tbody>
@@ -182,16 +181,13 @@ const GroceryList = () => {
                 </div>
             </div>
 
-            {/* GroceryForm - Always Visible */}
             <GroceryForm onSubmit={handleFormSubmit} />
 
-            {/* Add Item Button - Always Visible to Toggle the Form */}
             <button onClick={() => setIsFormVisible(!isFormVisible)} className="button">
                 {isFormVisible ? 'Hide Form' : 'Add Item'}
                 <img src="/images/plussign.png" alt="Add Icon" className="add-icon" />
             </button>
 
-            {/* Submit to Inventory Button - Only Visible When Items Exist */}
             {groceryItems.length > 0 && (
                 <button onClick={handleSubmitToInventory} className="button">
                     Submit to Inventory
