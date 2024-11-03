@@ -101,6 +101,7 @@ const GroceryList = () => {
                 <div className="grocery-table-options">
                     <button onClick={toggleModal} className="filter-button">
                         Filter
+                        <img src="/images/filter.png" alt="Filter Icon" className="filter-icon" />
                     </button>
                 </div>
 
@@ -187,6 +188,7 @@ const GroceryList = () => {
             {/* Add Item Button - Always Visible to Toggle the Form */}
             <button onClick={() => setIsFormVisible(!isFormVisible)} className="button">
                 {isFormVisible ? 'Hide Form' : 'Add Item'}
+                <img src="/images/plussign.png" alt="Add Icon" className="add-icon" />
             </button>
 
             {/* Submit to Inventory Button - Only Visible When Items Exist */}
