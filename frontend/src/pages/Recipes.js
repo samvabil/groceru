@@ -107,63 +107,73 @@ const Recipes = () => {
     return (
         <div className="recipes-container">
             <h1>{firstName}'s Recipe Journal</h1>
-            <h1>Recipe Generator</h1>
             <div>
                 <button onClick={handleGenerateRecipes}>Generate Recipes</button>
             </div>
             <div>
-                <h2>Recipes:</h2>
-                {recipes.length > 0 ? (
-                    <ul>
-                        {recipes.map((recipe, index) => (
-                            <li key={index} style={{ position: 'relative' }}>
-                                <a
-                                    href={recipe.link}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onMouseEnter={(event) => handleMouseEnter(recipe.link, event)}
+            <h2 className="left-aligned">Recipes:</h2>
+    {recipes.length > 0 ? (
+        <table style={{ width: '40%', borderCollapse: 'collapse', float: 'left' }}>
+            <thead>
+                <tr>
+                    <th style={{ border: '1px solid #ccc', padding: '8px' }}>Title</th>
+                    <th style={{ border: '1px solid #ccc', padding: '8px' }}>Calories</th>
+                    <th style={{ border: '1px solid #ccc', padding: '8px' }}>Diet Labels</th>
+                </tr>
+            </thead>
+            <tbody>
+                {recipes.map((recipe, index) => (
+                    <tr key={index}>
+                        <td style={{ border: '1px solid #ccc', padding: '8px' }}>
+                            <a
+                                href={recipe.link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onMouseEnter={(event) => handleMouseEnter(recipe.link, event)}
+                                onMouseLeave={handleMouseLeave}
+                            >
+                                {recipe.title}
+                            </a>
+                            {hoveredLink === recipe.link && (
+                                <div
+                                    className="hover-preview"
+                                    style={{
+                                        position: 'fixed',
+                                        top: y + 'px',
+                                        left: x + 'px',
+                                        backgroundColor: 'white',
+                                        border: '1px solid #ccc',
+                                        padding: '10px',
+                                        boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
+                                        zIndex: 10,
+                                    }}
+                                    onMouseEnter={() => setHoveredLink(recipe.link)}
                                     onMouseLeave={handleMouseLeave}
                                 >
-                                    {recipe.title}
-                                </a>
-                                {hoveredLink === recipe.link && (
-                                    <div
-                                        className="hover-preview"
+                                    <iframe
+                                        src={recipe.link}
+                                        title={recipe.title}
                                         style={{
-                                            position: 'fixed',
-                                            top: y + 'px',
-                                            left: x + 'px',
-                                            backgroundColor: 'white',
+                                            width: '500px',
+                                            height: '500px',
                                             border: '1px solid #ccc',
-                                            padding: '10px',
-                                            boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
-                                            zIndex: 10,
+                                            overflow: 'auto',
                                         }}
-                                        onMouseEnter={() => setHoveredLink(recipe.link)} // Keep preview visible
-                                        onMouseLeave={handleMouseLeave} // Hide when mouse leaves
-                                    >
-                                        <iframe
-                                            src={recipe.link}
-                                            title={recipe.title}
-                                            style={{
-                                                width: '500px', 
-                                                height: '400px',
-                                                border: '1px solid #ccc',
-                                                overflow: 'auto',
-                                            }}
-                                            sandbox="allow-same-origin allow-scripts"
-                                        ></iframe>
-                                    </div>
-                                )}
-                                <p>Calories: {recipe.calories}</p>
-                                {recipe.dietLabels && <p>Diet Labels: {recipe.dietLabels}</p>}
-                            </li>
-                        ))}
-                    </ul>
-                ) : (
-                    <p>No recipes available. Try adjusting your selections.</p>
-                )}
-            </div>
+                                        sandbox="allow-same-origin allow-scripts"
+                                    ></iframe>
+                                </div>
+                            )}
+                        </td>
+                        <td style={{ border: '1px solid #ccc', padding: '8px' }}>{recipe.calories}</td>
+                        <td style={{ border: '1px solid #ccc', padding: '8px' }}>{recipe.dietLabels || 'N/A'}</td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    ) : (
+        <p>No recipes available. Try adjusting your selections.</p>
+    )}
+</div>
         </div>
     );
 };

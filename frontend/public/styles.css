@@ -804,3 +804,7 @@ select {
     background-color: #5D6D7E;
     color: #FFFFFF;
 }
+/* Recipes */
+.left-aligned {
+    text-align: left;
+}
