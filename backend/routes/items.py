@@ -2,44 +2,93 @@ from flask import Blueprint, jsonify, request, session
 from services.database import get_db_connection
 from utils.errorhandler import create_error_response, validate_item_data
 from routes.auth import login_required
+import logging
 
 items_bp = Blueprint('items', __name__)
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
-# Read all inventory items where in_list = 0 (i.e., not part of the grocery list)
+# Get all inventory items (in_list = 0)
 @items_bp.route('/inventory_items', methods=['GET'])
 @login_required
 def get_inventory_items():
     user_id = session['user_id']
     conn = get_db_connection()
-
-    # Fetch only items where in_list = 0 (inventory)
     items = conn.execute('SELECT * FROM Items WHERE user_id = ? AND in_list = 0', (user_id,)).fetchall()
     conn.close()
 
     if not items:
         return create_error_response(404, "No inventory items found.")
-    
     return jsonify([dict(item) for item in items])
 
-# Read all grocery items where in_list = 1 (i.e., part of the grocery list)
+# Delete an inventory item by ID, including `in_list`
+@items_bp.route('/inventory_items/<int:item_id>', methods=['DELETE'])
+@login_required
+def delete_inventory_item(item_id):
+    user_id = session['user_id']
+
+    # Connect to the database
+    conn = get_db_connection()
+    item = conn.execute('SELECT * FROM Items WHERE user_id = ? AND item_id = ? AND in_list = 0', (user_id, item_id)).fetchone()
+
+    # Check if the item exists
+    if item is None:
+        conn.close()
+        return create_error_response(404, "Item not found.")
+
+    # Delete the item
+    conn.execute('DELETE FROM Items WHERE user_id = ? AND item_id = ? AND in_list = 0', (user_id, item_id))
+    conn.commit()
+    conn.close()
+
+    return jsonify({
+        "message": "Item successfully deleted.",
+        "item_id": item_id,
+        "user_id": user_id
+    }), 200
+
+
+# Get all grocery items (in_list = 1)
 @items_bp.route('/grocery_items', methods=['GET'])
 @login_required
 def get_grocery_items():
     user_id = session['user_id']
     conn = get_db_connection()
-
-    # Fetch only items where in_list = 1 (grocery)
     items = conn.execute('SELECT * FROM Items WHERE user_id = ? AND in_list = 1', (user_id,)).fetchall()
     conn.close()
 
     if not items:
         return create_error_response(404, "No grocery items found.")
-    
     return jsonify([dict(item) for item in items])
 
+# Delete a grocery item by ID, including `in_list`
+@items_bp.route('/grocery_items/<int:item_id>', methods=['DELETE'])
+@login_required
+def delete_grocery_item(item_id):
+    user_id = session['user_id']
+
+    # Connect to the database
+    conn = get_db_connection()
+    item = conn.execute('SELECT * FROM Items WHERE user_id = ? AND item_id = ? AND in_list = 1', (user_id, item_id)).fetchone()
+
+    # Check if the item exists
+    if item is None:
+        conn.close()
+        return create_error_response(404, "Item not found.")
+
+    # Delete the item
+    conn.execute('DELETE FROM Items WHERE user_id = ? AND item_id = ? AND in_list = 1', (user_id, item_id))
+    conn.commit()
+    conn.close()
+
+    return jsonify({
+        "message": "Item successfully deleted.",
+        "item_id": item_id,
+        "user_id": user_id
+    }), 200
 
 
-# Read all items, regardless of `in_list` value
+# Get all items regardless of `in_list`
 @items_bp.route('/items', methods=['GET'])
 @login_required
 def get_all_items():
@@ -48,8 +97,10 @@ def get_all_items():
     items = conn.execute('SELECT * FROM Items WHERE user_id = ?', (user_id,)).fetchall()
     conn.close()
 
-    if not items:  # Check if the list is empty
+    if not items:
         return create_error_response(404, "No items found.")
+    
+    logger.info("Items fetched: %s", [dict(item) for item in items])
     return jsonify([dict(item) for item in items])
 
 # Create a new item with `in_list` field
@@ -59,19 +110,16 @@ def create_item():
     user_id = session['user_id']
     data = request.json
 
-    # Validate incoming data
     error_response = validate_item_data(data)
     if error_response:
         return error_response
 
-    # Determine if this item is from the Inventory or Grocery page
-    in_list = data.get('in_list', 0)  # Use 0 as default (for grocery); Inventory should explicitly send 1
-
+    in_list = data.get('in_list', 0)
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(
-        'INSERT INTO Items (item_name, category, quantity, in_list, user_id) VALUES (?, ?, ?, ?, ?)', 
-        (data['item_name'], data['category'], data['quantity'], in_list, user_id)
+        'INSERT INTO Items (item_name, category, quantity, in_list, user_id, item_state) VALUES (?, ?, ?, ?, ?, ?)', 
+        (data['item_name'], data['category'], data['quantity'], in_list, user_id, data.get('item_state', None))
     )
     conn.commit()
     item_id = cursor.lastrowid
@@ -83,10 +131,11 @@ def create_item():
         "category": data['category'],
         "quantity": data['quantity'],
         "in_list": in_list,
-        "user_id": user_id
+        "user_id": user_id,
+        "item_state": data.get('item_state')
     }), 201
 
-# Retrieve an item by ID
+# Retrieve a single item by ID
 @items_bp.route('/items/<int:item_id>', methods=['GET'])
 @login_required
 def get_item(item_id):
@@ -116,13 +165,13 @@ def update_item(item_id):
         conn.close()
         return create_error_response(404, "Item not found.")
 
-    # Update `in_list` along with other fields
     conn.execute(
-        'UPDATE Items SET item_name = ?, category = ?, quantity = ?, in_list = ? WHERE item_id = ?', 
+        'UPDATE Items SET item_name = ?, category = ?, quantity = ?, in_list = ?, item_state = ? WHERE item_id = ?', 
         (data.get('item_name', item['item_name']),
          data.get('category', item['category']),
          data.get('quantity', item['quantity']),
-         data.get('in_list', item['in_list']),  # Update `in_list` field
+         data.get('in_list', item['in_list']),
+         data.get('item_state', item['item_state']),
          item_id)
     )
     conn.commit()
@@ -133,24 +182,35 @@ def update_item(item_id):
         "item_name": data.get('item_name', item['item_name']),
         "category": data.get('category', item['category']),
         "quantity": data.get('quantity', item['quantity']),
-        "in_list": data.get('in_list', item['in_list']),  # Include `in_list` in the response
+        "in_list": data.get('in_list', item['in_list']),
+        "item_state": data.get('item_state', item['item_state']),
         "user_id": user_id
     })
 
-# Delete an item by ID
-@items_bp.route('/items/<int:item_id>', methods=['DELETE'])
+
+
+@items_bp.route('/send_to_list', methods=['PUT'])
 @login_required
-def delete_item(item_id):
+def updateItemInList():
+    data = request.json
     user_id = session['user_id']
+    item_ids = data.get('item_ids', [])
+    new_in_list_value = data.get('in_list')
+
+    # Ensure item_ids is always a list
+    if isinstance(item_ids, int):  # If a single integer is passed, convert to list
+        item_ids = [item_ids]
+    
+    if not item_ids or new_in_list_value is None:
+        return create_error_response(400, "Invalid data. Provide item_ids and in_list value.")
+
     conn = get_db_connection()
-
-    item = conn.execute('SELECT * FROM Items WHERE item_id = ? AND user_id = ?', (item_id, user_id)).fetchone()
-    if item is None:
-        conn.close()
-        return create_error_response(404, "Item not found or unauthorized to delete.")
-
-    conn.execute('DELETE FROM Items WHERE item_id = ?', (item_id,))
+    cursor = conn.cursor()
+    cursor.executemany(
+        'UPDATE Items SET in_list = ? WHERE item_id = ? AND user_id = ?',
+        [(new_in_list_value, item_id, user_id) for item_id in item_ids]
+    )
     conn.commit()
     conn.close()
 
-    return jsonify({"message": "Item deleted."}), 204
+    return jsonify({"message": "Items updated successfully", "updated_item_ids": item_ids})

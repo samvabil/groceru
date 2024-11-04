@@ -4,11 +4,11 @@ import { Link, useNavigate } from 'react-router-dom';
 function PublicNavbar() {
   const navigate = useNavigate();
   return (
-    <div className="public-nav">
+    <div className="navbar">
       <nav>
         <div className="logo"><h1>GrocerU</h1></div>
-        <div className="public-actions">
-        <button onClick={() => navigate('/login')}>Log in</button>
+        <div className="navbar-actions">
+          <button onClick={() => navigate('/login')}>Log in</button>
           <button onClick={() => navigate('/register')}>Register</button>
         </div>
       </nav>

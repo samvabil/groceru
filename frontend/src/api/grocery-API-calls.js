@@ -64,13 +64,29 @@ export const addGroceryItem = async (newItem, fromGroceryPage = true) => {
 };
 
 
+// Delete an inventory item (DELETE request)
+export const deleteInventoryItem = async (id) => {
+  try {
+    const response = await fetch(`${BACK_URL}inventory_items/${id}`, {
+      method: 'DELETE',
+      credentials: 'include',
+    });
 
+    if (!response.ok) {
+      throw new Error('Failed to delete inventory item');
+    }
 
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Error deleting inventory item:', error);
+  }
+};
 
-// Delete a grocery item (DELETE request)
+// Delete a grocery list item (DELETE request)
 export const deleteGroceryItem = async (id) => {
   try {
-    const response = await fetch(`${BACK_URL}items/${id}`, {
+    const response = await fetch(`${BACK_URL}grocery_items/${id}`, {
       method: 'DELETE',
       credentials: 'include',
     });
@@ -86,7 +102,7 @@ export const deleteGroceryItem = async (id) => {
   }
 };
 
-// Update an inventory item (PUT)
+// Update a grocery item (PUT)
 export const updateGroceryItem = async (id, updatedItem) => {
   try {
     const response = await fetch(`${BACK_URL}items/${id}`, {
@@ -112,21 +128,32 @@ export const updateGroceryItem = async (id, updatedItem) => {
 // Register new user
 export const register = async (formData) => {
   try {
-    const response = await fetch(`${BACK_URL}register`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(formData),
-    });
+      // Adjusting formData to match backend expectations
+      const adjustedFormData = {
+          first_name: formData.first_name,
+          last_name: formData.last_name,
+          username: formData.username,
+          email: formData.email,
+          password: formData.password,
+      };
+
+      const response = await fetch(`${BACK_URL}register`, {
+          method: 'POST',
+          headers: {
+              'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(adjustedFormData), // Use adjustedFormData
+      });
 
     if (!response.ok) {
       const errorData = await response.json();
       throw new Error(errorData.error || 'Registration failed');
     }
 
-    window.location.href = `${FRONT_URL}login`; // route user to login on registration
-    return response.json();
+      // Optional: Display a success message or notification before redirecting
+      alert('Registration successful! Redirecting to login...'); // Optional alert
+
+      window.location.href = `${FRONT_URL}login`; // Route user to login on registration
   } catch (error) {
     throw error;
   }
@@ -145,11 +172,16 @@ export const login = async (formData) => {
     });
 
     if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error || 'Login failed');
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Login failed');
     }
-    window.location.href = `${FRONT_URL}home`; // route user to home page on login
-    return response.json();
+
+    const userData = await response.json();
+    localStorage.setItem('first_name', userData.first_name);
+    localStorage.setItem('last_name', userData.last_name);
+    
+    return userData;
+
   } catch (error) {
     throw error;
   }
@@ -171,6 +203,44 @@ export const Logout = async () => {
   } catch (error) {
     console.error('An error occurred while logging out:', error);
   }
+};
+
+// Trigger server to send the recovery email
+export const SendRecoveryEmail = async (email) => {
+  const response = await fetch(`${BACK_URL}recover_password`, {
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/json',
+        credentials: 'include',
+    },
+    body: JSON.stringify({ email }),  
+  });
+
+  if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.message || 'Failed to send recovery email');
+  }
+
+  const data = await response.json(); 
+  return data; 
+} 
+
+// Trigger server to update user's password
+export const resetPassword = async (token, newPassword) => {
+  const response = await fetch(`${BACK_URL}reset_password/${token}`, {
+      method: 'POST',
+      headers: {
+          'Content-Type': 'application/json',
+          credentials: 'include', 
+      },
+      body: JSON.stringify({ password: newPassword }), 
+  });
+
+  if (!response.ok) {
+      throw new Error('Failed to reset password'); 
+  }
+  
+  return response.json();
 };
 
 // Check login status for debugging
@@ -196,5 +266,32 @@ export const checkLoginStatus = async () => {
     }
   } catch (error) {
     console.error("Error checking login status:", error);
+  }
+};
+
+export const updateItemInList = async (itemIds, inListValue) => {
+  console.log('Sending bulk update request for items:', itemIds, 'with in_list value:', inListValue);
+  try {
+    const response = await fetch(`${BACK_URL}send_to_list`, {
+      method: 'PUT',
+      credentials :  'include',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        item_ids: itemIds, // Array of item IDs
+        in_list: inListValue // New in_list value
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to update items');
+    }
+
+    console.log('Bulk update successful for items:', itemIds);
+    return await response.json();
+  } catch (error) {
+    console.error('Error updating items:', error);
+    throw error;
   }
 };

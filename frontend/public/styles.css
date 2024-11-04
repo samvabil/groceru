@@ -1,10 +1,11 @@
 body { 
     padding:0;
     margin:0;
+    height: 100%;
 }
 
 /***************** Private nav bar styling *********************/
-.private-nav {
+/* .private-nav {
     background-color: #4CAF50;
     padding: 10px;
 }
@@ -30,56 +31,52 @@ body {
 
 .private-nav a:hover {
     background-color: #45a049;
-}
+} */
 /*************************************************************/
 
-/***************** Public nav bar styling *********************/
-.public-nav { 
+/***************** Nav bar styling *********************/
+.navbar {
     position: sticky;
-    top:0;
+    top: 0;
     z-index: 1000;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
 }
-.public-nav nav {
+
+.navbar nav {
     display: flex;
     justify-content: space-between; 
     align-items: center; 
     padding: 5px 45px;
-    height: 55px;
+    height: 45px;
     font-family: "Maitree", serif;
     background-color: #F5F5F5;
 }
-  
+
 .logo {
     font-size: 20px;
     color: #1F3A2A;
 }
 
-.public-nav button {
-    text-align: center;
-    margin: auto;
-    padding: 8px 16px;
-    font-size: 16px;
-    cursor: pointer;
-    font-family: "Maitree", serif;
-    width: 100px;
-    border-radius: 10px;
-    font-weight: 600;
-    padding: 5px;
-    border: none;
-    background-color: #1F3A2A;
-    color:#F5F5F5;
-}
-.public-nav button:hover {
-    cursor:pointer;
-    background-color: #375e47;
+.navbar-actions { 
+    display: flex; 
+    gap: 10px;
 }
 
-.public-actions { 
-    width: 15%; 
-    display: flex;
-    justify-content: space-between;
-    width: 20%;
+.navbar button {
+    padding: 8px 16px;
+    font-size: 16px; 
+    cursor: pointer; 
+    border: none;
+    border-radius: 10px; 
+    background-color: #1F3A2A;
+    color: #F5F5F5; 
+    font-weight: 600;
+    transition: background-color 0.3s; 
+    font-family: "Maitree", serif;
+}
+
+.navbar button:hover {
+    background-color: #375e47; /* Hover effect */
 }
 /*************************************************************/
 
@@ -159,7 +156,7 @@ body {
     text-align:justify;
 }
 /*************************************************************/
-/******************Login page styling ************************/
+/******************Login/Register page styling ************************/
 .login-wrapper { 
     display: flex;
     justify-content: center;
@@ -227,17 +224,187 @@ body {
 
 /******************Inventory page styling ******************/
 
+.inventory-container { 
+    font-family: "Maitree", serif;
+    font-weight:500;
+    background-color: #E9E8DF;
+    height: 100vh; 
+    border:solid, #E9E8DF;
+}
+
+.inventory-container button { 
+    font-family: "Maitree", serif;
+    font-weight: 600;
+    background-color: #D9D9D9;
+    border-radius: 10px;
+    display: flex;
+    align-items: center; 
+    justify-content: center; 
+    gap: 7px;
+    border:solid, #1F3A2A;
+}
+.inventory-container button:hover {
+    background-color: #375e47; 
+    color:#f6f6ea;
+    cursor: pointer;
+}
+
+.inventory-welcome { 
+    text-align: center;
+    font-size: small;
+    border-radius: 20px;
+    max-width: 90%;
+    height: 40px;
+    margin-left: auto;
+    margin-right: auto;
+    color: #1F3A2A;
+}
+    
+
+.inventory-options-and-table { 
+    background-color: #629584;
+    padding: 20px; 
+    border-radius: 10px;
+    max-width: 85%;
+    height:auto;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 20px;
+    position: relative; /* Set to relative or absolute */
+    z-index: 1; 
+}
+
+.inventory-actions { 
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    justify-content: center;
+}
+.inventory-edit-buttons { 
+    display: flex; 
+    flex-direction: row;
+    gap: 10px; 
+}
+.inventory-table-options { 
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    margin-left: 65px;
+    background-color: #356958;
+    border-radius: 10px;
+    max-width: fit-content;
+    padding: 10px;
+    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.3);
+}
+.pluss-sign, .filter { 
+    height: 20px; 
+    width: 20px;
+}
+.modal-content { 
+    width: fit-content;
+    padding: 15px; 
+    border-radius: 10px; 
+    box-shadow: 0 4px 4px rgba(0, 0, 0, 0.3);
+    background-color: #356958;
+    margin-left: 65px;
+    font-weight: 600; 
+    color:#F5F5F5;
+    margin-top: 5px;
+    font-size: 15px; 
+}
+.modal-content p { 
+    margin:0;
+}
+.modal-content label { 
+    margin-right: 5px;
+}
+.modal-content select { 
+    font-family: "Maitree", serif;
+    border-radius: 10px;
+}
+
+
+.inventory-table { 
+    background-color: #b1d49c;
+    max-width: 90%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-left: auto;
+    margin-right: auto;
+    border-radius: 10px;
+    margin-top: 15px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
 .inventory-table table{ 
     width: 100%;
+    max-height:min-content;
     padding: 20px; 
+    border-collapse: collapse;
+    border-radius: 10px;
+    overflow: hidden;
 }
-  
 .inventory-table th, td {
-    border: 1px solid #ddd;
     padding: 8px;
 }
-  
-.inventory-table th {
-    background-color: #f2f2f2;
+.inventory-table td { 
+    width: 10%;
 }
+
+.inventory-table tr {
+    align-items: center;
+    text-align: center;
+}
+table tbody tr:nth-child(odd) {
+    background-color: #f8ffe6;
+} 
+table tbody tr:nth-child(even) {
+    background-color: #b1d49c;
+}
+table tbody tr:hover {
+    background-color: #7AAC99; 
+}
+
+.inventory-info { 
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    justify-content: center;
+}
+
+.inventory-add-new-row { 
+    margin-left: auto;
+    margin-right: auto;
+    width:max-content;
+}
+
+
+.inventory-add-submit { 
+    max-width:fit-content;
+    margin-left: 50px;
+    margin-top: 20px; 
+}
+
+.error-message-wrap { 
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    max-width: 85%;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.error-message { 
+    font-family: "Maitree", serif;
+    font-weight:500;
+    color:#f6f6ea;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    max-width: fit-content;
+    background-color: #356958;
+    position: absolute;
+    z-index: 10;
+    padding: 5px;
+}
+  
 /*************************************************************/

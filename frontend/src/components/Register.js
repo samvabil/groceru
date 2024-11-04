@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { register } from '/src/api/grocery-API-calls.js';
+
 const Register = () => {
     const [formData, setFormData] = useState({
+        first_name: '', // Updated field names to match backend
+        last_name: '',
         username: '',
         email: '',
         password: ''
@@ -24,22 +27,44 @@ const Register = () => {
             await register(formData);
             setMessage('User registered successfully!');
         } catch (error) {
-            setMessage(error.message || 'An error occurred. Please try again.');
+            // Set a more specific error message if available
+            setMessage(error.response?.data?.error || 'An error occurred. Please try again.');
         }
     };
     
     return (
-        <div>
-            <h2>Register</h2>
-            <form onSubmit={handleSubmit}>
+        <div className="login-wrapper" style={{height: 150 + 'vh'}}>
+            <div className="login-container">
+                <h2>Register</h2>
+                <form onSubmit={handleSubmit}>
+                    <div>
+                    <label>First Name:</label>
+                    <input 
+                        type="text" 
+                        name="first_name" // Changed to match backend expectations
+                        value={formData.first_name} 
+                        onChange={handleChange} 
+                        required 
+                    />
+                    </div>
+                <div>
+                    <label>Last Name:</label>
+                    <input 
+                        type="text" 
+                        name="last_name" // Changed to match backend expectations
+                        value={formData.last_name} 
+                        onChange={handleChange} 
+                        required 
+                    />
+                </div>
                 <div>
                     <label>Username:</label>
                     <input 
                         type="text" 
                         name="username" 
                         value={formData.username} 
-                        onChange={handleChange} 
                         required 
+                        onChange={handleChange} 
                     />
                 </div>
                 <div>
@@ -65,8 +90,10 @@ const Register = () => {
                 <button type="submit">Register</button>
             </form>
             {message && <p>{message}</p>}
+                </div>
         </div>
     );
 };
 
 export default Register;
+

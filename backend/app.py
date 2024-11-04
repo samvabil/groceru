@@ -3,16 +3,34 @@ from flask_cors import CORS
 from routes.items import items_bp
 from routes.users import users_bp
 from routes.auth import auth_bp
+from flask_mail import Mail, Message
+from dotenv import load_dotenv
+import os
+from routes.recipes import recipes_bp
+
+# Load environment variables from .env file
+load_dotenv()
 
 app = Flask(__name__)
 CORS(app, resources={r"/*": {"origins": "http://localhost:3000"}}, supports_credentials=True)
 
+# Set configuration from environment variables
 app.secret_key = 'dev_secret_key'
+app.config['MAIL_SERVER'] = os.getenv('MAIL_SERVER')
+app.config['MAIL_PORT'] = os.getenv('MAIL_PORT')
+app.config['MAIL_USE_TLS'] = os.getenv('MAIL_USE_TLS') == 'True'
+app.config['MAIL_USERNAME'] = os.getenv('MAIL_USERNAME')
+app.config['MAIL_PASSWORD'] = os.getenv('MAIL_PASSWORD')
+app.config['MAIL_DEFAULT_SENDER'] = os.getenv('MAIL_DEFAULT_SENDER')
+app.config['SECURITY_PASSWORD_SALT'] = os.getenv('SECURITY_PASSWORD_SALT')
+
+mail = Mail(app)
 
 # Register blueprints
 app.register_blueprint(items_bp)
 app.register_blueprint(users_bp)
 app.register_blueprint(auth_bp)
+app.register_blueprint(recipes_bp)
 
 # Root route for testing
 @app.route('/home')
