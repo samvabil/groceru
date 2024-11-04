@@ -1,4 +1,4 @@
-body { 
+ body { 
     padding:0;
     margin:0;
     height: 100%;
@@ -432,7 +432,14 @@ table tbody tr:hover {
     z-index: 1000;
   }
   
-/*************************************************************/
+/********************Profile Page************************************/
+.profile-page {
+    font-family: "Maitree", serif;
+    background-color: #E9E8DF;
+    min-height: 100vh;
+    padding: 20px; /* Optional: Add some padding if needed */
+}
+
 .profile-table {
     width: 100%;
     max-width: 600px;
@@ -821,4 +828,31 @@ select {
 .submit-button:hover {
     background-color: #5D6D7E;
     color: #FFFFFF;
+}
+/* Recipes */
+.left-aligned {
+    text-align: left;
+}
+.fern-color-table {
+    width: 40%;
+    border-collapse: collapse;
+    float: left;
+    color: white; /* White text for the header */
+}
+
+.fern-color-table th {
+    background-color: #A7D8B8; /* Fern color for the header row */
+    border: 1px solid #ccc;
+    padding: 8px;
+}
+
+.fern-color-table td {
+    background-color:#E1F1DF; /* Light brown color for the rest of the table */
+    border: 1px solid #ccc;
+    padding: 8px;
+    color: #333; /* Darker text for better readability */
+}
+
+.fern-color-table tbody tr:hover {
+    background-color: #BBA580; /* Darker shade of light brown on hover */
 }
