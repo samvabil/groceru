@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { addGroceryItem } from '/src/api/grocery-API-calls';
 
-const GroceryForm = () => {
+const GroceryForm = ({ onSubmit }) => {
   const [groceryItems, setGroceryItems] = useState([]);
-  const [newItem, setNewItem] = useState({ item_name: '', category: '', quantity: '' });
+  const [newItem, setNewItem] = useState({ item_name: '', category: '', quantity: '', location: '' });
   const [errorMessage, setErrorMessage] = useState('');
 
   const handleNewItemChange = (e, field) => {
@@ -15,30 +15,23 @@ const GroceryForm = () => {
   };
 
   const validateNewItem = () => {
-    if (!newItem.item_name.trim() && !newItem.category.trim() && !newItem.quantity) {
-        return "🌸 Oops! It looks like you forgot to add an item name, category, and quantity. Let's get everything ready! 🌟";
-    }
-    if (!newItem.item_name.trim() && !newItem.category.trim()) {
-        return "📝 Please add an item name and select a category to keep things organized! 💖";
-    }
-    if (!newItem.item_name.trim() && (!newItem.quantity || parseInt(newItem.quantity) <= 0)) {
-        return "🌼 An item name and a positive quantity will do the trick! Let’s add those. ✨";
-    }
-    if (!newItem.category.trim() && (!newItem.quantity || parseInt(newItem.quantity) <= 0)) {
-        return "📦 Don’t forget a category and a positive quantity! Almost there! 😊";
+    if (!newItem.item_name.trim() && !newItem.category.trim() && !newItem.quantity && !newItem.location.trim()) {
+      return "🌸 Oops! It looks like you forgot to add an item name, category, quantity, and location!";
     }
     if (!newItem.item_name.trim()) {
-        return "🌷 Please give your item a name! Can’t wait to see what you’re adding! 🌱";
+      return "🌷 Please give your item a name!";
     }
     if (!newItem.category.trim()) {
-        return "📂 Select a category to keep things tidy! 🌈";
+      return "📂 Select a category to keep things tidy!";
     }
     if (!Number.isInteger(parseInt(newItem.quantity)) || parseInt(newItem.quantity) <= 0) {
-        return "🔢 Please enter a positive quantity. Let’s keep it bright and organized! 🌞";
+      return "🔢 Please enter a positive quantity.";
+    }
+    if (!newItem.location.trim()) {
+      return "📍 Please select a location!";
     }
     return null;
-};
-
+  };
 
   const handleAddItem = () => {
     const error = validateNewItem();
@@ -54,7 +47,7 @@ const GroceryForm = () => {
     };
 
     setGroceryItems([...groceryItems, newItemToAdd]);
-    setNewItem({ item_name: '', category: '', quantity: '' });
+    setNewItem({ item_name: '', category: '', quantity: '', location: '' });
     setErrorMessage('');
   };
 
@@ -63,7 +56,8 @@ const GroceryForm = () => {
       for (const item of groceryItems) {
         await addGroceryItem(item, true);
       }
-      setGroceryItems([]);
+      onSubmit(groceryItems); // Transfer items to GroceryList
+      setGroceryItems([]); // Clear form items
       alert("Grocery items submitted successfully!");
     } catch (error) {
       console.error('Error submitting items:', error);
@@ -86,6 +80,7 @@ const GroceryForm = () => {
             <th>Name</th>
             <th>Category</th>
             <th>Quantity</th>
+            <th>Location</th>
             <th>Action</th>
           </tr>
         </thead>
@@ -96,6 +91,7 @@ const GroceryForm = () => {
                 <td>{item.item_name}</td>
                 <td>{item.category}</td>
                 <td>{item.quantity}</td>
+                <td>{item.location}</td>
                 <td>
                   <button onClick={() => handleDeleteItem(item.item_id)}>Delete</button>
                 </td>
@@ -103,7 +99,7 @@ const GroceryForm = () => {
             ))
           ) : (
             <tr>
-              <td colSpan="4">No items added yet!</td>
+              <td colSpan="5">No items added yet!</td>
             </tr>
           )}
         </tbody>
@@ -133,6 +129,15 @@ const GroceryForm = () => {
           value={newItem.quantity}
           onChange={(e) => handleNewItemChange(e, 'quantity')}
         />
+        <select
+          value={newItem.location}
+          onChange={(e) => handleNewItemChange(e, 'location')}
+        >
+          <option value="">Select Location</option>
+          <option value="Pantry">Pantry</option>
+          <option value="Fridge">Fridge</option>
+          <option value="Freezer">Freezer</option>
+        </select>
       </div>
 
       <div>

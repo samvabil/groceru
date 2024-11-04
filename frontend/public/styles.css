@@ -394,18 +394,43 @@ table tbody tr:hover {
     margin-right: auto;
 }
 
-.error-message { 
-    font-family: "Maitree", serif;
-    font-weight:500;
-    color:#f6f6ea;
-    border-radius: 10px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-    max-width: fit-content;
-    background-color: #356958;
-    position: absolute;
-    z-index: 10;
-    padding: 5px;
-}
+/* Error message styling */
+.error-message {
+    color: #ff4d4d; /* Red color for errors */
+    background-color: #fff0f0; /* Lighter red background */
+    border: 1px solid #ffd6d6; /* Lighter border */
+    padding: 10px;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 14px;
+    text-align: center;
+    max-width: 300px;
+    position: fixed;
+    top: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+    transition: opacity 0.3s ease;
+    z-index: 1000;
+  }
+  
+  /* Success message styling */
+  .success-message {
+    color: #4caf50; /* Green color for success */
+    background-color: #f1f8f2; /* Lighter green background */
+    border: 1px solid #d4e8d5; /* Lighter border */
+    padding: 10px;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 14px;
+    text-align: center;
+    max-width: 300px;
+    position: fixed;
+    top: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+    transition: opacity 0.3s ease;
+    z-index: 1000;
+  }
   
 /********************Profile Page************************************/
 .profile-page {
