@@ -158,6 +158,28 @@ const Recipes = () => {
             }
         });
     }
+
+    // Sidebar component defined within Recipes component
+    const SavedRecipesSidebar = () => {
+        return (
+            <div className="saved-recipes-sidebar">
+                <h2>Saved Recipes🥘</h2>
+                {favoritedRecipe.length > 0 ? (
+                    <ul>
+                        {favoritedRecipe.map((recipe, index) => (
+                            <li key={index}>
+                                <a href={recipe.link} target="_blank" rel="noopener noreferrer">
+                                    {recipe.title}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p>No saved recipes yet!</p>
+                )}
+            </div>
+        );
+    };
     const handleMouseEnter = (link, event) => {
         setHoveredLink(link);
         setMousePosition({ x: event.clientX, y: event.clientY });
