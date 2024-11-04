@@ -33,7 +33,6 @@ app.register_blueprint(users_bp)
 app.register_blueprint(auth_bp)
 app.register_blueprint(shelf_life_bp)
 app.register_blueprint(recipes_bp)
-app.register_blueprint(shelf_life_bp)
 
 # Root route for testing
 @app.route('/home')
