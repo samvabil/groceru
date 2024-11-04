@@ -106,8 +106,8 @@ def save_recipe():
     data = request.json
     title = data.get('title')
     link = data.get('link')
-    calories = data.get('calories')
-    diet_labels = ','.join(data.get('dietLabels,[]'))
+    calories = data.get('calories',0)
+    diet_labels = ','.join(data.get('dietLabels',[]))
 
     if not title or not link:
         return create_error_response(401,"Missing link and title")
@@ -142,5 +142,14 @@ def get_save_recipe():
 
     if not recipes:
         return create_error_response(404, "No saved recipes found 🙊!")
-    
-    return jsonify([dict(recipe) for recipe in recipes])
+    saved_recipes = [
+    {
+        "id": recipe['id'],
+        "title": recipe['title'],
+        "link": recipe['link'],
+        "calories": recipe['calories'],
+        "diet_labels": recipe['diet_labels'],
+    }
+    for recipe in recipes
+    ]
+    return jsonify(saved_recipes), 200
