@@ -1,72 +1,197 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import GroceryForm from './GroceryForm';
+import { getGroceryItems, addGroceryItem, deleteGroceryItem } from '/src/api/grocery-API-calls';
 
 const GroceryList = () => {
-    // Categories
-    const categories = ['All', 'Produce', 'Dairy', 'Grains', 'Frozen Foods'];
-    
-    // Selected category
+    const [firstName, setFirstName] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('All');
+    const [selectedLocation, setSelectedLocation] = useState('All');
+    const [isFormVisible, setIsFormVisible] = useState(false);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [groceryItems, setGroceryItems] = useState([]);
+    const [errorMessage, setErrorMessage] = useState('');
+    const [inventoryErrorMessage, setInventoryErrorMessage] = useState('');
 
-    // State to track checked items
-    const [checkedItems, setCheckedItems] = useState({});
+    const categories = ['All', 'Produce', 'Dairy', 'Grains', 'Frozen Foods'];
+    const locations = ['All', 'Pantry', 'Fridge', 'Freezer'];
 
-    // Handler for category selection
+    useEffect(() => {
+        const storedFirstName = localStorage.getItem('first_name');
+        if (storedFirstName) {
+            setFirstName(storedFirstName);
+        }
+        fetchGroceries();
+    }, []);
+
+    const fetchGroceries = async () => {
+        try {
+            const items = await getGroceryItems();
+            console.log('Fetched items:', items);
+            setGroceryItems(items ? items.map(item => ({ ...item, selected: false })) : []);
+        } catch (error) {
+            console.error('Error fetching grocery items:', error);
+            setErrorMessage('❌ Failed to load items. Please try again later.');
+        }
+    };
+
+    const handleDeleteItem = async (item_id) => {
+        try {
+            await deleteGroceryItem(item_id);
+            setGroceryItems(prevItems => prevItems.filter(item => item.item_id !== item_id));
+            setErrorMessage('✅ Item deleted successfully!');
+        } catch (error) {
+            console.error('Error deleting item:', error);
+            setErrorMessage('❌ Error deleting item. Please try again.');
+        }
+    };
+
+    const handleFormSubmit = async (newItem) => {
+        const { item_name, category, quantity, location } = newItem;
+        if (!item_name || !category || quantity === '' || quantity < 0 || !location) {
+            setErrorMessage('🌟 All fields are required, and quantity must be a non-negative number! 🌟');
+            return;
+        }
+        setGroceryItems(prevItems => [...prevItems, { ...newItem, selected: false }]);
+        setIsFormVisible(false);
+    };
+
+    const handleSubmitToInventory = () => {
+        if (groceryItems.length === 0) {
+            setInventoryErrorMessage('❌ No items in the grocery list to submit to inventory.');
+        } else {
+            setInventoryErrorMessage('');
+            alert('Items submitted to inventory!');
+        }
+    };
+
+    const toggleModal = () => {
+        setIsModalOpen(!isModalOpen);
+    };
+
     const handleCategoryChange = (event) => {
         setSelectedCategory(event.target.value);
     };
 
-    // This will later be used to retrieve grocery items from a store's API or database
-    const groceryItems = []; // Placeholder for future data
-
-    // Filtered grocery items based on selected category
-    const filteredItems = selectedCategory === 'All' 
-        ? groceryItems 
-        : groceryItems.filter(item => item.category === selectedCategory);
-
-    // Handle checkbox change
-    const handleCheckboxChange = (itemName) => {
-        setCheckedItems((prev) => ({
-            ...prev,
-            [itemName]: !prev[itemName], // Toggle the checked state
-        }));
+    const handleLocationChange = (event) => {
+        setSelectedLocation(event.target.value);
     };
 
+    const handleCheckboxChange = (item_id) => {
+        setGroceryItems(prevItems =>
+            prevItems.map(item =>
+                item.item_id === item_id ? { ...item, selected: !item.selected } : item
+            )
+        );
+    };
+
+    const filteredItems = groceryItems.filter(item => {
+        const categoryMatch = selectedCategory === 'All' || item.category === selectedCategory;
+        const locationMatch = selectedLocation === 'All' || item.location === selectedLocation;
+        return categoryMatch && locationMatch;
+    });
+
     return (
-        <div className="grocery-list-container">
-            <h1>Grocery List</h1>
+        <div className="grocery-container">
+            <h1 className="grocery-welcome">{firstName}'s Grocery List</h1>
+            {errorMessage && <div className="error-message">{errorMessage}</div>}
+            {inventoryErrorMessage && <div className="error-message">{inventoryErrorMessage}</div>}
 
-            {/* Dropdown for selecting category */}
-            <label htmlFor="category-select">Select Category:</label>
-            <select 
-                id="category-select" 
-                value={selectedCategory} 
-                onChange={handleCategoryChange}
-            >
-                {categories.map(category => (
-                    <option key={category} value={category}>
-                        {category}
-                    </option>
-                ))}
-            </select>
-
-            {/* Displays filtered grocery items */}
-            {filteredItems.length > 0 ? (
-                <div>
-                    {filteredItems.map((item, index) => (
-                        <div key={index} style={{ marginBottom: '5px' }}>
-                            <label>
-                                <input
-                                    type="checkbox"
-                                    checked={!!checkedItems[item.name]} // Convert undefined to false
-                                    onChange={() => handleCheckboxChange(item.name)}
-                                />
-                                {item.name}
-                            </label>
-                        </div>
-                    ))}
+            <div className="grocery-options-and-table">
+                <div className="grocery-table-options">
+                    <button onClick={toggleModal} className="filter-button">
+                        Filter
+                        <img src="/images/filter.png" alt="Filter Icon" className="filter-icon" />
+                    </button>
                 </div>
-            ) : (
-                <p>No items available for this category.</p>
+
+                {isModalOpen && (
+                    <div className="modal-overlay">
+                        <div className="modal-content">
+                            <p>Filter by:</p>
+                            <label htmlFor="category-select">Category</label>
+                            <select 
+                                id="category-select" 
+                                value={selectedCategory} 
+                                onChange={handleCategoryChange}
+                            >
+                                {categories.map(category => (
+                                    <option key={category} value={category}>
+                                        {category}
+                                    </option>
+                                ))}
+                            </select>
+                            <label htmlFor="location-select">Location</label>
+                            <select 
+                                id="location-select" 
+                                value={selectedLocation} 
+                                onChange={handleLocationChange}
+                            >
+                                {locations.map(location => (
+                                    <option key={location} value={location}>
+                                        {location}
+                                    </option>
+                                ))}
+                            </select>
+                            <button onClick={toggleModal} className="close-modal">Close</button>
+                        </div>
+                    </div>
+                )}
+
+                <div className="grocery-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Select</th>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Quantity</th>
+                                <th>Location</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {filteredItems.length > 0 ? (
+                                filteredItems.map((item) => (
+                                    <tr key={item.item_id} style={{ backgroundColor: item.selected ? '#d3d3d3' : 'white' }}>
+                                        <td>
+                                            <input
+                                                type="checkbox"
+                                                checked={item.selected}
+                                                onChange={() => handleCheckboxChange(item.item_id)}
+                                            />
+                                        </td>
+                                        <td>{item.item_name}</td>
+                                        <td>{item.category}</td>
+                                        <td>{item.quantity}</td>
+                                        <td>{item.location}</td>
+                                        <td>
+                                            <div className="action-buttons">
+                                                <button onClick={() => handleDeleteItem(item.item_id)}>Delete</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))
+                            ) : (
+                                <tr>
+                                    <td colSpan="6">No items available for this filter.</td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <GroceryForm onSubmit={handleFormSubmit} />
+
+            <button onClick={() => setIsFormVisible(!isFormVisible)} className="button">
+                {isFormVisible ? 'Hide Form' : 'Add Item'}
+                <img src="/images/plussign.png" alt="Add Icon" className="add-icon" />
+            </button>
+
+            {groceryItems.length > 0 && (
+                <button onClick={handleSubmitToInventory} className="button">
+                    Submit to Inventory
+                </button>
             )}
         </div>
     );

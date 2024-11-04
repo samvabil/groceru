@@ -1,118 +1,46 @@
-import os
-from flask import Flask, jsonify, request
+from flask import Flask
 from flask_cors import CORS
-import sqlite3
-from errorhandler import create_error_response, validate_item_data  # Importing the error handler functions
+from routes.items import items_bp
+from routes.users import users_bp
+from routes.auth import auth_bp
+from flask_mail import Mail, Message
+from dotenv import load_dotenv
+import os
+from routes.recipes import recipes_bp
+
+# Load environment variables from .env file
+load_dotenv()
 
 app = Flask(__name__)
-CORS(app)
+CORS(app, resources={r"/*": {"origins": "http://localhost:3000"}}, supports_credentials=True)
 
-# In-memory storage for items
-items = {}
-item_id_counter = 1  # To keep track of item IDs
+# Set configuration from environment variables
+app.secret_key = 'dev_secret_key'
+app.config['MAIL_SERVER'] = os.getenv('MAIL_SERVER')
+app.config['MAIL_PORT'] = os.getenv('MAIL_PORT')
+app.config['MAIL_USE_TLS'] = os.getenv('MAIL_USE_TLS') == 'True'
+app.config['MAIL_USERNAME'] = os.getenv('MAIL_USERNAME')
+app.config['MAIL_PASSWORD'] = os.getenv('MAIL_PASSWORD')
+app.config['MAIL_DEFAULT_SENDER'] = os.getenv('MAIL_DEFAULT_SENDER')
+app.config['SECURITY_PASSWORD_SALT'] = os.getenv('SECURITY_PASSWORD_SALT')
 
-def get_db_connection():
-    # Get the directory of the current file (app.py)
-    base_dir = os.path.dirname(os.path.abspath(__file__))  # Absolute path to the backend directory
-    db_path = os.path.join(base_dir, 'database', 'new_groceru.db')  # Construct the relative path
-    conn = sqlite3.connect(db_path)  # Connect to the SQLite database
-    conn.row_factory = sqlite3.Row  # Return rows as dictionaries
-    
-    return conn
-@app.route('/')
+mail = Mail(app)
+
+# Register blueprints
+app.register_blueprint(items_bp)
+app.register_blueprint(users_bp)
+app.register_blueprint(auth_bp)
+app.register_blueprint(recipes_bp)
+
+# Root route for testing
+@app.route('/home')
 def home():
     return "Hello, Flask is working!"
-
-# Read all grocery items
-@app.route('/items', methods=['GET'])
-def get_all_items():
-    conn = get_db_connection()
-    items = conn.execute('SELECT * FROM Items').fetchall()  # Fetch all items
-    conn.close()
-
-    if not items:  # Check if the list is empty
-        return create_error_response(404, "No items found.")
-
-    # Convert the fetched items into a list of dictionaries
-    return jsonify([dict(item) for item in items])
-
-
-# Create a new item
-@app.route('/items', methods=['POST'])
-def create_item():
-    data = request.json
-
-    # Validate input using the new error handler
-    error_response = validate_item_data(data)
-    if error_response:
-        return error_response
-
-    # Insert the new item into the database
-    conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute('INSERT INTO Items (item_name, category, quantity) VALUES (?, ?, ?)', 
-                   (data['item_name'], data['category'], data['quantity']))  # Using item_name as specified
-    conn.commit()
-    item_id = cursor.lastrowid  # Get the ID of the newly created item
-    conn.close()
-
-    return jsonify({"item_id": item_id, "item_name": data['item_name'], "category": data['category'], "quantity": data['quantity']}), 201
-
-# Retrieve an item by ID
-@app.route('/items/<int:item_id>', methods=['GET'])
-def get_item(item_id):
-    conn = get_db_connection()
-    item = conn.execute('SELECT * FROM Items WHERE item_id = ?', (item_id,)).fetchone()
-    conn.close()
-    
-    if item is None:
-        return create_error_response(404, "Item not found.")
-    
-    return jsonify(dict(item))
-
-# Update an item by ID
-@app.route('/items/<int:item_id>', methods=['PUT'])
-def update_item(item_id):
-    data = request.json
-
-    # Validate input using the new error handler
-    error_response = validate_item_data(data)
-    if error_response:
-        return error_response
-
-    conn = get_db_connection()
-    item = conn.execute('SELECT * FROM Items WHERE item_id = ?', (item_id,)).fetchone()
-
-    if item is None:
-        conn.close()
-        return create_error_response(404, "Item not found.")
-
-    # Update the item's fields if they are provided in the request
-    conn.execute('UPDATE Items SET item_name = ?, category = ?, quantity = ? WHERE item_id = ?', 
-                 (data.get('item_name', item['item_name']),  # Changed to item_name
-                  data.get('category', item['category']), 
-                  data.get('quantity', item['quantity']), 
-                  item_id))
-    conn.commit()
-    conn.close()
-
-    return jsonify({"item_id": item_id, "item_name": data.get('item_name', item['item_name']), "category": data.get('category', item['category']), "quantity": data.get('quantity', item['quantity'])})
-
-# Delete an item by ID
-@app.route('/items/<int:item_id>', methods=['DELETE'])
-def delete_item(item_id):
-    conn = get_db_connection()
-    conn.execute('DELETE FROM Items WHERE item_id = ?', (item_id,))
-    conn.commit()
-    conn.close()
-
-    return jsonify({"message": "Item deleted."}), 204
 
 # Error handling for 500 - Internal Server Error
 @app.errorhandler(500)
 def internal_error(e):
-    return create_error_response(500, "An internal server error occurred.")
+    return {"error": "An internal server error occurred."}, 500
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000) #this needs to be 5000 for docker container, 
-                                        #can change if youre running locally
+    app.run(host='0.0.0.0', port=5000)

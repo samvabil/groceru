@@ -17,6 +17,9 @@ services:
 
   backend:
     image: eggsiebacon/backend:latest
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile
     platform: linux/amd64
     ports:
       - "5001:5000"
