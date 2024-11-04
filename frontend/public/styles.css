@@ -856,3 +856,10 @@ select {
 .fern-color-table tbody tr:hover {
     background-color: #BBA580; /* Darker shade of light brown on hover */
 }
+
+.saved-recipes-sidebar {
+    width: 250px; /* Fixed width for the sidebar */
+    margin-left: 20px; /* Space between the table and sidebar */
+    border: 1px solid #ccc; /* Optional styling */
+    padding: 10px; /* Optional padding */
+}
