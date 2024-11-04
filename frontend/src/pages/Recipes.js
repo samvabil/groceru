@@ -20,8 +20,8 @@ const Recipes = () => {
         fetchSavedRecipes();
     }, []);
     //fetching saved recipes from backend 
-    const fetchSavedRecipes = async () =>{
-        try{
+    const fetchSavedRecipes = async () => {
+        try {
             const response = await getSavedRecipes();
             setSavedRecipes(response || []);
         } catch (error) {
@@ -72,8 +72,8 @@ const Recipes = () => {
                     title: recipe.title,
                     link: recipe.link,
                     calories: recipe.calories,
-                    dietLabels: Array.isArray(recipe.dietLabels) && recipe.dietLabels.length > 0 
-                        ? recipe.dietLabels.join(', ') 
+                    dietLabels: Array.isArray(recipe.dietLabels) && recipe.dietLabels.length > 0
+                        ? recipe.dietLabels.join(', ')
                         : null
                 }));
                 setRecipes(formattedRecipes);
@@ -89,7 +89,7 @@ const Recipes = () => {
         try {
             await addRecipe(recipe);
             setSavedRecipes([...savedRecipes, recipe]);
-        } catch (error){
+        } catch (error) {
             console.error('Error saving recipe:', error);
         }
     }
@@ -99,8 +99,8 @@ const Recipes = () => {
     }
     //toggle saving a recipe
     const toggleSaveRecipe = (recipe) => {
-         // Check if the recipe is already favorited
-         setFavoritedRecipes((prevFavorites) => {
+        // Check if the recipe is already favorited
+        setFavoritedRecipes((prevFavorites) => {
             if (prevFavorites.find(fav => fav.title === recipe.title)) {
                 // If it is, remove it from favorites
                 return prevFavorites.filter(fav => fav.title !== recipe.title);
@@ -228,10 +228,10 @@ const Recipes = () => {
                                     <td>{recipe.dietLabels || 'N/A'}</td>
                                     <td>
                                         <button className="heart-button"
-                                        style={{
-                                            color: favoritedRecipe.find(fav=> fav.title===recipe.title)?'red' : 'pink'
-                                        }}
-                                        onClick={() => toggleSaveRecipe(recipe)}
+                                            style={{
+                                                color: favoritedRecipe.find(fav => fav.title === recipe.title) ? 'red' : 'pink'
+                                            }}
+                                            onClick={() => toggleSaveRecipe(recipe)}
                                         >
                                             {favoritedRecipe.find(fav => fav.title === recipe.title) ? '❤️' : '🩷'}
                                         </button>
@@ -244,7 +244,7 @@ const Recipes = () => {
                     <p>No recipes available. Try adjusting your selections.</p>
                 )}
             </div>
-            <SavedRecipesSidebar/>
+            <SavedRecipesSidebar />
         </div>
     );
 };
