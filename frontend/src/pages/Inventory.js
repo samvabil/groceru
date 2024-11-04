@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getInventoryItems, addGroceryItem, deleteInventoryItem, updateGroceryItem, checkLoginStatus, updateItemInList } from '/src/api/grocery-API-calls'; // Assuming updateItemInList exists
+import { getInventoryItems, addGroceryItem, deleteInventoryItem, updateGroceryItem, checkLoginStatus, updateItemInList, fetchShelfLife} from '/src/api/grocery-API-calls'; // Assuming updateItemInList exists
 
 const Inventory = () => {
   const [groceryItems, setGroceryItems] = useState([]);
@@ -18,6 +18,9 @@ const Inventory = () => {
   const [selectedItems, setSelectedItems] = useState([]); 
   const [selectedLocations, setSelectedLocations] = useState('All');
   const [firstName, setFirstName] = useState('');
+
+  const [shelfLifeData, setShelfLifeData] = useState(null);
+  const [hoveredItemId, setHoveredItemId] = useState(null);
 
   useEffect(() => {
     checkLoginStatus();
@@ -207,6 +210,66 @@ const setErrorWithTimer = (message, duration = 3000) => {
     return categoryMatch && availabilityMatch && locationMatch;
   }) : [];
 
+  // Function to fetch shelf life information based on item name and location
+const fetchShelfLife = async (itemName, location) => {
+  try {
+      const response = await fetch(`http://localhost:5001/shelf_life?name=${itemName}&location=${location}`);
+      if (!response.ok) {
+          throw new Error(`Error: ${response.statusText}`);
+      }
+      const data = await response.json();
+      return data;
+  } catch (error) {
+      console.error("Error fetching shelf life data:", error);
+      return { error: true };
+  }
+};
+
+const getShelfLifeInfo = async (itemName, itemId, location) => {
+  try {
+    setShelfLifeData(null); 
+    
+    const data = await fetchShelfLife(itemName, location);
+    if (data.error) {
+      setShelfLifeData("No data available.");
+    } else {
+      const info = data[0];
+      const formattedInfo = formatShelfLifeInfo(info);
+      setShelfLifeData(formattedInfo);
+      setHoveredItemId(itemId); 
+    }
+  } catch (error) {
+    console.error("Error fetching shelf life data:", error);
+  }
+};
+
+
+const formatShelfLifeInfo = (data) => {
+  let formatted = '';
+
+  // Check for minimum and maximum shelf life data before adding the main message
+  if ((data.Pantry_Min && data.Pantry_Max) || 
+      (data.DOP_Refrigerate_Min && data.DOP_Refrigerate_Max) ||
+      (data.DOP_Freeze_Min && data.DOP_Freeze_Max)) {
+    formatted += `For freshness and quality, this item should be consumed within:\n`;
+  }
+
+  // Add Pantry tips if available
+  if (data.Pantry_tips) formatted += `Pantry Tips: ${data.Pantry_tips}\n`;
+
+  // Add Refrigerate information if available
+  if (data.DOP_Refrigerate_Min && data.DOP_Refrigerate_Max) {
+    formatted += `${data.DOP_Refrigerate_Min} - ${data.DOP_Refrigerate_Max} ${data.DOP_Refrigerate_Metric} if refrigerated from the date of purchase.\n`;
+  }
+
+  // Add Freeze information if available
+  if (data.DOP_Freeze_Min && data.DOP_Freeze_Max) {
+    formatted += `${data.DOP_Freeze_Min} - ${data.DOP_Freeze_Max} ${data.DOP_Freeze_Metric} if frozen from the date of purchase.\n`;
+  }
+
+  return formatted.trim(); // Remove any trailing newline
+};
+
   return (
     <div className="inventory-container">
         <div className="inventory-welcome">
@@ -351,8 +414,18 @@ const setErrorWithTimer = (message, duration = 3000) => {
                         <td>{item.item_state}</td>
                         <td>{item.location}</td>
                         <td>
-                          <div className="inventory-info">
-                            <button onClick={() => alert('Dummy Button Clicked!')}>Dummy Button</button>
+                          <div className="shelf-life">
+                            <button
+                              className="shelf-life-button"
+                              onClick={() => getShelfLifeInfo(item.item_name, item.item_id, item.location)}
+                              >
+                              Shelf Life Info
+                            </button>
+                            {shelfLifeData && hoveredItemId === item.item_id && (
+                              <div className="shelf-life-content">
+                                <pre>{shelfLifeData}</pre>
+                              </div>
+                            )}
                           </div>
                         </td>
                         {/* Actions */}

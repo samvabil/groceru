@@ -9,7 +9,59 @@ WTForms==3.1.2
 Flask-Uploads==0.2.1
 bcrypt==4.2.0
 flask-bcrypt==1.0.1
+<<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 15eeba7 (SCRUM-73 Shelf-Life API Backend Complete)
+=======
+>>>>>>> 8ec3e03 (SCRUM-73 Shelf-Life API Backend Complete)
+=======
+>>>>>>> 88f6286 (SCRUM-73 Shelf-Life API Backend Complete)
+=======
+>>>>>>> 15eeba7 (SCRUM-73 Shelf-Life API Backend Complete)
+=======
+=======
+>>>>>>> 15eeba7 (SCRUM-73 Shelf-Life API Backend Complete)
+=======
+>>>>>>> origin/feature/SCRUM-73-shelf-life-api-integration
+>>>>>>> origin/feature/SCRUM-73-shelf-life-api-integration
 Flask-Mail==0.9.1
 blinker==1.8.2
 python_dotenv==1.0.1
+=======
+>>>>>>> 66d92aa (SCRUM-73 Shelf-Life API Backend Complete)
+<<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> origin/feature/SCRUM-73-shelf-life-api-integration
+=======
+>>>>>>> 66d92aa (SCRUM-73 Shelf-Life API Backend Complete)
+=======
+>>>>>>> 15eeba7 (SCRUM-73 Shelf-Life API Backend Complete)
+=======
+<<<<<<< HEAD
+>>>>>>> 66d92aa (SCRUM-73 Shelf-Life API Backend Complete)
+=======
+>>>>>>> 8ec3e03 (SCRUM-73 Shelf-Life API Backend Complete)
+=======
+=======
+>>>>>>> 66d92aa (SCRUM-73 Shelf-Life API Backend Complete)
+>>>>>>> 88f6286 (SCRUM-73 Shelf-Life API Backend Complete)
+=======
+>>>>>>> 15eeba7 (SCRUM-73 Shelf-Life API Backend Complete)
+=======
+>>>>>>> origin/feature/SCRUM-73-shelf-life-api-integration
+>>>>>>> origin/feature/SCRUM-73-shelf-life-api-integration
+=======
+>>>>>>> 66d92aa (SCRUM-73 Shelf-Life API Backend Complete)
 pandas==2.2.3
