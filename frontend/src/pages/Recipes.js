@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { sendMealsToBackend } from '/src/api/recipe-API-calls';
+import { sendMealsToBackend, addRecipe, getSavedRecipes } from '/src/api/recipe-API-calls';
 
 const Recipes = () => {
     const [firstName, setFirstName] = useState('');
@@ -30,7 +30,7 @@ const Recipes = () => {
                     }
                 });
                 if (!response.ok) throw new Error('Failed to fetch inventory items');
-                
+
                 const data = await response.json();
                 console.log("Fetched inventory items:", data);
                 setInventoryItems(data || []);
