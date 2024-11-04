@@ -91,20 +91,38 @@ const setErrorWithTimer = (message, duration = 3000) => {
     const { item_name, category, quantity, location } = newItem;
 
     if (!item_name || !category || quantity === '' || quantity < 0 || !location) {
-      setErrorWithTimer('🌟 All fields are required, and quantity must be a non-negative number! 🌟');
-      return;
+        setErrorWithTimer('🌟 All fields are required, and quantity must be a non-negative number! 🌟');
+        return;
+    }
+
+    // Check if item already exists in the inventory or grocery list
+    const itemExists = groceryItems.find(
+      (item) =>
+        item.item_name.toLowerCase() === item_name.toLowerCase() &&
+        item.location === location &&
+        item.category === category
+    );
+
+    if (itemExists) {
+        const message = itemExists.in_List === 1
+            ? '❌ Item is already in the grocery list.'
+            : '❌ Item is already in the inventory.';
+        setErrorWithTimer(message);
+        return;
     }
 
     try {
-      const addedItem = await addGroceryItem(newItem, false);
-      setGroceryItems([...groceryItems, addedItem]);
-      setNewItem({ item_name: '', category: '', quantity: '', item_state: 'Low', location: 'Pantry' });
-      setShowAddRow(false);
+        const addedItem = await addGroceryItem(newItem, false);
+        setGroceryItems([...groceryItems, addedItem]);
+        setNewItem({ item_name: '', category: '', quantity: '', item_state: 'Low', location: 'Pantry' });
+        setShowAddRow(false);
     } catch (error) {
-      console.error('Error adding item:', error);
-      setErrorWithTimer('❌ Oops! Something went wrong while adding the item. ❌');
+        console.error('Error adding item:', error);
+        setErrorWithTimer('❌ Oops! Something went wrong while adding the item. ❌');
     }
-  };
+};
+
+
 
   const handleEditItem = (item_id) => {
     setEditingItemId(item_id);
