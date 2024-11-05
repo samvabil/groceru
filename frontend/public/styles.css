@@ -4,36 +4,6 @@
     height: 100%;
 }
 
-/***************** Private nav bar styling *********************/
-/* .private-nav {
-    background-color: #4CAF50;
-    padding: 10px;
-}
-
-.private-nav ul {
-    list-style-type: none;
-    margin: 0; 
-    padding: 0;
-    display: flex;
-    justify-content: space-around;
-}
-
-.private-nav ul li {
-    display: inline;
-}
-
-.private-nav a {
-    color: white;
-    text-decoration: none;
-    padding: 8px 16px;
-    transition: background-color 0.3s; 
-}
-
-.private-nav a:hover {
-    background-color: #45a049;
-} */
-/*************************************************************/
-
 /***************** Nav bar styling *********************/
 .navbar {
     position: sticky;
@@ -761,8 +731,6 @@ table tbody tr:hover {
 }
 
 
-
-
 /* 
 /* Form Container Styling */
 .grocery-form-container {
@@ -832,7 +800,8 @@ button:hover {
     color: #FFFFFF;
 }
 
-input[type="text"],
+/*********************************THIS WAS MESSING UP LOGIN AND REGISTER PAGES*/
+/* input[type="text"],
 input[type="number"],
 select {
     width: calc(100% - 20px);
@@ -841,7 +810,7 @@ select {
     border-radius: 5px;
     border: solid 1px #A7D8B8;
     background-color: #E1F1DF;
-}
+} */
 
 /* Button Group Styling */
 .button-group {
@@ -1188,17 +1157,6 @@ button {
 button:hover {
     background-color: #5D6D7E;
     color: #FFFFFF;
-}
-
-input[type="text"],
-input[type="number"],
-select {
-    width: calc(100% - 20px);
-    padding: 8px;
-    margin: 5px 0;
-    border-radius: 5px;
-    border: solid 1px #A7D8B8;
-    background-color: #E1F1DF;
 }
 
 /* Button Group Styling */
