@@ -338,6 +338,7 @@
 }
 .inventory-table table{ 
     width: 100%;
+    min-width: 100%;
     max-height:min-content;
     padding: 20px; 
     border-collapse: collapse;
@@ -347,9 +348,9 @@
 .inventory-table th, td {
     padding: 8px;
 }
-.inventory-table td { 
+/* .inventory-table td { 
     width: 10%;
-}
+} */
 
 .inventory-table tr {
     align-items: center;
