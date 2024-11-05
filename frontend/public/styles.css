@@ -1226,7 +1226,7 @@ select {
     text-align: left;
 }
 .fern-color-table {
-    width: 40%;
+    width: 50%;
     border-collapse: collapse;
     float: left;
     color: white; /* White text for the header */
@@ -1249,9 +1249,32 @@ select {
     background-color: #BBA580; /* Darker shade of light brown on hover */
 }
 
+.recipes-container {
+    min-height: 100vh; /* Make sure the container covers the full height of the viewport */
+    padding: 20px;
+    font-family: "Maitree", serif; /* Set the correct font */
+    background-color: #F0EFEA; /* Set your preferred background color */
+    color: #2C3E50; /* Set the default text color */
+    box-sizing: border-box;
+}
+
+.recipes-content-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start; /* Align items to the top */
+    margin-top: 20px;
+}
+
+.recipes-content {
+    flex: 3; /* Main content takes more space */
+    margin-right: 20px; /* Space between content and sidebar */
+}
+
 .saved-recipes-sidebar {
-    width: 250px; /* Fixed width for the sidebar */
-    margin-left: 20px; /* Space between the table and sidebar */
-    border: 1px solid #ccc; /* Optional styling */
+    flex: 1; /* Sidebar takes less space */
+    max-width: 300px; /* Fixed width for the sidebar */
+    border: 1px solid #ccc; /* Optional border styling */
     padding: 10px; /* Optional padding */
+    background-color: #ffffff; /* Background color for the sidebar */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Optional shadow for the sidebar */
 }
