@@ -12,7 +12,7 @@ const GroceryList = () => {
     const [errorMessage, setErrorMessage] = useState('');
     const [inventoryErrorMessage, setInventoryErrorMessage] = useState('');
 
-    const categories = ['All', 'Produce', 'Dairy', 'Grains', 'Frozen Foods'];
+    const categories = ['All', 'Fresh Produce', 'Dairy and Eggs', 'Pantry Staples', 'Meat, Seafood, and Alternatives', 'Frozen Foods', 'Snacks and Beverages', 'Household and Miscellaneous'];
     const locations = ['All', 'Pantry', 'Fridge', 'Freezer'];
 
     useEffect(() => {
@@ -26,10 +26,8 @@ const GroceryList = () => {
     const fetchGroceries = async () => {
         try {
             const items = await getGroceryItems();
-            console.log('Fetched items:', items);
             setGroceryItems(items ? items.map(item => ({ ...item, selected: false })) : []);
         } catch (error) {
-            console.error('Error fetching grocery items:', error);
             setErrorMessage('❌ Failed to load items. Please try again later.');
         }
     };
@@ -40,7 +38,6 @@ const GroceryList = () => {
             setGroceryItems(prevItems => prevItems.filter(item => item.item_id !== item_id));
             setErrorMessage('✅ Item deleted successfully!');
         } catch (error) {
-            console.error('Error deleting item:', error);
             setErrorMessage('❌ Error deleting item. Please try again.');
         }
     };
@@ -53,15 +50,6 @@ const GroceryList = () => {
         }
         setGroceryItems(prevItems => [...prevItems, { ...newItem, selected: false }]);
         setIsFormVisible(false);
-    };
-
-    const handleSubmitToInventory = () => {
-        if (groceryItems.length === 0) {
-            setInventoryErrorMessage('❌ No items in the grocery list to submit to inventory.');
-        } else {
-            setInventoryErrorMessage('');
-            alert('Items submitted to inventory!');
-        }
     };
 
     const toggleModal = () => {
@@ -181,18 +169,12 @@ const GroceryList = () => {
                 </div>
             </div>
 
-            <GroceryForm onSubmit={handleFormSubmit} />
+            {isFormVisible && <GroceryForm onSubmit={handleFormSubmit} />}
 
             <button onClick={() => setIsFormVisible(!isFormVisible)} className="button">
                 {isFormVisible ? 'Hide Form' : 'Add Item'}
                 <img src="/images/plussign.png" alt="Add Icon" className="add-icon" />
             </button>
-
-            {groceryItems.length > 0 && (
-                <button onClick={handleSubmitToInventory} className="button">
-                    Submit to Inventory
-                </button>
-            )}
         </div>
     );
 };
