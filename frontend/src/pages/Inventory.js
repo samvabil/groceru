@@ -522,17 +522,18 @@ const formatShelfLifeInfo = (data) => {
                     </select>
                   </td>
                   <td>
-                    <div className="inventory-edit-buttons">
+                    {/* <div className="inventory-edit-buttons"> */}
                       <button onClick={handleAddItem}>Add Item</button>
-
+                  </td>
+                  <td>
                       {/* Close Add item Button */}
                       <button onClick={() => setShowAddRow(false)} className="close-button">X</button>
-                    </div>
+                    {/* </div> */}
                   </td>
               </tr>
             ) : (
               <tr>
-                <td colSpan="6">
+                <td colSpan="7">
                   <div className="inventory-add-new-row">
                       <button onClick={() => setShowAddRow(true)}>Add Items<img src="\images\plussign.png" className="pluss-sign"></img></button>
                   </div>
