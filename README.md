@@ -96,11 +96,11 @@ We developed GrocerU to make food inventory management simple and prevent frustr
 ---
 <a name="sprint-1"></a>
 
-**Sprint 1**
+## Sprint 1 
 
 **Contributions**
 
-**Suvesha: **“Conducted initial research on React data handling and Docker setup, focusing mainly on API and database connection, tested endpoints using Postman, and implemented full CRUD functionality with comprehensive error handling.”
+**Suvesha**: **“Conducted initial research on React data handling and Docker setup, focusing mainly on API and database connection, tested endpoints using Postman, and implemented full CRUD functionality with comprehensive error handling.”
 
 
 
@@ -171,7 +171,7 @@ We developed GrocerU to make food inventory management simple and prevent frustr
 
 
 
-* [CP-58-add-api-service-file Jira](https://bitbucket.org/%7B%7D/%7B1c6f132c-5209-4bf7-80bd-8438260344bc%7D/branch/feature/CP-58-add-api-service-file) | [Bitbucket](https://bitbucket.org/cs3398-cardassians-f24/%7B1c6f132c-5209-4bf7-80bd-8438260344bc%7D/branch/feature/CP-56-create-basic-react-structure-for-d)
+* CP-58-add-api-service-file [Jira](https://bitbucket.org/%7B%7D/%7B1c6f132c-5209-4bf7-80bd-8438260344bc%7D/branch/feature/CP-58-add-api-service-file) | [Bitbucket](https://bitbucket.org/cs3398-cardassians-f24/%7B1c6f132c-5209-4bf7-80bd-8438260344bc%7D/branch/feature/CP-56-create-basic-react-structure-for-d)
     * Create frontend API calls to use in react components.
 * CP-56-create-basic-react-structure-for-d [Jira](https://cs3398-cardassians-f24.atlassian.net/jira/software/projects/CP/list?selectedIssue=CP-58) | [Bitbucket](https://bitbucket.org/cs3398-cardassians-f24/%7B1c6f132c-5209-4bf7-80bd-8438260344bc%7D/branch/feature/CP-58-add-api-service-file)
     * Create a react skeleton to test Docker node startup.
@@ -181,7 +181,7 @@ We developed GrocerU to make food inventory management simple and prevent frustr
     * Figure out which database to use.
 * CP-9-learn-to-set-up-local-development-e [Jira](https://cs3398-cardassians-f24.atlassian.net/jira/software/projects/CP/list?selectedIssue=CP-9) | [Bitbucket](https://bitbucket.org/cs3398-cardassians-f24/%7B1c6f132c-5209-4bf7-80bd-8438260344bc%7D/branch/feature/CP-9-learn-to-set-up-local-development-e)
     * Research ways to standardize the local dev environment for teams.
-* CP-23-include-sqlite-file-in-docker-file[ Jira](https://cs3398-cardassians-f24.atlassian.net/jira/software/projects/CP/list?selectedIssue=CP-23) | [Bitbucket](https://bitbucket.org/cs3398-cardassians-f24/%7B1c6f132c-5209-4bf7-80bd-8438260344bc%7D/branch/CP-23-include-sqlite-file-in-docker-file)
+* CP-23-include-sqlite-file-in-docker-file[Jira](https://cs3398-cardassians-f24.atlassian.net/jira/software/projects/CP/list?selectedIssue=CP-23) | [Bitbucket](https://bitbucket.org/cs3398-cardassians-f24/%7B1c6f132c-5209-4bf7-80bd-8438260344bc%7D/branch/CP-23-include-sqlite-file-in-docker-file)
     * Mount sqlite file in the docker container to persist data.
 
 **Report:**
