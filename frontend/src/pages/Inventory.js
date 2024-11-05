@@ -16,7 +16,7 @@ const Inventory = () => {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedAvailability, setSelectedAvailability] = useState('All');
   const [selectedItems, setSelectedItems] = useState([]); 
-  const [selectedLocations, setSelectedLocations] = useState('All');
+  const [selectedLocations, setSelectedLocations] = useState([]);
   const [firstName, setFirstName] = useState('');
 
   const [shelfLifeData, setShelfLifeData] = useState(null);
@@ -207,10 +207,14 @@ const setErrorWithTimer = (message, duration = 3000) => {
   };
 
   const handleLocationChange = (event) => {
-    const { value, checked } = event.target;
-    setSelectedLocations((prevLocations) =>
-      checked ? [...prevLocations, value] : prevLocations.filter(loc => loc !== value)
-    );
+    const { options } = event.target;
+    const values = [];
+    for (let i = 0, l = options.length; i < l; i++) {
+      if (options[i].selected) {
+        values.push(options[i].value);
+      }
+    }
+    setSelectedLocations(values);
   };
 
   const toggleModal = () => {
@@ -224,24 +228,9 @@ const setErrorWithTimer = (message, duration = 3000) => {
   const filteredItems = Array.isArray(groceryItems) ? groceryItems.filter(item => {
     const categoryMatch = selectedCategory === 'All' || item.category === selectedCategory;
     const availabilityMatch = selectedAvailability === 'All' || item.item_state === selectedAvailability;
-    const locationMatch = selectedLocations.includes("All") || selectedLocations.includes(item.location);
+    const locationMatch = selectedLocations.length === 0 || selectedLocations.includes("All") || selectedLocations.includes(item.location);
     return categoryMatch && availabilityMatch && locationMatch;
-  }) : [];
-
-  // Function to fetch shelf life information based on item name and location
-const fetchShelfLife = async (itemName, location) => {
-  try {
-      const response = await fetch(`http://localhost:5001/shelf_life?name=${itemName}&location=${location}`);
-      if (!response.ok) {
-          throw new Error(`Error: ${response.statusText}`);
-      }
-      const data = await response.json();
-      return data;
-  } catch (error) {
-      console.error("Error fetching shelf life data:", error);
-      return { error: true };
-  }
-};
+  }) : [];  
 
 const getShelfLifeInfo = async (itemName, itemId, location) => {
   try {
@@ -340,7 +329,6 @@ const formatShelfLifeInfo = (data) => {
               <div>
                 <label htmlFor="location-select">Location</label>
                 <select id="location-select" value={selectedLocations} onChange={handleLocationChange}>
-                  <option value="All">All</option>
                   <option value="Pantry">Pantry</option>
                   <option value="Fridge">Fridge</option>
                   <option value="Freezer">Freezer</option>

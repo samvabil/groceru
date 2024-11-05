@@ -300,12 +300,12 @@ export const updateItemInList = async (itemIds, inListValue) => {
 
 export const fetchShelfLife = async (productName, location) => {
   try {
-    const response = await fetch(`http://localhost:5001/shelf_life?name=${name}&location=${location}`);
-
+    const response = await fetch(`http://localhost:5001/shelf_life?name=${productName}&location=${location}`);
+    
     if (!response.ok) {
       throw new Error(`Error: ${response.statusText}`);
     }
-
+    
     const data = await response.json();
     return data;
   } catch (error) {
