@@ -1,32 +1,58 @@
-# GrocerU
-> A grocery inventory app 
+# GrocerU  
+> **A grocery inventory app**  
+
+---
+
+## Table of Contents
+- [Description](#description)
+- [Team Members](#team-members)
+- [App Overview](#app-overview)
+- [Audience](#audience)
+- [Purpose](#purpose)
+- [Technologies](#technologies)
+- [Features](#features)
+- [Sprint-1](#sprint-1)
+
+
+---
 
 ## Description
-- **Team members**
-  - Chloe Gentry
-  - Rebecca Gonzalez
-  - Samvabi Lamichhane
-  - Suvesha Upreti
-  - Yasbeth Perez
 
-- **App description**
-  - We are building an inventory management app called the GrocerU app.
-  - This app tracks a user’s food inventory by syncing it with grocery receipts.
-  - It predicts when items will run out and helps plan meals and grocery lists efficiently.
-  - The goal is to help users stay organized, reduce food waste, and make meal planning easier.
+GrocerU is an inventory management app designed to streamline food organization by syncing with grocery receipts. It tracks food inventory, predicts when items will run out, and assists with meal planning and grocery lists to help users stay organized, reduce waste, and simplify grocery shopping.
 
-- **Audience**
-  - The primary audience includes individuals or families who want to stay organized with their food inventory.
-  - People looking to reduce food waste and simplify grocery planning.
-  - Busy individuals who want to streamline meal planning and grocery shopping.
-  - Those conscious of managing their food consumption efficiently.
+---
 
-- **Reasoning**
-  - We’re building this app to simplify food inventory management and prevent the frustration of buying duplicate items or running out of essentials unexpectedly.
-  - The app helps users minimize food waste, save money, and plan meals efficiently by syncing with grocery receipts and predicting when items will run out.
-  - We aim to positively impact sustainability efforts and make daily life more convenient for users.
+## Team Members
+- **Chloe Gentry**
+- **Rebecca Gonzalez**
+- **Samvabi Lamichhane**
+- **Suvesha Upreti**
+- **Yasbeth Perez**
 
-## General Info 
+---
+
+## App Overview
+
+GrocerU is designed to:
+- Track users’ food inventory in real time by syncing with grocery receipts.
+- Provide insights into when items are expected to run out.
+- Assist in planning meals and generating efficient grocery lists.
+- Help users manage food resources, stay organized, and make meal planning easy.
+
+---
+
+## Audience
+- Individuals or families who want to stay organized with their food inventory.
+- People looking to reduce food waste and simplify grocery planning.
+- Busy individuals who want to streamline meal planning and grocery shopping.
+- Those conscious of managing their food consumption efficiently.
+
+---
+
+## Purpose
+
+We developed GrocerU to make food inventory management simple and prevent frustrations such as buying duplicate items or running out of essentials unexpectedly. By minimizing food waste, saving money, and improving meal planning, GrocerU also contributes to sustainability and makes daily life more convenient for users.
+
 ![GrocerU Logo](images/GrocerU-icon.jpg)
 
 ## Technologies Used
@@ -37,6 +63,7 @@
 - [React](https://react.dev/)
 - HTML & CSS
 
+---
 
 ## Features
 - **Bare-bones UI:**
@@ -52,7 +79,9 @@
 - **Back/Front end connection**
     - Facilitation of back/front end synergy: Ensuring API layer logic and database logic support front-end functionality so that we can produce a minimum viable product by end of sprint 1.
 
-**Sprint 1**
+---
+
+**Sprint-1**
 
 **Contributions**
 
@@ -196,3 +225,5 @@ Additional Features, Tests, Bug Fixes
 * **Suvesha**: "I will  consistently dedicate time each week to the project, even with exams. I'll set aside specific hours to make progress and provide regular updates on my work.I will engage more actively in discussions and share my insights during meetings, so the team can see my involvement.”
 * **Rebecca**: “I too, would like to dedicate 30 minutes to an hour everyday to my tasks. As well as taking on more “high-level” challenges in relation to the project”
 * **Yasbeth**: “I want to shift more focus on working on this. I tend to work on a different assignment for different classes each day but I’m hoping to try to squeeze in some time to look over what we have to do for the website daily. I’m also hoping that now that I have a better idea of how to use the technologies we are using to work on this project things will go more smoothly on my end.”
+
+---
