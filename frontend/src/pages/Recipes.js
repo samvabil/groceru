@@ -115,9 +115,9 @@ const Recipes = () => {
     // Sidebar component defined within Recipes component
     const SavedRecipesSidebar = () => {
         return (
-            <div className="saved-recipes-sidebar">
+            <div className="saved-recipes-sidebar color-sidebar">
                 <h2>Saved Recipes🥘</h2>
-                {favoritedRecipe.length > 0 ? (
+                {favoritedRecipe.length > 0 ? ( 
                     <ul>
                         {favoritedRecipe.map((recipe, index) => (
                             <li key={index}>
@@ -172,7 +172,7 @@ const Recipes = () => {
             </div>
             <div className="recipes-content-wrapper">
                 <div className="recipes-content">
-                    <h2 className="left-aligned">Recipes:</h2>
+                    {/* <h2 className="left-aligned">Recipes:</h2> */}
                     {recipes.length > 0 ? (
                         <table className="fern-color-table">
                             <thead>

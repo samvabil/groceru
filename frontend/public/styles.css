@@ -1263,18 +1263,39 @@ select {
     justify-content: space-between;
     align-items: flex-start; /* Align items to the top */
     margin-top: 20px;
+    width: 100%;
+}
+
+.fern-color-table {
+    width: 100%; /* Make sure the table takes the full width of its container */
+    border-collapse: collapse;
+    color: white; /* White text for the header */
 }
 
 .recipes-content {
-    flex: 3; /* Main content takes more space */
-    margin-right: 20px; /* Space between content and sidebar */
+    flex: 1; /* Adjust to make the main content take an equal portion */
+    margin-right: 20px; /* Space between the content and the sidebar */
 }
 
 .saved-recipes-sidebar {
-    flex: 1; /* Sidebar takes less space */
-    max-width: 300px; /* Fixed width for the sidebar */
+    flex: 1; /* Adjust to make the sidebar take an equal portion */
+    max-width: none; /* Remove the fixed max-width */
+    width: 100%; /* Set to take full width of the container */
     border: 1px solid #ccc; /* Optional border styling */
-    padding: 10px; /* Optional padding */
+    padding: 10px; /* Adjust padding as needed */
     background-color: #ffffff; /* Background color for the sidebar */
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Optional shadow for the sidebar */
+    margin-top: 10px;
 }
+
+.color-sidebar {
+    width: 100%; /* Set to take full width of the container */
+    background-color: #E1F1DF; /* Light brown color for the sidebar background */
+    border: 1px solid #ccc; /* Same border as the table */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Optional shadow for consistency */
+    border-radius: 8px; /* Rounded corners to match the table */
+    overflow: hidden; /* Ensure the content fits nicely */
+    padding: 5px; /* Adjust padding as needed */
+    box-sizing: border-box; /* Include padding in the width calculation */
+}
+
