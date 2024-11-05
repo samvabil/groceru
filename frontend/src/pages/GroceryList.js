@@ -12,7 +12,7 @@ const GroceryList = () => {
     const [errorMessage, setErrorMessage] = useState('');
     const [inventoryErrorMessage, setInventoryErrorMessage] = useState('');
 
-    const categories = ['All', 'Produce', 'Dairy', 'Grains', 'Frozen Foods'];
+    const categories = ['All', 'Fresh Produce', 'Dairy and Eggs', 'Pantry Staples', 'Meat, Seafood, and Alternatives', 'Frozen Foods', 'Snacks and Beverages', 'Household and Miscellaneous'];
     const locations = ['All', 'Pantry', 'Fridge', 'Freezer'];
 
     useEffect(() => {

@@ -117,11 +117,13 @@ const GroceryForm = ({ onSubmit }) => {
           onChange={(e) => handleNewItemChange(e, 'category')}
         >
           <option value="">Select Category</option>
-          <option value="Produce">Produce</option>
-          <option value="Dairy">Dairy</option>
-          <option value="Protein">Protein</option>
-          <option value="Grains">Grains</option>
+          <option value="Fresh Produce">Fresh Produce</option>
+          <option value="Dairy and Eggs">Dairy and Eggs</option>
+          <option value="Pantry Staples">Pantry Staples</option>
+          <option value="Meat, Seafood, and Alternatives">Meat, Seafood, and Alternatives</option>
           <option value="Frozen Foods">Frozen Foods</option>
+          <option value="Snacks and Beverages">Snacks and Beverages</option>
+          <option value="Household and Miscellaneous">Household and Miscellaneous</option>
         </select>
         <input
           type="number"
