@@ -11,7 +11,7 @@
 - [Purpose](#purpose)
 - [Technologies](#technologies)
 - [Features](#features)
-- [Sprint-1](#sprint-1)
+- [Sprint 1](#sprint-1)
 
 
 ---
@@ -21,6 +21,8 @@
 GrocerU is an inventory management app designed to streamline food organization by syncing with grocery receipts. It tracks food inventory, predicts when items will run out, and assists with meal planning and grocery lists to help users stay organized, reduce waste, and simplify grocery shopping.
 
 ---
+
+![GrocerU Logo](images/GrocerU-icon.jpg)
 
 ## Team Members
 - **Chloe Gentry**
@@ -53,7 +55,7 @@ GrocerU is designed to:
 
 We developed GrocerU to make food inventory management simple and prevent frustrations such as buying duplicate items or running out of essentials unexpectedly. By minimizing food waste, saving money, and improving meal planning, GrocerU also contributes to sustainability and makes daily life more convenient for users.
 
-![GrocerU Logo](images/GrocerU-icon.jpg)
+---
 
 ## Technologies Used
 - [Python](https://www.python.org/)
@@ -80,8 +82,8 @@ We developed GrocerU to make food inventory management simple and prevent frustr
     - Facilitation of back/front end synergy: Ensuring API layer logic and database logic support front-end functionality so that we can produce a minimum viable product by end of sprint 1.
 
 ---
-
-**Sprint-1**
+<a name="sprint-1"></a>
+**Sprint 1**
 
 **Contributions**
 
