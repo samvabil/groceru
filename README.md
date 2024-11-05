@@ -15,6 +15,7 @@
 
 
 ---
+<a name="description"></a>
 
 ## Description
 
@@ -24,6 +25,10 @@ GrocerU is an inventory management app designed to streamline food organization 
 
 ![GrocerU Logo](images/GrocerU-icon.jpg)
 
+---
+
+<a name="team-members"></a>
+
 ## Team Members
 - **Chloe Gentry**
 - **Rebecca Gonzalez**
@@ -32,6 +37,8 @@ GrocerU is an inventory management app designed to streamline food organization 
 - **Yasbeth Perez**
 
 ---
+
+<a name="app-overview"></a>
 
 ## App Overview
 
@@ -43,6 +50,8 @@ GrocerU is designed to:
 
 ---
 
+<a name="audience"></a>
+
 ## Audience
 - Individuals or families who want to stay organized with their food inventory.
 - People looking to reduce food waste and simplify grocery planning.
@@ -50,12 +59,14 @@ GrocerU is designed to:
 - Those conscious of managing their food consumption efficiently.
 
 ---
+<a name="purpose"></a>
 
 ## Purpose
 
 We developed GrocerU to make food inventory management simple and prevent frustrations such as buying duplicate items or running out of essentials unexpectedly. By minimizing food waste, saving money, and improving meal planning, GrocerU also contributes to sustainability and makes daily life more convenient for users.
 
 ---
+<a name="technologies"></a>
 
 ## Technologies Used
 - [Python](https://www.python.org/)
@@ -66,6 +77,7 @@ We developed GrocerU to make food inventory management simple and prevent frustr
 - HTML & CSS
 
 ---
+<a name="features"></a>
 
 ## Features
 - **Bare-bones UI:**
@@ -83,6 +95,7 @@ We developed GrocerU to make food inventory management simple and prevent frustr
 
 ---
 <a name="sprint-1"></a>
+
 **Sprint 1**
 
 **Contributions**
