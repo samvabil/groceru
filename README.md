@@ -1,33 +1,72 @@
-# GrocerU
-> A grocery inventory app 
+# GrocerU  
+> **A grocery inventory app**  
+
+---
+
+## Table of Contents
+- [Description](#description)
+- [Team Members](#team-members)
+- [App Overview](#app-overview)
+- [Audience](#audience)
+- [Purpose](#purpose)
+- [Technologies](#technologies)
+- [Features](#features)
+- [Sprint 1](#sprint-1)
+
+
+---
+<a name="description"></a>
 
 ## Description
-- **Team members**
-  - Chloe Gentry
-  - Rebecca Gonzalez
-  - Samvabi Lamichhane
-  - Suvesha Upreti
-  - Yasbeth Perez
 
-- **App description**
-  - We are building an inventory management app called the GrocerU app.
-  - This app tracks a user’s food inventory by syncing it with grocery receipts.
-  - It predicts when items will run out and helps plan meals and grocery lists efficiently.
-  - The goal is to help users stay organized, reduce food waste, and make meal planning easier.
+GrocerU is an inventory management app designed to streamline food organization by syncing with grocery receipts. It tracks food inventory, predicts when items will run out, and assists with meal planning and grocery lists to help users stay organized, reduce waste, and simplify grocery shopping.
 
-- **Audience**
-  - The primary audience includes individuals or families who want to stay organized with their food inventory.
-  - People looking to reduce food waste and simplify grocery planning.
-  - Busy individuals who want to streamline meal planning and grocery shopping.
-  - Those conscious of managing their food consumption efficiently.
+---
 
-- **Reasoning**
-  - We’re building this app to simplify food inventory management and prevent the frustration of buying duplicate items or running out of essentials unexpectedly.
-  - The app helps users minimize food waste, save money, and plan meals efficiently by syncing with grocery receipts and predicting when items will run out.
-  - We aim to positively impact sustainability efforts and make daily life more convenient for users.
-
-## General Info 
 ![GrocerU Logo](images/GrocerU-icon.jpg)
+
+---
+
+<a name="team-members"></a>
+
+## Team Members
+- **Chloe Gentry**
+- **Rebecca Gonzalez**
+- **Samvabi Lamichhane**
+- **Suvesha Upreti**
+- **Yasbeth Perez**
+
+---
+
+<a name="app-overview"></a>
+
+## App Overview
+
+GrocerU is designed to:
+- Track users’ food inventory in real time by syncing with grocery receipts.
+- Provide insights into when items are expected to run out.
+- Assist in planning meals and generating efficient grocery lists.
+- Help users manage food resources, stay organized, and make meal planning easy.
+
+---
+
+<a name="audience"></a>
+
+## Audience
+- Individuals or families who want to stay organized with their food inventory.
+- People looking to reduce food waste and simplify grocery planning.
+- Busy individuals who want to streamline meal planning and grocery shopping.
+- Those conscious of managing their food consumption efficiently.
+
+---
+<a name="purpose"></a>
+
+## Purpose
+
+We developed GrocerU to make food inventory management simple and prevent frustrations such as buying duplicate items or running out of essentials unexpectedly. By minimizing food waste, saving money, and improving meal planning, GrocerU also contributes to sustainability and makes daily life more convenient for users.
+
+---
+<a name="technologies"></a>
 
 ## Technologies Used
 - [Python](https://www.python.org/)
@@ -37,6 +76,8 @@
 - [React](https://react.dev/)
 - HTML & CSS
 
+---
+<a name="features"></a>
 
 ## Features
 - **Bare-bones UI:**
@@ -52,11 +93,14 @@
 - **Back/Front end connection**
     - Facilitation of back/front end synergy: Ensuring API layer logic and database logic support front-end functionality so that we can produce a minimum viable product by end of sprint 1.
 
-**Sprint 1**
+---
+<a name="sprint-1"></a>
+
+## Sprint 1 
 
 **Contributions**
 
-**Suvesha: **“Conducted initial research on React data handling and Docker setup, focusing mainly on API and database connection, tested endpoints using Postman, and implemented full CRUD functionality with comprehensive error handling.”
+**Suvesha**: **“Conducted initial research on React data handling and Docker setup, focusing mainly on API and database connection, tested endpoints using Postman, and implemented full CRUD functionality with comprehensive error handling.”
 
 
 
@@ -127,7 +171,7 @@
 
 
 
-* [CP-58-add-api-service-file Jira](https://bitbucket.org/%7B%7D/%7B1c6f132c-5209-4bf7-80bd-8438260344bc%7D/branch/feature/CP-58-add-api-service-file) | [Bitbucket](https://bitbucket.org/cs3398-cardassians-f24/%7B1c6f132c-5209-4bf7-80bd-8438260344bc%7D/branch/feature/CP-56-create-basic-react-structure-for-d)
+* CP-58-add-api-service-file [Jira](https://bitbucket.org/%7B%7D/%7B1c6f132c-5209-4bf7-80bd-8438260344bc%7D/branch/feature/CP-58-add-api-service-file) | [Bitbucket](https://bitbucket.org/cs3398-cardassians-f24/%7B1c6f132c-5209-4bf7-80bd-8438260344bc%7D/branch/feature/CP-56-create-basic-react-structure-for-d)
     * Create frontend API calls to use in react components.
 * CP-56-create-basic-react-structure-for-d [Jira](https://cs3398-cardassians-f24.atlassian.net/jira/software/projects/CP/list?selectedIssue=CP-58) | [Bitbucket](https://bitbucket.org/cs3398-cardassians-f24/%7B1c6f132c-5209-4bf7-80bd-8438260344bc%7D/branch/feature/CP-58-add-api-service-file)
     * Create a react skeleton to test Docker node startup.
@@ -137,7 +181,7 @@
     * Figure out which database to use.
 * CP-9-learn-to-set-up-local-development-e [Jira](https://cs3398-cardassians-f24.atlassian.net/jira/software/projects/CP/list?selectedIssue=CP-9) | [Bitbucket](https://bitbucket.org/cs3398-cardassians-f24/%7B1c6f132c-5209-4bf7-80bd-8438260344bc%7D/branch/feature/CP-9-learn-to-set-up-local-development-e)
     * Research ways to standardize the local dev environment for teams.
-* CP-23-include-sqlite-file-in-docker-file[ Jira](https://cs3398-cardassians-f24.atlassian.net/jira/software/projects/CP/list?selectedIssue=CP-23) | [Bitbucket](https://bitbucket.org/cs3398-cardassians-f24/%7B1c6f132c-5209-4bf7-80bd-8438260344bc%7D/branch/CP-23-include-sqlite-file-in-docker-file)
+* CP-23-include-sqlite-file-in-docker-file[Jira](https://cs3398-cardassians-f24.atlassian.net/jira/software/projects/CP/list?selectedIssue=CP-23) | [Bitbucket](https://bitbucket.org/cs3398-cardassians-f24/%7B1c6f132c-5209-4bf7-80bd-8438260344bc%7D/branch/CP-23-include-sqlite-file-in-docker-file)
     * Mount sqlite file in the docker container to persist data.
 
 **Report:**
@@ -196,3 +240,5 @@ Additional Features, Tests, Bug Fixes
 * **Suvesha**: "I will  consistently dedicate time each week to the project, even with exams. I'll set aside specific hours to make progress and provide regular updates on my work.I will engage more actively in discussions and share my insights during meetings, so the team can see my involvement.”
 * **Rebecca**: “I too, would like to dedicate 30 minutes to an hour everyday to my tasks. As well as taking on more “high-level” challenges in relation to the project”
 * **Yasbeth**: “I want to shift more focus on working on this. I tend to work on a different assignment for different classes each day but I’m hoping to try to squeeze in some time to look over what we have to do for the website daily. I’m also hoping that now that I have a better idea of how to use the technologies we are using to work on this project things will go more smoothly on my end.”
+
+---
