@@ -93,10 +93,6 @@ const Recipes = () => {
             console.error('Error saving recipe:', error);
         }
     }
-    //verifying the recipe is saved
-    const isRecipeSaved = (recipeTitle) => {
-        return savedRecipes.some(savedRecipe => savedRecipe.title = recipeTitle);
-    }
     //toggle saving a recipe
     const toggleSaveRecipe = (recipe) => {
          // Check if the recipe is already favorited
@@ -109,6 +105,11 @@ const Recipes = () => {
                 return [...prevFavorites, recipe];
             }
         });
+    }
+
+    //verifying the recipe is saved
+    const isRecipeSaved = (recipeTitle) => {
+        return savedRecipes.some(savedRecipe => savedRecipe.title = recipeTitle);
     }
 
     // Sidebar component defined within Recipes component
@@ -132,59 +133,6 @@ const Recipes = () => {
             </div>
         );
     };
-    //save recipe to backend & update list 
-    const savedRecipe = async (recipe) => {
-        try {
-            await addRecipe(recipe);
-            setSavedRecipes([...savedRecipes, recipe]);
-        } catch (error){
-            console.error('Error saving recipe:', error);
-        }
-    }
-    //verifying the recipe is saved
-    const isRecipeSaved = (recipeTitle) => {
-        return savedRecipes.some(savedRecipe => savedRecipe.title = recipeTitle);
-    }
-    //toggle saving a recipe
-    const toggleSaveRecipe = (recipe) => {
-         // Check if the recipe is already favorited
-         setFavoritedRecipes((prevFavorites) => {
-            if (prevFavorites.find(fav => fav.title === recipe.title)) {
-                // If it is, remove it from favorites
-                return prevFavorites.filter(fav => fav.title !== recipe.title);
-            } else {
-                // If it is not, add it to favorites
-                return [...prevFavorites, recipe];
-            }
-        });
-    }
-
-    // Sidebar component defined within Recipes component
-    const SavedRecipesSidebar = () => {
-        return (
-            <div className="saved-recipes-sidebar">
-                <h2>Saved Recipes🥘</h2>
-                {favoritedRecipe.length > 0 ? (
-                    <ul>
-                        {favoritedRecipe.map((recipe, index) => (
-                            <li key={index}>
-                                <a href={recipe.link} target="_blank" rel="noopener noreferrer">
-                                    {recipe.title}
-                                </a>
-                            </li>
-                        ))}
-                    </ul>
-                ) : (
-                    <p>No saved recipes yet!</p>
-                )}
-            </div>
-        );
-    };
-    const handleMouseEnter = (link, event) => {
-        setHoveredLink(link);
-        setMousePosition({ x: event.clientX, y: event.clientY });
-    };
-
     const handleMouseEnter = (link, event) => {
         setHoveredLink(link);
         setMousePosition({ x: event.clientX, y: event.clientY });
