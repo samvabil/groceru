@@ -12,6 +12,7 @@
 - [Technologies](#technologies)
 - [Features](#features)
 - [Sprint 1](#sprint-1)
+- [Sprint 2](#sprint-2)
 
 
 ---
@@ -98,7 +99,7 @@ We developed GrocerU to make food inventory management simple and prevent frustr
 
 ## Sprint 1 
 
-**Contributions**
+**Contributions:**
 
 **Suvesha**: **“Conducted initial research on React data handling and Docker setup, focusing mainly on API and database connection, tested endpoints using Postman, and implemented full CRUD functionality with comprehensive error handling.”
 
@@ -243,8 +244,8 @@ Additional Features, Tests, Bug Fixes
 
 ---
 
-**Sprint 2**  
-**Contributions**
+## Sprint 2 
+**Contributions:**
 
 **Samvabi:** “Worked on Login Functionality: Register, Session Management, and Route Management. Refactored app.py into routes, services, and utils for better organization. Shelf Life Work: Could not find an API for shelf life, Created a location field to give shelf life recommendations based on where an item is located,  Using Foodkeeper Data to return shelf life information.”
 
