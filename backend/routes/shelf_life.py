@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify, request
 import pandas as pd
+import numpy as np
 import os
 
 shelf_life_bp = Blueprint('shelf_life', __name__)
@@ -103,5 +104,7 @@ def get_shelf_life():
         "Keywords": selected_item["Keywords"],
         **shelf_life_info
     }
+
+    response_data = product_data.replace({np.nan: None}).to_dict(orient='records')
 
     return jsonify(response_data)
