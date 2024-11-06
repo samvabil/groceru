@@ -114,7 +114,7 @@ const setErrorWithTimer = (message, duration = 3000) => {
     try {
         const addedItem = await addGroceryItem(newItem, false);
         setGroceryItems([...groceryItems, addedItem]);
-        setNewItem({ item_name: '', category: '', quantity: '', item_state: 'Low', location: 'Pantry' });
+        setNewItem({ item_name: '', category: '', quantity: '', item_state: 'High', location: 'All' });
         setShowAddRow(false);
     } catch (error) {
         console.error('Error adding item:', error);
@@ -230,7 +230,7 @@ const setErrorWithTimer = (message, duration = 3000) => {
     const availabilityMatch = selectedAvailability === 'All' || item.item_state === selectedAvailability;
     const locationMatch = selectedLocations.length === 0 || selectedLocations.includes("All") || selectedLocations.includes(item.location);
     return categoryMatch && availabilityMatch && locationMatch;
-  }) : [];  
+  }) : [];
 
 const getShelfLifeInfo = async (itemName, itemId, location) => {
   try {
@@ -329,6 +329,7 @@ const formatShelfLifeInfo = (data) => {
               <div>
                 <label htmlFor="location-select">Location</label>
                 <select id="location-select" value={selectedLocations} onChange={handleLocationChange}>
+                  <option value="All">All</option>
                   <option value="Pantry">Pantry</option>
                   <option value="Fridge">Fridge</option>
                   <option value="Freezer">Freezer</option>
