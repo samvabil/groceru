@@ -243,6 +243,7 @@ Additional Features, Tests, Bug Fixes
 * **Yasbeth**: “I want to shift more focus on working on this. I tend to work on a different assignment for different classes each day but I’m hoping to try to squeeze in some time to look over what we have to do for the website daily. I’m also hoping that now that I have a better idea of how to use the technologies we are using to work on this project things will go more smoothly on my end.”
 
 ---
+<a name="sprint-2"></a>
 
 ## Sprint 2 
 **Contributions:**
