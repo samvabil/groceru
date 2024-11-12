@@ -6,6 +6,7 @@ const RecipeBot = () => {
     const [calorieRange, setCalorieRange] = useState('');
     const [responseMessage, setResponseMessage] = useState('');
 
+    // Submission function that sends all preferences at once
     const submitPreferences = async () => {
         if (!diet || !calorieRange) {
             setResponseMessage("Please select a diet and calorie range.");
@@ -27,53 +28,70 @@ const RecipeBot = () => {
         }
     };
 
-    const handleDietChange = (event) => setDiet(event.target.value);
-    const handleAllergyChange = (event) => {
-        const selectedAllergy = event.target.value;
-        setAllergies(prevAllergies =>
+    const handleDietClick = (selectedDiet) => setDiet(selectedDiet);
+
+    const handleAllergyClick = (selectedAllergy) => {
+        setAllergies((prevAllergies) =>
             prevAllergies.includes(selectedAllergy)
                 ? prevAllergies.filter(allergy => allergy !== selectedAllergy)
                 : [...prevAllergies, selectedAllergy]
         );
     };
-    const handleCalorieRangeChange = (event) => setCalorieRange(event.target.value);
+
+    const handleCalorieRangeClick = (selectedCalorieRange) => setCalorieRange(selectedCalorieRange);
+
+    const boxStyle = (isSelected) => ({
+        cursor: 'pointer',
+        border: '1px solid #ccc',
+        backgroundColor: isSelected ? '#a3d5d3' : 'transparent',
+        color: isSelected ? 'white' : 'black',
+        padding: '5px 10px',
+        margin: '5px 5px 0 0',
+        borderRadius: '8px',
+        display: 'inline-block',
+        transition: 'background-color 0.3s',
+    });
 
     return (
         <div>
             <h2>Select Your Dietary Preferences</h2>
-            <form
-                onSubmit={(e) => {
-                    e.preventDefault();
-                    submitPreferences();
-                }}
-            >
-                <h3>Diet:</h3>
-<label><input type="radio" name="diet" value="Vegetarian" onChange={handleDietChange} /> Vegetarian</label><br />
-<label><input type="radio" name="diet" value="Vegan" onChange={handleDietChange} /> Vegan</label><br />
-<label><input type="radio" name="diet" value="Low-Carb" onChange={handleDietChange} /> Low-Carb</label><br />
-<label><input type="radio" name="diet" value="Low-Fat" onChange={handleDietChange} /> Low-Fat</label><br />
-<label><input type="radio" name="diet" value="High-Protein" onChange={handleDietChange} /> High-Protein</label><br />
-<label><input type="radio" name="diet" value="Alcohol-Free" onChange={handleDietChange} /> Alcohol-Free</label><br />
-<label><input type="radio" name="diet" value="Keto" onChange={handleDietChange} /> Keto</label><br />
-<label><input type="radio" name="diet" value="Balanced" onChange={handleDietChange} /> Balanced</label><br />
 
-                <h3>Allergies:</h3>
-<label><input type="checkbox" name="allergies" value="Dairy-Free" onChange={handleAllergyChange} /> Dairy-Free</label><br />
-<label><input type="checkbox" name="allergies" value="Egg-Free" onChange={handleAllergyChange} /> Egg-Free</label><br />
-<label><input type="checkbox" name="allergies" value="Fish-Free" onChange={handleAllergyChange} /> Fish-Free</label><br />
-<label><input type="checkbox" name="allergies" value="Gluten-Free" onChange={handleAllergyChange} /> Gluten-Free</label><br />
-<label><input type="checkbox" name="allergies" value="Lupine-Free" onChange={handleAllergyChange} /> Lupine-Free</label><br />
+            <h3>Diet:</h3>
+            {['Vegetarian', 'Vegan', 'Low-Carb', 'Low-Fat', 'High-Protein', 'Alcohol-Free', 'Keto', 'Balanced'].map((option) => (
+                <div
+                    key={option}
+                    onClick={() => handleDietClick(option)}
+                    style={boxStyle(diet === option)}
+                >
+                    {option}
+                </div>
+            ))}
 
+            <h3>Allergies:</h3>
+            {['Dairy-Free', 'Egg-Free', 'Fish-Free', 'Gluten-Free', 'Lupine-Free'].map((option) => (
+                <div
+                    key={option}
+                    onClick={() => handleAllergyClick(option)}
+                    style={boxStyle(allergies.includes(option))}
+                >
+                    {option}
+                </div>
+            ))}
 
-                <h3>Calorie Range:</h3>
-<label><input type="radio" name="calorieRange" value="0-500" onChange={handleCalorieRangeChange} /> 0-500</label><br />
-<label><input type="radio" name="calorieRange" value="500-1000" onChange={handleCalorieRangeChange} /> 500-1000</label><br />
-<label><input type="radio" name="calorieRange" value="1000-1500" onChange={handleCalorieRangeChange} /> 1000-1500</label><br />
-<label><input type="radio" name="calorieRange" value="1500+" onChange={handleCalorieRangeChange} /> 1500+</label><br />
+            <h3>Calorie Range:</h3>
+            {['0-500', '500-1000', '1000-1500', '1500+'].map((option) => (
+                <div
+                    key={option}
+                    onClick={() => handleCalorieRangeClick(option)}
+                    style={boxStyle(calorieRange === option)}
+                >
+                    {option}
+                </div>
+            ))}
 
-
-                <button type="submit">Submit</button>
-            </form>
+            <button onClick={submitPreferences} style={{ marginTop: '20px', padding: '10px 20px', cursor: 'pointer' }}>
+                Submit
+            </button>
 
             <h3>Response:</h3>
             <p>{responseMessage}</p>
