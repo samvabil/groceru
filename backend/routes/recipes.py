@@ -6,14 +6,9 @@ import logging
 from dotenv import load_dotenv
 import requests
 import os
-import logging
-from flask import Blueprint
-
-
 
 # Load environment variables from .env file
 load_dotenv()
-
 
 # Load Edamam API credentials from environment variables
 EDAMAM_APP_ID = os.getenv('EDAMAM_APP_ID')
@@ -29,7 +24,6 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 logger.info("Recipes blueprint initialized with Edamam API credentials.")
 
-
 @recipes_bp.route('/meals_generated', methods=['POST'])
 @login_required
 def receive_meals():
@@ -41,8 +35,12 @@ def receive_meals():
     data = request.json
     logger.info("Received JSON payload: %s", data)
 
+    # Extract items, diet, health, and calorie range from the request data
     items = data.get('items', [])
-    logger.info("Extracted items: %s", items)
+    diet = data.get('diet')
+    health = data.get('health')
+    calories = data.get('calories')
+    logger.info("Extracted items: %s, diet: %s, health: %s, calories: %s", items, diet, health, calories)
 
     if not items:
         logger.warning("Request missing required fields: items")
@@ -52,11 +50,19 @@ def receive_meals():
     item_query = ','.join(item['item_name'].strip() for item in items)
     logger.info("Constructed item query: %s", item_query)
 
-    # Construct the recipe URL without dietary restrictions
+    # Construct the recipe URL with dietary preferences if available
     recipe_url = (
         f"https://api.edamam.com/search?q={item_query}"
         f"&app_id={EDAMAM_APP_ID}&app_key={EDAMAM_APP_KEY}"
     )
+    
+    # Add new optional parameters to the URL if provided
+    if diet:
+        recipe_url += f"&diet={diet}"
+    if health:
+        recipe_url += f"&health={health}"
+    if calories:
+        recipe_url += f"&calories={calories}"
 
     logger.info("Querying Edamam API with URL: %s", recipe_url)
 
@@ -76,14 +82,14 @@ def receive_meals():
                 "title": recipe['recipe']['label'],
                 "link": recipe['recipe']['url'],
                 "calories": recipe['recipe']['calories'],
-                "dietLabels": recipe['recipe']['dietLabels'] if recipe['recipe']['dietLabels'] else None  # Only include if not empty
+                "dietLabels": recipe['recipe']['dietLabels'] if recipe['recipe']['dietLabels'] else None
             } for recipe in recipes
         ]
 
         # Remove dietLabels from response if None
         for recipe in recipe_links:
             if recipe['dietLabels'] is None:
-                del recipe['dietLabels']  # Remove the dietLabels key if it's None
+                del recipe['dietLabels']
 
         logger.info("Fetched %d recipes from Edamam API.", len(recipe_links))
 
@@ -95,7 +101,7 @@ def receive_meals():
     except requests.exceptions.RequestException as e:
         logger.error("Error fetching recipes from Edamam API: %s", e)
         return create_error_response(500, "Error fetching recipes from Edamam API.")
-    
+
 # Save a recipe TO the database
 @recipes_bp.route('/recipes', methods=['POST'])
 @login_required
@@ -131,7 +137,7 @@ def save_recipe():
         "diet_labels": diet_labels
     }), 201
 
-#Retrieve all saved recipes for the logged-in users 
+# Retrieve all saved recipes for the logged-in users 
 @recipes_bp.route('/recipes', methods=['GET'])
 @login_required
 def get_save_recipe():
@@ -143,13 +149,13 @@ def get_save_recipe():
     if not recipes:
         return create_error_response(404, "No saved recipes found 🙊!")
     saved_recipes = [
-    {
-        "id": recipe['id'],
-        "title": recipe['title'],
-        "link": recipe['link'],
-        "calories": recipe['calories'],
-        "diet_labels": recipe['diet_labels'],
-    }
-    for recipe in recipes
+        {
+            "id": recipe['id'],
+            "title": recipe['title'],
+            "link": recipe['link'],
+            "calories": recipe['calories'],
+            "diet_labels": recipe['diet_labels'],
+        }
+        for recipe in recipes
     ]
     return jsonify(saved_recipes), 200

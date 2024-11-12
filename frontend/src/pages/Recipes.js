@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { sendMealsToBackend, addRecipe, getSavedRecipes } from '/src/api/recipe-API-calls';
+import RecipeBot from './RecipeBot'; // Import RecipeBot component
 
 const Recipes = () => {
     const [firstName, setFirstName] = useState('');
@@ -19,7 +20,8 @@ const Recipes = () => {
         }
         fetchSavedRecipes();
     }, []);
-    //fetching saved recipes from backend 
+    
+    // Fetching saved recipes from backend 
     const fetchSavedRecipes = async () =>{
         try{
             const response = await getSavedRecipes();
@@ -28,7 +30,8 @@ const Recipes = () => {
             console.error('Error fetching saved recipes:', error);
         }
     }
-    //fetch inventory items from backend
+
+    // Fetch inventory items from backend
     useEffect(() => {
         const fetchInventoryItems = async () => {
             const token = localStorage.getItem('token');
@@ -84,7 +87,8 @@ const Recipes = () => {
             console.error('Error generating recipes:', error);
         }
     };
-    //save recipe to backend & update list 
+
+    // Save recipe to backend & update list 
     const savedRecipe = async (recipe) => {
         try {
             await addRecipe(recipe);
@@ -93,10 +97,10 @@ const Recipes = () => {
             console.error('Error saving recipe:', error);
         }
     }
-    //toggle saving a recipe
+
+    // Toggle saving a recipe
     const toggleSaveRecipe = (recipe) => {
-         // Check if the recipe is already favorited
-         setFavoritedRecipes((prevFavorites) => {
+        setFavoritedRecipes((prevFavorites) => {
             if (prevFavorites.find(fav => fav.title === recipe.title)) {
                 // If it is, remove it from favorites
                 return prevFavorites.filter(fav => fav.title !== recipe.title);
@@ -107,9 +111,9 @@ const Recipes = () => {
         });
     }
 
-    //verifying the recipe is saved
+    // Verifying the recipe is saved
     const isRecipeSaved = (recipeTitle) => {
-        return savedRecipes.some(savedRecipe => savedRecipe.title = recipeTitle);
+        return savedRecipes.some(savedRecipe => savedRecipe.title === recipeTitle);
     }
 
     // Sidebar component defined within Recipes component
@@ -133,6 +137,7 @@ const Recipes = () => {
             </div>
         );
     };
+
     const handleMouseEnter = (link, event) => {
         setHoveredLink(link);
         setMousePosition({ x: event.clientX, y: event.clientY });
@@ -165,6 +170,10 @@ const Recipes = () => {
     return (
         <div className="grocery-container">
             <h1>{firstName}'s Recipe Journal</h1>
+
+            {/* Integrate RecipeBot component here */}
+            <RecipeBot />
+
             <div>
                 <button className="fern-color-button" onClick={handleGenerateRecipes}>
                     Generate Recipes
@@ -230,7 +239,7 @@ const Recipes = () => {
                                     <td>
                                         <button className="heart-button"
                                         style={{
-                                            color: favoritedRecipe.find(fav=> fav.title===recipe.title)?'red' : 'pink'
+                                            color: favoritedRecipe.find(fav => fav.title === recipe.title) ? 'red' : 'pink'
                                         }}
                                         onClick={() => toggleSaveRecipe(recipe)}
                                         >
@@ -245,7 +254,7 @@ const Recipes = () => {
                     <p>No recipes available. Try adjusting your selections.</p>
                 )}
             </div>
-            <SavedRecipesSidebar/>
+            <SavedRecipesSidebar />
         </div>
     );
 };
