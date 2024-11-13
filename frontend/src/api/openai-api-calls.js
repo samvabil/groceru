@@ -1,20 +1,17 @@
-const BACK_URL= 'http://localhost:5001/';
+const BACK_URL = 'http://localhost:5001/';
 
 const categorizeItem = async (itemName) => {
-    const categories = ["Fresh Produce", "Dairy and Eggs", "Pantry Staples", "Meat and Seafood", "Frozen Foods", "Beverages"];
-    const prompt = `Out of these categories: ${categories.join(", ")}, which category does the item "${itemName}" best fit in?`;
-    
     try {
-        const response = await fetch('/api/openai', {  // Assuming you have a backend route to handle this API call
+        const response = await fetch(`${BACK_URL}categorize_item`, { 
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({ prompt }),
+            body: JSON.stringify({ item_name: itemName }), // Send item_name directly
         });
         
         const data = await response.json();
-        return data.category || "";  // Assume the response includes a 'category' field
+        return data.category || "";
     } catch (error) {
         console.error("Error categorizing item:", error);
         return "";
