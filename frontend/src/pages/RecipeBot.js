@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { sendMealsToBackend } from '/src/api/recipe-API-calls'; // Update with the correct path to the API file
+import { fetchRecipesFromBackend } from '/src/api/recipe-API-calls'; // Update with the correct path to the API file
 
 const RecipeBot = () => {
     const [diet, setDiet] = useState('');
@@ -42,7 +42,7 @@ const RecipeBot = () => {
         const items = { diet, allergies, calorieRange, cuisineType };
 
         try {
-            const data = await sendMealsToBackend(items);
+            const data = await fetchRecipesFromBackend(items);
             if (data.recipes) {
                 setRecipes(data.recipes || []);
                 setResponseMessage(data.message || "Recipes fetched successfully!");
