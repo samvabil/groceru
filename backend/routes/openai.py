@@ -39,13 +39,13 @@ def categorize_item():
     # Construct the OpenAI API request (chat-based API)
     messages = [
         {"role": "system", "content": "You are a helpful assistant."},
-        {"role": "user", "content": f"Out of these categories: Fresh Produce, Dairy, Pantry Staples, etc., which category does the item '{item_name}' best fit in? Respond ONLY with the category name."}
+        {"role": "user", "content": f"Out of these categories: [Fresh Produce, Dairy, Pantry Staples, Meat and Seafood, Snacks and Beverages, Household and Miscellaneous, Frozen Foods] which category does the item '{item_name}' best fit in? Respond ONLY with the category name."}
     ]
 
     try:
-        # Call the chat completions endpoint of OpenAI's new chat-based API
+
         response = openai.ChatCompletion.create(
-            model="gpt-4o",  # Choose the correct model
+            model="gpt-4o", 
             messages=messages
         )
 
