@@ -5,12 +5,17 @@ const RecipeBot = () => {
     const [diet, setDiet] = useState('');
     const [allergies, setAllergies] = useState([]);
     const [calorieRange, setCalorieRange] = useState('');
-   
     const [cuisineType, setCuisineType] = useState('');
     const [recipes, setRecipes] = useState([]);
     const [responseMessage, setResponseMessage] = useState('');
+    const [showAllergies, setShowAllergies] = useState(false);
+    const [showCalorieRange, setShowCalorieRange] = useState(false);
+    const [showCuisineType, setShowCuisineType] = useState(false);
 
-    const handleDietClick = (selectedDiet) => setDiet(selectedDiet);
+    const handleDietClick = (selectedDiet) => {
+        setDiet(selectedDiet);
+        setShowAllergies(true); // Show allergies after selecting diet
+    };
 
     const handleAllergyClick = (selectedAllergy) => {
         setAllergies((prevAllergies) =>
@@ -18,9 +23,13 @@ const RecipeBot = () => {
                 ? prevAllergies.filter(allergy => allergy !== selectedAllergy)
                 : [...prevAllergies, selectedAllergy]
         );
+        setShowCalorieRange(true); // Show calorie range after selecting allergies
     };
 
-    const handleCalorieRangeClick = (selectedCalorieRange) => setCalorieRange(selectedCalorieRange);
+    const handleCalorieRangeClick = (selectedCalorieRange) => {
+        setCalorieRange(selectedCalorieRange);
+        setShowCuisineType(true); // Show cuisine type after selecting calorie range
+    };
 
     const handleCuisineTypeClick = (selectedCuisineType) => setCuisineType(selectedCuisineType);
 
@@ -63,7 +72,7 @@ const RecipeBot = () => {
             <h2>Select Your Dietary Preferences</h2>
 
             <h3>Diet:</h3>
-            {['vegetarian', 'vegan', 'low-sugar', 'low-fat', 'high-protein','high-fiber', 'alcohol-free','balanced'].map((option) => (
+            {['vegetarian', 'vegan', 'low-sugar', 'high-protein', 'high-fiber', 'alcohol-free', 'balanced','None'].map((option) => (
                 <div
                     key={option}
                     onClick={() => handleDietClick(option)}
@@ -73,40 +82,50 @@ const RecipeBot = () => {
                 </div>
             ))}
 
-            <h3>Allergies:</h3>
-            {['Gluten', 'Dairy', 'Eggs', 'Soy','Wheat','Fish'].map((option) => (
-                <div
-                    key={option}
-                    onClick={() => handleAllergyClick(option)}
-                    style={boxStyle(allergies.includes(option))}
-                >
-                    {option}
-                </div>
-            ))}
+            {showAllergies && (
+                <>
+                    <h3>Allergies:</h3>
+                    {['Gluten', 'Dairy', 'Eggs', 'Soy', 'Wheat', 'Fish','None'].map((option) => (
+                        <div
+                            key={option}
+                            onClick={() => handleAllergyClick(option)}
+                            style={boxStyle(allergies.includes(option))}
+                        >
+                            {option}
+                        </div>
+                    ))}
+                </>
+            )}
 
-            <h3>Calorie Range:</h3>
-            {['0-500', '500-1000', '1000-1500', '1500-2000'].map((option) => (
-                <div
-                    key={option}
-                    onClick={() => handleCalorieRangeClick(option)}
-                    style={boxStyle(calorieRange === option)}
-                >
-                    {option}
-                </div>
-            ))}
+            {showCalorieRange && (
+                <>
+                    <h3>Calorie Range:</h3>
+                    {['0-500', '500-1000', '1000-1500', '1500-2000'].map((option) => (
+                        <div
+                            key={option}
+                            onClick={() => handleCalorieRangeClick(option)}
+                            style={boxStyle(calorieRange === option)}
+                        >
+                            {option}
+                        </div>
+                    ))}
+                </>
+            )}
 
-        
-
-            <h3>Cuisine Type:</h3>
-            {['Italian', 'Mexican', 'Chinese', 'Indian', 'Japanese', 'Greek', 'French', 'Thai', 'Spanish', 'Mediterranean'].map((option) => (
-                <div
-                    key={option}
-                    onClick={() => handleCuisineTypeClick(option)}
-                    style={boxStyle(cuisineType === option)}
-                >
-                    {option}
-                </div>
-            ))}
+            {showCuisineType && (
+                <>
+                    <h3>Cuisine Type:</h3>
+                    {['Italian', 'Mexican', 'Chinese', 'Indian', 'Japanese', 'Greek', 'French', 'Thai', 'Spanish', 'Mediterranean'].map((option) => (
+                        <div
+                            key={option}
+                            onClick={() => handleCuisineTypeClick(option)}
+                            style={boxStyle(cuisineType === option)}
+                        >
+                            {option}
+                        </div>
+                    ))}
+                </>
+            )}
 
             <button onClick={submitPreferences} style={{ marginTop: '20px', padding: '10px 20px', cursor: 'pointer' }}>
                 Submit

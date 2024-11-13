@@ -6,9 +6,6 @@ import logging
 from dotenv import load_dotenv
 import requests
 import os
-import logging
-from flask import Blueprint
-
 
 
 # Load environment variables from .env file
@@ -57,12 +54,10 @@ def receive_meals():
         f"https://api.edamam.com/search?q={item_query}"
         f"&app_id={EDAMAM_APP_ID}&app_key={EDAMAM_APP_KEY}"
     )
-# Print the constructed URL for debugging
+    # Print the constructed URL for debugging
     print("Constructed Edamam API URL:", recipe_url)  # Add this line for debugging
     # Or you can use logging if preferred:
     logger.info("Constructed Edamam API URL: %s", recipe_url)
-
-   
 
     try:
         # Make the request to the Edamam API
@@ -114,23 +109,36 @@ def search_recipes():
     data = request.json
     logger.info("Received JSON payload for recipe search: %s", data)
 
-    # Extract query parameters from the request data
-    query= data.get('cuisineType', '')  # Cuisine type, e.g., 'italian'
-    diet = data.get('diet', '')                  # Diet preference, e.g., 'balanced'
-    health = data.get('allergies', [])           # Health/allergy constraints, e.g., ['alcohol-free']
-    calories = data.get('calorieRange', '')      # Calorie range, e.g., '0-500'
+    # Extract query parameters from the request data, ensure they default to empty if None or missing
+    query = data.get('cuisineType') or ''  # Cuisine type, e.g., 'italian' (default empty string if None)
+    diet = data.get('diet') or ''          # Diet preference, e.g., 'balanced' (default empty string if None)
+    health = data.get('allergies') or []   # Health/allergy constraints, e.g., ['alcohol-free'] (default empty list if None)
+    calories = data.get('calorieRange') or ''  # Calorie range, e.g., '0-500' (default empty string if None)
 
-
-    # Build health parameters string for multiple health constraints
-    health_params = ''.join(f"&health={item}" for item in health)
+    # Build health parameters string for multiple health constraints, excluding None or empty values
+    health_params = ''.join(f"&health={item}" for item in health if item and item != 'None')
 
     # Construct the full API URL using user input and specified format
-    recipe_url = (
-        f"https://api.edamam.com/search?q={query}"
-        f"&health={diet}{health_params}"
-        f"&calories={calories}"
-        f"&app_id={EDAMAM_APP_ID}&app_key={EDAMAM_APP_KEY}"
-    )
+    recipe_url = f"https://api.edamam.com/search?q={query}"
+
+    # Check if diet is 'None', and if so, set it to an empty string
+    if diet == 'None':
+        diet = ''
+
+    # Append diet only if it's not empty
+    if diet:
+        recipe_url += f"&health={diet}"
+
+    # Append health parameters if they exist
+    if health_params:
+        recipe_url += health_params
+
+    # Append calorie range if it exists
+    if calories:
+        recipe_url += f"&calories={calories}"
+
+    # Append API credentials
+    recipe_url += f"&app_id={EDAMAM_APP_ID}&app_key={EDAMAM_APP_KEY}"
 
     logger.info("Querying Edamam API with URL: %s", recipe_url)
 
