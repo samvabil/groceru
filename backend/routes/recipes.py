@@ -1,5 +1,4 @@
 from flask import Blueprint, jsonify, request, session
-from services.database import get_db_connection
 from utils.errorhandler import create_error_response
 from routes.auth import login_required
 import logging
@@ -54,8 +53,10 @@ def receive_meals():
         f"https://api.edamam.com/search?q={item_query}"
         f"&app_id={EDAMAM_APP_ID}&app_key={EDAMAM_APP_KEY}"
     )
-
-    logger.info("Querying Edamam API with URL: %s", recipe_url)
+    # Print the constructed URL for debugging
+    print("Constructed Edamam API URL:", recipe_url)  # Add this line for debugging
+    # Or you can use logging if preferred:
+    logger.info("Constructed Edamam API URL: %s", recipe_url)
 
     try:
         # Make the request to the Edamam API
@@ -108,52 +109,40 @@ def search_recipes():
     data = request.json
     logger.info("Received JSON payload for recipe search: %s", data)
 
-    # Extract query parameters from the request data, ensure they default to empty if None or missing
-    query = data.get('cuisineType') or ''  # Cuisine type, e.g., 'italian' (default empty string if None)
-    diet = data.get('diet') or ''          # Diet preference, e.g., 'balanced' (default empty string if None)
-    health = data.get('allergies') or []   # Health/allergy constraints, e.g., ['alcohol-free'] (default empty list if None)
-    calories = data.get('calorieRange') or ''  # Calorie range, e.g., '0-500' (default empty string if None)
+    # Extract the specific parameters from the nested dictionary, assuming the entire dictionary is under `cuisineType`
+    # Adapt to ensure the correct field names
+    payload = data.get('cuisineType', {})
+    cuisine_type = payload.get('cuisineType', '')  # Get only 'Italian'
+    health = payload.get('diet', '') if payload.get('diet') != 'None' else ''  # Get diet, e.g., 'vegetarian'
+    allergies = payload.get('allergies', [])   # Health/allergy constraints, e.g., ['None']
+    calories = payload.get('calorieRange', '')  # Calorie range, e.g., '1000-1500'
 
-    # Build health parameters string for multiple health constraints, excluding None or empty values
-    health_params = ''.join(f"&health={item}" for item in health if item and item != 'None')
+    # Log extracted values to debug
+    logger.info(f"Extracted values - cuisineType: {cuisine_type}, diet: {health}, allergies: {allergies}, calorieRange: {calories}")
 
-    # Construct the full API URL using user input and specified format
-    recipe_url = f"https://api.edamam.com/search?q={query}"
-
-    # Check if diet is 'None', and if so, set it to an empty string
-    if diet == 'None':
-        diet = ''
-
-    # Append diet only if it's not empty
-    if diet:
-        recipe_url += f"&health={diet}"
-
-    # Append health parameters if they exist
-    if health_params:
-        recipe_url += health_params
-
-    # Append calorie range if it exists
+    # Continue with constructing the URL as previously outlined
+    allergies_params = ''.join(f"&allergies={item}" for item in allergies if item and item != 'None')
+    recipe_url = f"https://api.edamam.com/search?q={cuisine_type}"
+    
     if calories:
         recipe_url += f"&calories={calories}"
-
-    # Append API credentials
+    if health:
+        recipe_url += f"&health={health}"
+    if allergies_params:
+        recipe_url += allergies_params
     recipe_url += f"&app_id={EDAMAM_APP_ID}&app_key={EDAMAM_APP_KEY}"
 
     logger.info("Querying Edamam API with URL: %s", recipe_url)
 
     try:
-        # Send the request to the Edamam API
         response = requests.get(recipe_url)
         response.raise_for_status()
-
-        # Parse the response to get recipes
         recipes = response.json().get('hits', [])[:5]
-
+        
         if not recipes:
             logger.info("No recipes found for the specified criteria.")
             return create_error_response(404, "No recipes found with the specified criteria.")
 
-        # Format recipes for response
         recipe_links = [
             {
                 "title": recipe['recipe']['label'],
@@ -164,7 +153,6 @@ def search_recipes():
         ]
 
         logger.info("Fetched %d recipes from Edamam API.", len(recipe_links))
-
         return jsonify({
             'message': 'Cool! Here are your recipes! Happy cooking 🍳🍝🎉',
             'recipes': recipe_links
