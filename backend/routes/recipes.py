@@ -54,10 +54,8 @@ def receive_meals():
         f"https://api.edamam.com/search?q={item_query}"
         f"&app_id={EDAMAM_APP_ID}&app_key={EDAMAM_APP_KEY}"
     )
-    # Print the constructed URL for debugging
-    print("Constructed Edamam API URL:", recipe_url)  # Add this line for debugging
-    # Or you can use logging if preferred:
-    logger.info("Constructed Edamam API URL: %s", recipe_url)
+
+    logger.info("Querying Edamam API with URL: %s", recipe_url)
 
     try:
         # Make the request to the Edamam API
@@ -94,6 +92,7 @@ def receive_meals():
     except requests.exceptions.RequestException as e:
         logger.error("Error fetching recipes from Edamam API: %s", e)
         return create_error_response(500, "Error fetching recipes from Edamam API.")
+
 
 
 @recipes_bp.route('/recipe_search', methods=['POST'])

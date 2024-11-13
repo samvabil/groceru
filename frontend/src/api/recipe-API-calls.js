@@ -6,32 +6,39 @@ const EDAMAM_API_URL = 'https://api.edamam.com/search';
  * @param {Array} items - List of inventory items.
  * @returns {Promise<Object>} - Backend response data.
  */
-export const sendMealsToBackend = async (preferences) => {
+/**
+ * Sends selected meal details to the backend for further processing.
+ * @param {Array} items - List of inventory items.
+ * @returns {Promise<Object>} - Backend response data.
+ */
+export const sendMealsToBackend = async (items) => {
     const token = localStorage.getItem('token');
-    const payload = preferences;
+    const payload = { items };  // Only include items
+
+    // Log the payload being sent to the backend
+    console.log("Sending payload to backend:", payload);
 
     try {
-        const response = await fetch(`${BACK_URL}recipe_search`, {
+        const response = await fetch(`${BACK_URL}meals_generated`, {
             method: 'POST',
-            credentials: 'include',
-
+            credentials: "include",
             headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
             },
             body: JSON.stringify(payload)
         });
 
         if (!response.ok) {
             console.error("Failed response from backend:", response.status, response.statusText);
-            throw new Error('Failed to fetch recipes from backend');
+            throw new Error('Failed to send meals to backend');
         }
 
         const data = await response.json();
-        console.log("Backend response data with recipes:", data);
+        console.log("Backend response data:", data); // Log backend response for debugging
         return data;
     } catch (error) {
-        console.error('Error fetching recipes from backend:', error);
+        console.error('Error sending meals to backend:', error);
         throw error;
     }
 };
