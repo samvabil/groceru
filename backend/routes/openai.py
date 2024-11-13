@@ -1,9 +1,10 @@
 from flask import Blueprint, jsonify, request, session
 from utils.errorhandler import create_error_response
 import logging
-import requests
 import os
 from dotenv import load_dotenv
+import openai  # import the openai library
+import json
 
 # Load environment variables
 load_dotenv()
@@ -21,6 +22,9 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 logger.info("OpenAI blueprint initialized with API credentials.")
 
+# Initialize OpenAI API
+openai.api_key = OPENAI_API_KEY
+
 @openai_bp.route('/categorize_item', methods=['POST'])
 def categorize_item():
     data = request.json
@@ -32,38 +36,32 @@ def categorize_item():
     
     logger.info("Categorizing item: %s", item_name)
 
-    # Construct the OpenAI API prompt
-    prompt = f"Out of these categories: [Fresh Produce, Dairy, Pantry Staples, etc.], 
-        which best fits '{item_name}'? Respond ONLY with the name of the category."
-    
-    # Set up OpenAI API request
-    headers = {
-        'Authorization': f'Bearer {OPENAI_API_KEY}',
-        'Content-Type': 'application/json'
-    }
-    payload = {
-        'prompt': prompt,
-        'max_tokens': 10,
-    }
+    # Construct the OpenAI API request (chat-based API)
+    messages = [
+        {"role": "system", "content": "You are a helpful assistant."},
+        {"role": "user", "content": f"Out of these categories: Fresh Produce, Dairy, Pantry Staples, etc., which category does the item '{item_name}' best fit in? Respond ONLY with the category name."}
+    ]
 
     try:
-        response = requests.post('https://api.openai.com/v1/completions', headers=headers, json=payload)
-        response.raise_for_status()
-        result = response.json()
+        # Call the chat completions endpoint of OpenAI's new chat-based API
+        response = openai.ChatCompletion.create(
+            model="gpt-4o",  # Choose the correct model
+            messages=messages
+        )
 
-        # Extract the category from OpenAI response
-        category = result.get('choices', [{}])[0].get('text', '').strip()
+        # Extract the category from the OpenAI response
+        category = response['choices'][0]['message']['content'].strip()
 
         if not category:
+            logger.warning("No category predicted for the item.")
             return create_error_response(404, "No category predicted for the item.")
 
         logger.info("Category predicted by OpenAI: %s", category)
         
         return jsonify({
-            'message': 'Category predicted successfully',
-            'category': category
+            'category': category  # Return the predicted category in the response
         }), 200
 
-    except requests.exceptions.RequestException as e:
-        logger.error("Error communicating with OpenAI API: %s", e)
+    except openai.error.OpenAIError as e:
+        logger.error(f"Error communicating with OpenAI API: {str(e)}")
         return create_error_response(500, "Error predicting category.")
