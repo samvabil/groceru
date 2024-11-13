@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { sendMealsToBackend, addRecipe, getSavedRecipes } from '/src/api/recipe-API-calls';
+import { sendMealsToBackend, addRecipe} from '/src/api/recipe-API-calls';
 import RecipeBot from './RecipeBot'; // Import RecipeBot component
 
 const Recipes = () => {

@@ -1,32 +1,14 @@
 import React, { useState } from 'react';
+import { sendMealsToBackend } from '/src/api/recipe-API-calls'; // Update with the correct path to the API file
 
 const RecipeBot = () => {
     const [diet, setDiet] = useState('');
     const [allergies, setAllergies] = useState([]);
     const [calorieRange, setCalorieRange] = useState('');
+   
+    const [cuisineType, setCuisineType] = useState('');
+    const [recipes, setRecipes] = useState([]);
     const [responseMessage, setResponseMessage] = useState('');
-
-    // Submission function that sends all preferences at once
-    const submitPreferences = async () => {
-        if (!diet || !calorieRange) {
-            setResponseMessage("Please select a diet and calorie range.");
-            return;
-        }
-
-        try {
-            const response = await fetch('/get_preferences', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ diet, allergies, calorieRange })
-            });
-
-            const result = await response.json();
-            setResponseMessage(result.message || "Preferences submitted successfully!");
-        } catch (error) {
-            console.error('Error submitting preferences:', error);
-            setResponseMessage("There was an error submitting your preferences.");
-        }
-    };
 
     const handleDietClick = (selectedDiet) => setDiet(selectedDiet);
 
@@ -39,6 +21,30 @@ const RecipeBot = () => {
     };
 
     const handleCalorieRangeClick = (selectedCalorieRange) => setCalorieRange(selectedCalorieRange);
+
+    const handleCuisineTypeClick = (selectedCuisineType) => setCuisineType(selectedCuisineType);
+
+    const submitPreferences = async () => {
+        if (!diet || !calorieRange || !cuisineType) {
+            setResponseMessage("Please select a diet, calorie range, and cuisine type.");
+            return;
+        }
+
+        const items = { diet, allergies, calorieRange, cuisineType };
+
+        try {
+            const data = await sendMealsToBackend(items);
+            if (data.recipes) {
+                setRecipes(data.recipes || []);
+                setResponseMessage(data.message || "Recipes fetched successfully!");
+            } else {
+                setResponseMessage(data.message || "Failed to fetch recipes.");
+            }
+        } catch (error) {
+            console.error('Error submitting preferences:', error);
+            setResponseMessage("There was an error submitting your preferences.");
+        }
+    };
 
     const boxStyle = (isSelected) => ({
         cursor: 'pointer',
@@ -57,7 +63,7 @@ const RecipeBot = () => {
             <h2>Select Your Dietary Preferences</h2>
 
             <h3>Diet:</h3>
-            {['Vegetarian', 'Vegan', 'Low-Carb', 'Low-Fat', 'High-Protein', 'Alcohol-Free', 'Keto', 'Balanced'].map((option) => (
+            {['vegetarian', 'vegan', 'low-sugar', 'low-fat', 'high-protein','high-fiber', 'alcohol-free','balanced'].map((option) => (
                 <div
                     key={option}
                     onClick={() => handleDietClick(option)}
@@ -68,7 +74,7 @@ const RecipeBot = () => {
             ))}
 
             <h3>Allergies:</h3>
-            {['Dairy-Free', 'Egg-Free', 'Fish-Free', 'Gluten-Free', 'Lupine-Free'].map((option) => (
+            {['Gluten', 'Dairy', 'Eggs', 'Soy','Wheat','Fish'].map((option) => (
                 <div
                     key={option}
                     onClick={() => handleAllergyClick(option)}
@@ -79,11 +85,24 @@ const RecipeBot = () => {
             ))}
 
             <h3>Calorie Range:</h3>
-            {['0-500', '500-1000', '1000-1500', '1500+'].map((option) => (
+            {['0-500', '500-1000', '1000-1500', '1500-2000'].map((option) => (
                 <div
                     key={option}
                     onClick={() => handleCalorieRangeClick(option)}
                     style={boxStyle(calorieRange === option)}
+                >
+                    {option}
+                </div>
+            ))}
+
+        
+
+            <h3>Cuisine Type:</h3>
+            {['Italian', 'Mexican', 'Chinese', 'Indian', 'Japanese', 'Greek', 'French', 'Thai', 'Spanish', 'Mediterranean'].map((option) => (
+                <div
+                    key={option}
+                    onClick={() => handleCuisineTypeClick(option)}
+                    style={boxStyle(cuisineType === option)}
                 >
                     {option}
                 </div>
@@ -95,6 +114,21 @@ const RecipeBot = () => {
 
             <h3>Response:</h3>
             <p>{responseMessage}</p>
+
+            {recipes.length > 0 && (
+                <div>
+                    <h3>Recipes:</h3>
+                    <ul>
+                        {recipes.map((recipe, index) => (
+                            <li key={index}>
+                                <a href={recipe.link} target="_blank" rel="noopener noreferrer">
+                                    {recipe.title} - {Math.round(recipe.calories)} calories
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
         </div>
     );
 };
