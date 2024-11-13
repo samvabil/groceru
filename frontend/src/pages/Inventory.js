@@ -112,14 +112,17 @@ const setErrorWithTimer = (message, duration = 3000) => {
     }
 
     try {
-        const addedItem = await addGroceryItem(newItem, false);
-        setGroceryItems([...groceryItems, addedItem]);
-        setNewItem({ item_name: '', category: '', quantity: '', item_state: 'Low', location: 'Pantry' });
-        setShowAddRow(false);
-    } catch (error) {
-        console.error('Error adding item:', error);
-        setErrorWithTimer('❌ Oops! Something went wrong while adding the item. ❌');
-    }
+      const category = await categorizeItem(item_name);
+      const newItemWithCategory = { ...newItem, category };
+
+      const addedItem = await addGroceryItem(newItemWithCategory, false);
+      setGroceryItems([...groceryItems, addedItem]);
+      setNewItem({ item_name: '', category: '', quantity: '', item_state: 'Low', location: 'Pantry' });
+      setShowAddRow(false);
+  } catch (error) {
+      console.error('Error adding item:', error);
+      setErrorWithTimer('❌ Oops! Something went wrong while adding the item. ❌');
+  }
 };
 
 
