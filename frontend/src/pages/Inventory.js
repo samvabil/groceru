@@ -114,7 +114,7 @@ const setErrorWithTimer = (message, duration = 3000) => {
     try {
         const addedItem = await addGroceryItem(newItem, false);
         setGroceryItems([...groceryItems, addedItem]);
-        setNewItem({ item_name: '', category: '', quantity: '', item_state: 'Low', location: 'Pantry' });
+        setNewItem({ item_name: '', category: '', quantity: '', item_state: 'High', location: 'Pantry' });
         setShowAddRow(false);
     } catch (error) {
         console.error('Error adding item:', error);
