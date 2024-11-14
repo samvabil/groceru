@@ -51,7 +51,7 @@ export const sendMealsToBackend = async (items) => {
  * @param {string} calorieRange - Calorie range input by the user.
  * @returns {Promise<Object>} - Edamam API response data.
  */
-export const fetchRecipesFromBackend = async ( cuisineType, diet, allergies, calorieRange) => {
+export const fetchRecipesFromBackend = async (cuisineType, diet, allergies, calorieRange) => {
     const token = localStorage.getItem('token'); // Authorization token if needed
     const payload = { cuisineType, diet, allergies, calorieRange }; // Construct request payload
 
@@ -85,36 +85,56 @@ export const fetchRecipesFromBackend = async ( cuisineType, diet, allergies, cal
  * @returns {Promise<Object>} - Backend response data with saved recipes.
  */
 
+export const addRecipe = async (recipe) => {
+    const token = localStorage.getItem('token');  // Retrieve token from localStorage
+    const user_id = localStorage.getItem('user_id');  // Ensure user_id is available in localStorage
 
-/**
- * Adds a new recipe to the user's saved recipes.
- * @param {Object} newRecipe - The recipe details to save.
- * @returns {Promise<Object>} - Backend response data after saving the recipe.
- */
-export const addRecipe = async (newRecipe) => {
-    const token = localStorage.getItem('token');
+
+
+    // Log token and user_id to ensure they are available
+    console.log("Token:", token);
+    console.log("User ID:", user_id);
+
+    // Log the recipe data being sent to the backend
+    console.log("Saving recipe with details:", {
+        user_id,  // Include user_id in the logged data
+        title: recipe.title,
+        link: recipe.link,
+        calories: recipe.calories,
+        dietLabels: recipe.dietLabels
+    });
 
     try {
+        // Send POST request to save the recipe
         const response = await fetch(`${BACK_URL}save_recipe`, {
             method: 'POST',
-            credentials: 'include',
+            credentials: 'include',  // Include credentials (cookies/session)
             headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',  // Indicate JSON content type
+                'Authorization': `Bearer ${token}`,  // Include the token for authentication (if needed)
             },
-            body: JSON.stringify(newRecipe),
+            body: JSON.stringify({
+                user_id: user_id,  // Explicitly include user_id
+                title: recipe.title,
+                link: recipe.link,
+                calories: recipe.calories,
+                dietLabels: recipe.dietLabels
+            })  // Send the recipe data in the body
         });
 
+        // Handle failure response
         if (!response.ok) {
-            console.error("Failed response from backend:", response.status, response.statusText);
-            throw new Error('Failed to add recipe');
+            const errorData = await response.json();
+            console.error("Failed response from backend:", response.status, response.statusText, errorData);
+            throw new Error(`Backend error: ${errorData.message || response.statusText}`);
         }
 
+        // Handle success response
         const data = await response.json();
-        console.log("Recipe added successfully:", data);
+        console.log("Recipe saved successfully:", data);
         return data;
     } catch (error) {
-        console.error('Error adding recipe:', error);
-        throw error;
+        console.error('Error saving recipe:', error);
+        throw error;  // Throw the error to be handled by the caller
     }
 };
