@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { sendMealsToBackend, addRecipe} from '/src/api/recipe-API-calls';
+import { sendMealsToBackend, addRecipe } from '/src/api/recipe-API-calls';
 import RecipeBot from './RecipeBot'; // Import RecipeBot component
 
 const Recipes = () => {
@@ -9,7 +9,6 @@ const Recipes = () => {
     const [savedRecipes, setSavedRecipes] = useState([]);
     const [hoveredLink, setHoveredLink] = useState(null);
     const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-    const [favoritedRecipe, setFavoritedRecipes] = useState([]);
     const BACK_URL = 'http://localhost:5001/';
 
     // Fetch user's first name
@@ -20,16 +19,6 @@ const Recipes = () => {
         }
         fetchSavedRecipes();
     }, []);
-    
-    // Fetching saved recipes from backend 
-    const fetchSavedRecipes = async () =>{
-        try{
-            const response = await getSavedRecipes();
-            setSavedRecipes(response || []);
-        } catch (error) {
-            console.error('Error fetching saved recipes:', error);
-        }
-    }
 
     // Fetch inventory items from backend
     useEffect(() => {
@@ -75,8 +64,8 @@ const Recipes = () => {
                     title: recipe.title,
                     link: recipe.link,
                     calories: recipe.calories,
-                    dietLabels: Array.isArray(recipe.dietLabels) && recipe.dietLabels.length > 0 
-                        ? recipe.dietLabels.join(', ') 
+                    dietLabels: Array.isArray(recipe.dietLabels) && recipe.dietLabels.length > 0
+                        ? recipe.dietLabels.join(', ')
                         : null
                 }));
                 setRecipes(formattedRecipes);
@@ -91,39 +80,89 @@ const Recipes = () => {
     // Save recipe to backend & update list 
     const savedRecipe = async (recipe) => {
         try {
-            await addRecipe(recipe);
-            setSavedRecipes([...savedRecipes, recipe]);
-        } catch (error){
+            await addRecipe(recipe);  // This adds the recipe to the backend
+            setSavedRecipes(prev => [...prev, recipe]);  // Use functional form for state update
+        } catch (error) {
             console.error('Error saving recipe:', error);
         }
     }
 
-    // Toggle saving a recipe
-    const toggleSaveRecipe = (recipe) => {
-        setFavoritedRecipes((prevFavorites) => {
-            if (prevFavorites.find(fav => fav.title === recipe.title)) {
-                // If it is, remove it from favorites
-                return prevFavorites.filter(fav => fav.title !== recipe.title);
-            } else {
-                // If it is not, add it to favorites
-                return [...prevFavorites, recipe];
-            }
-        });
-    }
+    const toggleSaveRecipe = async (recipe) => {
+        const isSaved = savedRecipes.some(saved => saved.title === recipe.title);
+        if (isSaved) {
+            // Remove from local state and backend
+            const updateSavedRecipes = savedRecipes.filter(fav => fav.title !== recipe.title);
+            setSavedRecipes(updateSavedRecipes);
+
+            await fetch('/api/delete-recipe', {  // Delete from backend
+                method: 'DELETE',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title: recipe.title })
+            });
+        } else {
+            // Add to local state and backend
+            setSavedRecipes(prev => [...prev, recipe]);  // Use functional state update
+            await addRecipe(recipe);  // Call the function to save to backend
+        }
+    };
 
     // Verifying the recipe is saved
     const isRecipeSaved = (recipeTitle) => {
         return savedRecipes.some(savedRecipe => savedRecipe.title === recipeTitle);
     }
 
+    const fetchSavedRecipes = async () => {
+        const token = localStorage.getItem('token');
+        try {
+            const response = await fetch(`${BACK_URL}get_saved_recipes`, {
+                method: 'GET',
+                credentials: 'include',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+            if (!response.ok) throw new Error('Failed to fetch saved recipes');
+            const data = await response.json();
+            setSavedRecipes(data || []);
+        } catch (error) {
+            console.error('Error fetching saved recipes:', error);
+        }
+    };
+
+    const handleSaveRecipe = async (recipe) => {
+        const response = await fetch('/save_recipe', {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('token')}`,  // Add token if necessary
+            },
+            body: JSON.stringify({
+                title: recipe.title,
+                link: recipe.link,
+                calories: recipe.calories,
+                dietLabels: recipe.dietLabels
+            })
+        });
+
+        if (response.ok) {
+            console.log('Recipe saved successfully!');
+            // Handle success (e.g., update UI)
+        } else {
+            console.error('Failed to save recipe🍽️!');
+        }
+    };
+
     // Sidebar component defined within Recipes component
-    const SavedRecipesSidebar = () => {
+    const SavedRecipesSidebar = ({ savedRecipes }) => {
         return (
             <div className="saved-recipes-sidebar">
                 <h2>Saved Recipes🥘</h2>
-                {favoritedRecipe.length > 0 ? (
+                {savedRecipes.length > 0 ? (
                     <ul>
-                        {favoritedRecipe.map((recipe, index) => (
+                        {savedRecipes.map((recipe, index) => (
                             <li key={index}>
                                 <a href={recipe.link} target="_blank" rel="noopener noreferrer">
                                     {recipe.title}
@@ -238,12 +277,12 @@ const Recipes = () => {
                                     <td>{recipe.dietLabels || 'N/A'}</td>
                                     <td>
                                         <button className="heart-button"
-                                        style={{
-                                            color: favoritedRecipe.find(fav => fav.title === recipe.title) ? 'red' : 'pink'
-                                        }}
-                                        onClick={() => toggleSaveRecipe(recipe)}
+                                            style={{
+                                                color: savedRecipes.find(fav => fav.title === recipe.title) ? 'red' : 'pink'
+                                            }}
+                                            onClick={() => toggleSaveRecipe(recipe)}
                                         >
-                                            {favoritedRecipe.find(fav => fav.title === recipe.title) ? '❤️' : '🩷'}
+                                            {savedRecipes.find(fav => fav.title === recipe.title) ? '❤️' : '🩷'}
                                         </button>
                                     </td>
                                 </tr>
@@ -251,10 +290,10 @@ const Recipes = () => {
                         </tbody>
                     </table>
                 ) : (
-                    <p>No recipes available. Try adjusting your selections.</p>
+                    <p>No recipes available just yet!</p>
                 )}
             </div>
-            <SavedRecipesSidebar />
+            <SavedRecipesSidebar savedRecipes={savedRecipes} />
         </div>
     );
 };
