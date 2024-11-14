@@ -52,11 +52,18 @@ const GroceryForm = ({ onSubmit }) => {
   };
 
   const handleSubmit = async () => {
+    // Check if no items have been added to the list before submitting
+    if (groceryItems.length === 0) {
+      setErrorMessage("⚠️ Please add items to the list before submitting.");
+      return;
+    }
+
     try {
-      for (const item of groceryItems) {
-        await addGroceryItem(item, true);
-      }
-      onSubmit(groceryItems); // Transfer items to GroceryList
+      const newItems = await Promise.all(groceryItems.map(async (item) => {
+        await addGroceryItem(item);
+        return item;
+      }));
+      onSubmit(newItems); // Transfer items to GroceryList
       setGroceryItems([]); // Clear form items
       alert("Grocery items submitted successfully!");
     } catch (error) {
