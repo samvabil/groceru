@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import GroceryForm from './GroceryForm';
 import { getGroceryItems, addGroceryItem, deleteGroceryItem } from '/src/api/grocery-API-calls';
 
+
 const GroceryList = () => {
     const [firstName, setFirstName] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('All');
@@ -12,8 +13,10 @@ const GroceryList = () => {
     const [errorMessage, setErrorMessage] = useState('');
     const [inventoryErrorMessage, setInventoryErrorMessage] = useState('');
 
+
     const categories = ['All', 'Fresh Produce', 'Dairy and Eggs', 'Pantry Staples', 'Meat, Seafood, and Alternatives', 'Frozen Foods', 'Snacks and Beverages', 'Household and Miscellaneous'];
     const locations = ['All', 'Pantry', 'Fridge', 'Freezer'];
+
 
     useEffect(() => {
         const storedFirstName = localStorage.getItem('first_name');
@@ -23,6 +26,7 @@ const GroceryList = () => {
         fetchGroceries();
     }, []);
 
+
     const fetchGroceries = async () => {
         try {
             const items = await getGroceryItems();
@@ -31,6 +35,7 @@ const GroceryList = () => {
             setErrorMessage('❌ Failed to load items. Please try again later.');
         }
     };
+
 
     const handleDeleteItem = async (item_id) => {
         try {
@@ -42,27 +47,26 @@ const GroceryList = () => {
         }
     };
 
-    const handleFormSubmit = async (newItem) => {
-        const { item_name, category, quantity, location } = newItem;
-        if (!item_name || !category || quantity === '' || quantity < 0 || !location) {
-            setErrorMessage('🌟 All fields are required, and quantity must be a non-negative number! 🌟');
-            return;
-        }
-        setGroceryItems(prevItems => [...prevItems, { ...newItem, selected: false }]);
+
+    const handleFormSubmit = (newItems) => {
+        setGroceryItems(prevItems => [...prevItems, ...newItems]);
         setIsFormVisible(false);
     };
-
+   
     const toggleModal = () => {
         setIsModalOpen(!isModalOpen);
     };
+
 
     const handleCategoryChange = (event) => {
         setSelectedCategory(event.target.value);
     };
 
+
     const handleLocationChange = (event) => {
         setSelectedLocation(event.target.value);
     };
+
 
     const handleCheckboxChange = (item_id) => {
         setGroceryItems(prevItems =>
@@ -72,17 +76,20 @@ const GroceryList = () => {
         );
     };
 
+
     const filteredItems = groceryItems.filter(item => {
         const categoryMatch = selectedCategory === 'All' || item.category === selectedCategory;
         const locationMatch = selectedLocation === 'All' || item.location === selectedLocation;
         return categoryMatch && locationMatch;
     });
 
+
     return (
         <div className="grocery-container">
             <h1 className="grocery-welcome">{firstName}'s Grocery List</h1>
             {errorMessage && <div className="error-message">{errorMessage}</div>}
             {inventoryErrorMessage && <div className="error-message">{inventoryErrorMessage}</div>}
+
 
             <div className="grocery-options-and-table">
                 <div className="grocery-table-options">
@@ -92,14 +99,15 @@ const GroceryList = () => {
                     </button>
                 </div>
 
+
                 {isModalOpen && (
                     <div className="modal-overlay">
                         <div className="modal-content">
                             <p>Filter by:</p>
                             <label htmlFor="category-select">Category</label>
-                            <select 
-                                id="category-select" 
-                                value={selectedCategory} 
+                            <select
+                                id="category-select"
+                                value={selectedCategory}
                                 onChange={handleCategoryChange}
                             >
                                 {categories.map(category => (
@@ -109,9 +117,9 @@ const GroceryList = () => {
                                 ))}
                             </select>
                             <label htmlFor="location-select">Location</label>
-                            <select 
-                                id="location-select" 
-                                value={selectedLocation} 
+                            <select
+                                id="location-select"
+                                value={selectedLocation}
                                 onChange={handleLocationChange}
                             >
                                 {locations.map(location => (
@@ -124,6 +132,7 @@ const GroceryList = () => {
                         </div>
                     </div>
                 )}
+
 
                 <div className="grocery-table">
                     <table>
@@ -169,7 +178,9 @@ const GroceryList = () => {
                 </div>
             </div>
 
+
             {isFormVisible && <GroceryForm onSubmit={handleFormSubmit} />}
+
 
             <button onClick={() => setIsFormVisible(!isFormVisible)} className="button">
                 {isFormVisible ? 'Hide Form' : 'Add Item'}
@@ -178,5 +189,6 @@ const GroceryList = () => {
         </div>
     );
 };
+
 
 export default GroceryList;
