@@ -1,6 +1,6 @@
 const BACK_URL = 'http://localhost:5001/';
 
-const categorizeItem = async (itemName) => {
+export const categorizeItem = async (itemName) => {
     try {
         const response = await fetch(`${BACK_URL}categorize_item`, { 
             method: 'POST',
