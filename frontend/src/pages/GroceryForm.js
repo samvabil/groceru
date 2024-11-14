@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
 import { addGroceryItem } from '/src/api/grocery-API-calls';
 
-
 const GroceryForm = ({ onSubmit }) => {
   const [groceryItems, setGroceryItems] = useState([]);
   const [newItem, setNewItem] = useState({ item_name: '', category: '', quantity: '', location: '' });
   const [errorMessage, setErrorMessage] = useState('');
-
 
   const handleNewItemChange = (e, field) => {
     const { value } = e.target;
@@ -15,7 +13,6 @@ const GroceryForm = ({ onSubmit }) => {
       [field]: value
     }));
   };
-
 
   const validateNewItem = () => {
     if (!newItem.item_name.trim() && !newItem.category.trim() && !newItem.quantity && !newItem.location.trim()) {
@@ -36,7 +33,6 @@ const GroceryForm = ({ onSubmit }) => {
     return null;
   };
 
-
   const handleAddItem = () => {
     const error = validateNewItem();
     if (error) {
@@ -44,21 +40,24 @@ const GroceryForm = ({ onSubmit }) => {
       return;
     }
 
-
     const newItemToAdd = {
       ...newItem,
       item_id: groceryItems.length + 1,
       quantity: parseInt(newItem.quantity),
     };
 
-
     setGroceryItems([...groceryItems, newItemToAdd]);
     setNewItem({ item_name: '', category: '', quantity: '', location: '' });
     setErrorMessage('');
   };
 
-
   const handleSubmit = async () => {
+    // Check if no items have been added to the list before submitting
+    if (groceryItems.length === 0) {
+      setErrorMessage("⚠️ Please add items to the list before submitting.");
+      return;
+    }
+
     try {
       const newItems = await Promise.all(groceryItems.map(async (item) => {
         await addGroceryItem(item);
@@ -73,17 +72,14 @@ const GroceryForm = ({ onSubmit }) => {
     }
   };
 
-
   const handleDeleteItem = (item_id) => {
     setGroceryItems(groceryItems.filter(item => item.item_id !== item_id));
   };
-
 
   return (
     <div>
       <h2>Add Items to Your Grocery List</h2>
       {errorMessage && <div>{errorMessage}</div>}
-
 
       <table>
         <thead>
@@ -115,7 +111,6 @@ const GroceryForm = ({ onSubmit }) => {
           )}
         </tbody>
       </table>
-
 
       <div>
         <input
@@ -154,7 +149,6 @@ const GroceryForm = ({ onSubmit }) => {
         </select>
       </div>
 
-
       <div>
         <button onClick={handleAddItem}>Add to List</button>
         <button onClick={handleSubmit}>Submit Groceries</button>
@@ -162,6 +156,5 @@ const GroceryForm = ({ onSubmit }) => {
     </div>
   );
 };
-
 
 export default GroceryForm;
