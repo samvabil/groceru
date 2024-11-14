@@ -12,6 +12,8 @@ const RecipeBot = () => {
     const [showCalorieRange, setShowCalorieRange] = useState(false);
     const [showCuisineType, setShowCuisineType] = useState(false);
     const [chatStep, setChatStep] = useState(0);
+    const [savedRecipes, setSavedRecipes] = useState({});
+    const [favoriteRecipes, setFavoriteRecipes] = useState({});
 
     const handleDietClick = (selectedDiet) => {
         setDiet(selectedDiet);
@@ -57,6 +59,20 @@ const RecipeBot = () => {
     };
 
     const handleChatbotClick = () => setChatStep(1);
+
+    const toggleSaveRecipe = (index) => {
+        setSavedRecipes((prevSaved) => ({
+            ...prevSaved,
+            [index]: !prevSaved[index],
+        }));
+    };
+
+    const toggleFavoriteRecipe = (index) => {
+        setFavoriteRecipes((prevFavorites) => ({
+            ...prevFavorites,
+            [index]: !prevFavorites[index],
+        }));
+    };
 
     const boxStyle = (isSelected) => ({
         cursor: 'pointer',
@@ -175,6 +191,18 @@ const RecipeBot = () => {
                                 <a href={recipe.link} target="_blank" rel="noopener noreferrer">
                                     {recipe.title} - {Math.round(recipe.calories)} calories
                                 </a>
+                                <span
+                                    style={{ marginLeft: '10px', cursor: 'pointer' }}
+                                    onClick={() => toggleSaveRecipe(index)}
+                                >
+                                    {savedRecipes[index] ? '💾 Saved' : '💾 Save'}
+                                </span>
+                                <span
+                                    style={{ marginLeft: '10px', cursor: 'pointer' }}
+                                    onClick={() => toggleFavoriteRecipe(index)}
+                                >
+                                    {favoriteRecipes[index] ? '❤️ Favorited' : '❤️ Favorite'}
+                                </span>
                             </li>
                         ))}
                     </ul>
