@@ -191,3 +191,24 @@ def add_recipe_item():
 
     return jsonify(new_recipe), 201
 
+#users can now delete unwanted recipes
+@recipes_bp.route('/recipe_items', methods=['DELETE'])
+@login_required
+def delete_recipe_item():
+    user_id = session['user_id']  # Get user ID from session
+    recipe_title = request.get_json().get('title')  # Get the title from request
+
+    # Establish database connection
+    conn = get_db_connection()
+
+    # Execute the DELETE query
+    conn.execute('DELETE FROM Recipes WHERE user_id = ? AND title = ?', (user_id, recipe_title))
+
+    # Commit and close the connection
+    conn.commit()
+    conn.close()
+
+    # Send a success response
+    return jsonify({"message": "Recipe deleted successfully"}), 200
+
+
