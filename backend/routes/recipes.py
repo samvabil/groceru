@@ -163,72 +163,31 @@ def search_recipes():
         return create_error_response(500, "Error fetching recipes from Edamam API.")
     
 
-
-@recipes_bp.route('/save_recipe', methods=['POST'])
+# Fetch recipe items for the logged-in user
+@recipes_bp.route('/recipe_items', methods=['GET'])
 @login_required
-def save_recipe():
-    user_id = session.get['user_id']
-    if not user_id:
-        logger.warning("User ID missing in session.")
-        return create_error_response(401, "Unauthorized access. User ID is missing.")
-    
-    data = request.json
-    logger.info("Received JSON data: %s", data)  # Log the full JSON data for debugging
-
-
-    recipe_title = data.get("title")
-    recipe_link = data.get("link")
-    calories = data.get("calories")
-    diet_labels = data.get("dietLabels", [])
-
-    # Validation checks
-    if not recipe_title:
-        return create_error_response(400, "Recipe title is required.")
-    
-    # Convert calories to an integer, if possible
-    try:
-        calories = int(calories)
-    except (TypeError, ValueError):
-        return create_error_response(400, "Calories must be a valid integer.")
-    
-    # Ensure diet_labels is a list
-    if not isinstance(diet_labels, list):
-        return create_error_response(400, "Diet labels must be provided as a list.")
-
-    # Log the processed data before sending it to the database
-    logger.info("Processed recipe data - User ID: %s, Title: %s, Link: %s, Calories: %d, Diet Labels: %s",
-                user_id, recipe_title, recipe_link, calories, diet_labels)
-
-    # Establish database connection
+def get_recipe_items():
+    user_id = session['user_id']  # Get user ID from session
     conn = get_db_connection()
-    cursor = conn.cursor()
+    recipes = conn.execute('SELECT * FROM Recipes WHERE user_id = ?', (user_id,)).fetchall()    
+    conn.close()
 
-    try:
-        # SQL insert statement (store diet_labels as JSON string for simplicity)
-        query = """
-            INSERT INTO recipes (user_id, title, link, calories, diet_labels)
-            VALUES (?, ?, ?, ?, ?)
-        """
-        # Execute the query with the provided data
-        cursor.execute(query, (user_id, recipe_title, recipe_link, calories, str(diet_labels)))
-        
-        # Log the exact query data being sent to the database
-        logger.info("Inserting into database with user_id: %s, title: %s, link: %s, calories: %d, diet_labels: %s",
-                    user_id, recipe_title, recipe_link, calories, diet_labels)
+    if not recipes:
+        return create_error_response(404, "No recipes found.")
+    return jsonify([dict(recipe) for recipe in recipes])
 
-        # Commit the transaction
-        conn.commit()
-        logger.info("Recipe saved successfully for user: %s", user_id)
+@recipes_bp.route('/recipe_items', methods=['POST'])
+@login_required
+def add_recipe_item():
+    user_id = session['user_id']
+    new_recipe = request.get_json()
+    new_recipe['user_id'] = user_id
 
-        return jsonify({"message": "Recipe saved successfully!"}), 201
+    conn = get_db_connection()
+    conn.execute('INSERT INTO Recipes (name, ingredients, instructions, user_id) VALUES (?, ?, ?, ?)',
+                 (new_recipe['name'], new_recipe['ingredients'], new_recipe['instructions'], new_recipe['user_id']))
+    conn.commit()
+    conn.close()
 
-    except Exception as e:
-        # Rollback in case of error
-        conn.rollback()
-        logger.error("Failed to save recipe: %s", e)
-        return create_error_response(500, f"Failed to save recipe: {str(e)}")
+    return jsonify(new_recipe), 201
 
-    finally:
-        # Close the connection in both success and error cases
-        cursor.close()
-        conn.close()
