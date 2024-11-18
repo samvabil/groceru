@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { sendMealsToBackend, addRecipe} from '/src/api/recipe-API-calls';
+import { sendMealsToBackend, saveRecipe, fetchSavedRecipesData, deleteRecipeItem } from '/src/api/recipe-API-calls';
 import RecipeBot from './RecipeBot'; // Import RecipeBot component
 
 const Recipes = () => {
@@ -57,6 +57,31 @@ const Recipes = () => {
         fetchInventoryItems();
     }, []);
 
+    
+    const handleSaveRecipe = async (recipe) => {
+        try {
+            const response = await fetch(`${BACK_URL}recipe_items`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                body: JSON.stringify(recipe)
+            });
+    
+            if (!response.ok) {
+                throw new Error('Failed to save recipe');
+            }
+    
+            // Fetch latest saved recipes after saving a new one
+            await fetchSavedRecipesData(); // Make sure UI is updated with the new list
+    
+        } catch (error) {
+            console.error('Error saving recipe:', error);
+        }
+    };
+
     const handleGenerateRecipes = async () => {
         console.log("Button clicked! Generate Recipe function triggered.");
         console.log("Inventory Items (before sending to backend):", inventoryItems);
@@ -100,43 +125,96 @@ const Recipes = () => {
 
     // Toggle saving a recipe
     const toggleSaveRecipe = (recipe) => {
-        setFavoritedRecipes((prevFavorites) => {
-            if (prevFavorites.find(fav => fav.title === recipe.title)) {
-                // If it is, remove it from favorites
-                return prevFavorites.filter(fav => fav.title !== recipe.title);
-            } else {
-                // If it is not, add it to favorites
-                return [...prevFavorites, recipe];
+        try {
+        if (isRecipeSaved(recipe)) {
+            // Recipe is already saved, unfavorite it
+            await deleteRecipe(recipe);  // API call to delete from favorites
+            setSavedRecipes(savedRecipes.filter(r => r.title !== recipe.title)); // Update local state
+        } else {
+            // Recipe is not saved, favorite it
+            await saveRecipe(recipe);  // API call to save to favorites
+            setSavedRecipes([...savedRecipes, recipe]);  // Update local state
+            console.log("Updated saved recipes:", [...savedRecipes, recipe]); // Check if state is updated
+        }
+    } catch (error) {
+        console.error('Error toggling recipe:', error);
+    }
+};
+    const isRecipeSaved = (recipe) => savedRecipes.some(savedRecipe => savedRecipe.title === recipe.title);
+    // Fetch saved recipes from the backend
+    const fetchSavedRecipesData = async () => {
+        const token = localStorage.getItem('token');
+        try {
+            const response = await fetch(`${BACK_URL}recipe_items`, {
+                method: 'GET',
+                credentials: 'include',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+            });
+
+            if (!response.ok) throw new Error('Failed to fetch saved recipes');
+
+            const data = await response.json();
+            setSavedRecipes(data || []);
+        } catch (error) {
+            console.error('Error fetching saved recipes:', error);
+        }
+    };
+     //calls backend API to delete a recipe and updates the frontend state
+     const deleteRecipe = async (recipeTitle) => {
+        try {
+            const response = await fetch(`${BACK_URL}recipe_items`, {
+                method: 'DELETE',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                body: JSON.stringify({ title: recipeTitle }),
+
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to delete recipe');
             }
-        });
-    }
 
-    // Verifying the recipe is saved
-    const isRecipeSaved = (recipeTitle) => {
-        return savedRecipes.some(savedRecipe => savedRecipe.title === recipeTitle);
-    }
+            const data = await response.json();
+            console.log('Delete response:', data.message); // Log success message from backend
 
-    // Sidebar component defined within Recipes component
-    const SavedRecipesSidebar = () => {
-        return (
-            <div className="saved-recipes-sidebar">
-                <h2>Saved Recipes🥘</h2>
-                {favoritedRecipe.length > 0 ? (
-                    <ul>
-                        {favoritedRecipe.map((recipe, index) => (
-                            <li key={index}>
+            // Remove recipe from local state
+            setSavedRecipes((prevSavedRecipes) =>
+                prevSavedRecipes.filter((recipe) => recipe.title !== recipeTitle)
+            );
+
+        } catch (error) {
+            console.error('Error deleting recipe:', error);
+        }
+    };
+
+    const SavedRecipesSidebar = ({ savedRecipes }) => (
+        <div className="saved-recipes-sidebar">
+            <h2>Saved Recipes🥘</h2>
+            {savedRecipes.length > 0 ? (
+                <ul>
+                    {savedRecipes.map((recipe, index) => (
+                        <li key={index}>
+                            {recipe.link ? (
                                 <a href={recipe.link} target="_blank" rel="noopener noreferrer">
                                     {recipe.title}
                                 </a>
-                            </li>
-                        ))}
-                    </ul>
-                ) : (
-                    <p>No saved recipes yet!</p>
-                )}
-            </div>
-        );
-    };
+                            ) : (
+                                <span>{recipe.title}</span>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            ) : (
+                <p>No saved recipes yet!</p>
+            )}
+        </div>
+    );
 
     const handleMouseEnter = (link, event) => {
         setHoveredLink(link);
@@ -239,11 +317,11 @@ const Recipes = () => {
                                     <td>
                                         <button className="heart-button"
                                         style={{
-                                            color: favoritedRecipe.find(fav => fav.title === recipe.title) ? 'red' : 'pink'
+                                            color: savedRecipes.some(fav => fav && fav.title === recipe.title) ? 'red' : 'pink'
                                         }}
                                         onClick={() => toggleSaveRecipe(recipe)}
                                         >
-                                            {favoritedRecipe.find(fav => fav.title === recipe.title) ? '❤️' : '🩷'}
+                                           {savedRecipes.some(fav => fav && fav.title === recipe.title) ? '❤️' : '🩷'}
                                         </button>
                                     </td>
                                 </tr>
