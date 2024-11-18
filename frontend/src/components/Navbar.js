@@ -9,7 +9,6 @@ const Navbar = ({ setIsLoggedIn }) => {
       <nav>
         <div className="logo"><h1>GrocerU</h1></div>
         <div className="navbar-actions">
-          <button onClick={() => navigate('/home')}>Home</button>
           <button onClick={() => navigate('/inventory')}>Inventory</button>
           <button onClick={() => navigate('/grocery-list')}>Grocery List</button>
           <button onClick={() => navigate('/recipes')}>Recipes</button>

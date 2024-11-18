@@ -26,7 +26,7 @@ const Login = ({ setIsLoggedIn }) => {
             await login(formData); // Call the login function
             setIsLoggedIn(true); // Update login state
             setMessage('Login successful'); // Success message
-            navigate('/home'); // Navigate to home after successful login
+            navigate('/inventory'); // Navigate to home after successful login
         } catch (error) {
             if (error.message.includes("Too many invalid login attempts")) {
                 setMessage("Too many failed attempts. Please try again later.");
