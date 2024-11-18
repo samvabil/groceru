@@ -5,7 +5,6 @@ import os
 
 shelf_life_bp = Blueprint('shelf_life', __name__)
 
-# Path to your CSV file
 csv_path = "/app/database/FoodKeeper-Data.csv"
 
 # Check if file exists
@@ -48,63 +47,46 @@ def get_shelf_life_info(row, location):
             'DOP_Freeze_Min', 'DOP_Freeze_Max', 'DOP_Freeze_Metric', 'DOP_Freeze_Tips'
         ]
     }
-    
-    # Default to "any" if location is not valid
-    if location not in location_columns_map and location != 'any':
-        return {}
 
-    storage_info = {}
-    
-    # If location is 'any', include all location information
-    if location == 'any':
-        for loc, cols in location_columns_map.items():
-            storage_info[loc] = row[cols].dropna().to_dict() if not row[cols].isna().all() else f"Not recommended to store in {loc}"
-    else:
-        cols = location_columns_map.get(location, [])
-        storage_info[location] = row[cols].dropna().to_dict() if not row[cols].isna().all() else f"Not recommended to store in {location}"
-    
-    return storage_info
+    try:
+        cols = location_columns_map[location]
+        storage_info = row[cols].dropna().to_dict()
+        return storage_info if storage_info else f"Not recommended to store in {location}"
+    except KeyError:
+        raise ValueError(f"Invalid location: {location}")
 
 # API endpoint to retrieve shelf life information for a product by name and location
 @shelf_life_bp.route('/shelf_life', methods=['GET'])
 def get_shelf_life():
-    # Get the product name and location from query parameters
     product_name = request.args.get('name', '').strip().lower()
-    location = request.args.get('location', 'any').strip().lower()  # Default to 'any' if location is not provided
+    location = request.args.get('location', '').strip().lower()
 
     if not product_name:
         return jsonify({"error": "Product name is required"}), 400
+    if not location:
+        return jsonify({"error": "Location is required"}), 400
 
-    # Filter the DataFrame for an exact match on the requested product name
     product_data = data[data['Name'].str.lower() == product_name]
 
-    # Check if the product was found
     if product_data.empty:
-        return jsonify({"error": "Product not found"}), 404
+        return jsonify({"message": f"The item '{product_name}' is not currently in our shelf life dataset."}), 200
 
-    # If multiple matches are found, return a selection summary
-    if len(product_data) > 1:
-        selection_summary = [
-            {
-                "Name": row["Name"],
-                "Name_subtitle": row["Name_subtitle"],
-                "Keywords": row["Keywords"]
-            }
-            for _, row in product_data.iterrows()
-        ]
-        return jsonify({"options": selection_summary}), 200
+    # Handle single match case
+    if len(product_data) == 1:
+        selected_item = product_data.iloc[0]
+        shelf_life_info = get_shelf_life_info(selected_item, location)
+        if "error" in shelf_life_info:
+            return jsonify(shelf_life_info), 400
 
-    # If only one match, return the shelf life details for the specified location
-    selected_item = product_data.iloc[0]
-    shelf_life_info = get_shelf_life_info(selected_item, location)
+        return jsonify(shelf_life_info)
 
-    response_data = {
-        "Name": selected_item["Name"],
-        "Name_subtitle": selected_item["Name_subtitle"],
-        "Keywords": selected_item["Keywords"],
-        **shelf_life_info
-    }
-
-    response_data = product_data.replace({np.nan: None}).to_dict(orient='records')
-
-    return jsonify(response_data)
+    # Handle multiple matches case
+    selection_summary = [
+        {
+            "Name": row["Name"],
+            "Name_subtitle": row.get("Name_subtitle"),  
+            "Keywords": row.get("Keywords")          
+        }
+        for _, row in product_data.iterrows()
+    ]
+    return jsonify({"options": selection_summary}), 200
