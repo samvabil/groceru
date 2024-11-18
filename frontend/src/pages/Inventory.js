@@ -229,62 +229,31 @@ const setErrorWithTimer = (message, duration = 3000) => {
     return categoryMatch && availabilityMatch && locationMatch;
   }) : [];  
 
-const getShelfLifeInfo = async (itemName, itemId, location) => {
-  try {
-    setShelfLifeData(null); 
-    
-    const data = await fetchShelfLife(itemName, location);
-    if (data.error) {
-      setShelfLifeData("No data available.");
-    } else {
-      const info = data[0];
-      const shelfLifeDetails = formatShelfLifeInfo(info, location);
-      setShelfLifeData(shelfLifeDetails);
-      setHoveredItemId(itemId); 
+  const getShelfLifeInfo = async (itemName, itemId, location) => {
+    try {
+      setShelfLifeData(null); // Clear previous data
+      const response = await fetchShelfLife(itemName, location);
+  
+      if (response.message) {
+        // Handle single message (e.g., "Not recommended to store in fridge")
+        setShelfLifeData(response.message);
+      } else if (response.options) {
+        // Handle multiple matches for ambiguous names
+        setShelfLifeData({
+          type: "options",
+          data: response.options,
+        });
+      } else {
+        // Handle specific shelf life information
+        setShelfLifeData(response);
+      }
+  
+      setHoveredItemId(itemId); // Track which item is hovered
+    } catch (error) {
+      console.error("Error fetching shelf life data:", error);
+      setShelfLifeData("Could not retrieve shelf life data.");
     }
-  } catch (error) {
-    console.error("Error fetching shelf life data:", error);
-  }
-};
-
-const formatShelfLifeInfo = (data, location) => {
-  let formatted = '';
-
-  switch (location) {
-    case 'Pantry':
-      if (data.Pantry_Min && data.Pantry_Max) {
-        formatted += `Pantry Shelf Life: ${data.Pantry_Min} - ${data.Pantry_Max} ${data.Pantry_Metric}\n`;
-      }
-      if (data.Pantry_tips) {
-        formatted += `Pantry Tips: ${data.Pantry_tips}\n`;
-      }
-      break;
-
-    case 'Fridge':
-      if (data.DOP_Refrigerate_Min && data.DOP_Refrigerate_Max) {
-        formatted += `Refrigerator Shelf Life: ${data.DOP_Refrigerate_Min} - ${data.DOP_Refrigerate_Max} ${data.DOP_Refrigerate_Metric}\n`;
-      }
-      if (data.Refrigerate_tips) {
-        formatted += `Refrigerator Tips: ${data.Refrigerate_tips}\n`;
-      }
-      break;
-
-    case 'Freezer':
-      if (data.DOP_Freeze_Min && data.DOP_Freeze_Max) {
-        formatted += `Freezer Shelf Life: ${data.DOP_Freeze_Min} - ${data.DOP_Freeze_Max} ${data.DOP_Freeze_Metric}\n`;
-      }
-      if (data.Freeze_Tips) {
-        formatted += `Freezer Tips: ${data.Freeze_Tips}\n`;
-      }
-      break;
-
-    default:
-      formatted += 'No specific shelf life information available for the selected location.\n';
-      break;
-  }
-
-  return formatted.trim(); // Remove any trailing newline
-};
+  };  
 
   return (
     <div className="inventory-container">
@@ -436,12 +405,32 @@ const formatShelfLifeInfo = (data, location) => {
                             <button
                               className="shelf-life-button"
                               onClick={() => getShelfLifeInfo(item.item_name, item.item_id, item.location)}
-                              >
+                            >
                               Shelf Life Info
                             </button>
                             {shelfLifeData && hoveredItemId === item.item_id && (
                               <div className="shelf-life-content">
-                                <pre>{shelfLifeData}</pre>
+                                {typeof shelfLifeData === "string" ? (
+                                  <p>{shelfLifeData}</p> // Display single message or string response
+                                ) : shelfLifeData.type === "options" ? (
+                                  <ul>
+                                    {shelfLifeData.data.map((option, index) => (
+                                      <li key={index}>
+                                        <strong>{option.Name}</strong>: {option.Name_subtitle} (Keywords: {option.Keywords})
+                                      </li>
+                                    ))}
+                                  </ul>
+                                ) : (
+                                  // Display specific shelf life information
+                                  <div>
+                                    {Object.entries(shelfLifeData).map(([key, value]) => (
+                                      <p key={key}>
+                                        <strong>{key.replace(/_/g, " ")}:</strong> 
+                                        {typeof value === "object" ? JSON.stringify(value) : value}
+                                      </p>
+                                    ))}
+                                  </div>
+                                )}
                               </div>
                             )}
                           </div>
