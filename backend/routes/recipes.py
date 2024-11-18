@@ -163,52 +163,69 @@ def search_recipes():
         return create_error_response(500, "Error fetching recipes from Edamam API.")
     
 
-# Fetch recipe items for the logged-in user
 @recipes_bp.route('/recipe_items', methods=['GET'])
 @login_required
 def get_recipe_items():
-    user_id = session['user_id']  # Get user ID from session
+     # Get user ID from session
+    user_id = session.get('user_id')
+    
+    if not user_id:
+        return jsonify({"error": "User not logged in"}), 401
+    
     conn = get_db_connection()
-    recipes = conn.execute('SELECT * FROM Recipes WHERE user_id = ?', (user_id,)).fetchall()    
+    recipes = conn.execute('SELECT * FROM SavedRecipes WHERE user_id = ?', (user_id,)).fetchall()
     conn.close()
 
-    if not recipes:
-        return create_error_response(404, "No recipes found.")
-    return jsonify([dict(recipe) for recipe in recipes])
+    return jsonify(recipes)
+
 
 @recipes_bp.route('/recipe_items', methods=['POST'])
 @login_required
 def add_recipe_item():
-    user_id = session['user_id']
-    new_recipe = request.get_json()
-    new_recipe['user_id'] = user_id
+    try:
+        logging.info("Incoming POST request with data: %s", request.json)
+        user_id = session['user_id']
+        new_recipe = request.get_json()
+        new_recipe['user_id'] = user_id
 
-    conn = get_db_connection()
-    conn.execute('INSERT INTO Recipes (name, ingredients, instructions, user_id) VALUES (?, ?, ?, ?)',
-                 (new_recipe['name'], new_recipe['ingredients'], new_recipe['instructions'], new_recipe['user_id']))
-    conn.commit()
-    conn.close()
+        conn = get_db_connection()
+        conn.execute('INSERT INTO SavedRecipes (title, link, calories, diet_labels, user_id) VALUES (?, ?, ?, ?, ?)',
+                    (new_recipe['title'], new_recipe['link'], new_recipe['calories'], new_recipe.get('dietLabels', None), new_recipe['user_id']))
+        conn.commit()
+        conn.close()
+        logging.info("Recipe successfully saved.")
+        return jsonify(new_recipe), 201
+    except Exception as e:
+        logging.error("Error occurred in add_recipe_item: %s", str(e))
+        return jsonify({"error": str(e)}), 500
 
-    return jsonify(new_recipe), 201
 
-#users can now delete unwanted recipes
+
 @recipes_bp.route('/recipe_items', methods=['DELETE'])
 @login_required
 def delete_recipe_item():
     user_id = session['user_id']  # Get user ID from session
     recipe_title = request.get_json().get('title')  # Get the title from request
 
+    if not recipe_title:
+        print("No recipe title received.")
+        return jsonify({"error": "Recipe title is required"}), 400
+
+    print(f"Received request to delete recipe with title: {recipe_title} for user ID: {user_id}")
+
     # Establish database connection
     conn = get_db_connection()
 
     # Execute the DELETE query
-    conn.execute('DELETE FROM Recipes WHERE user_id = ? AND title = ?', (user_id, recipe_title))
+    cursor = conn.execute('DELETE FROM SavedRecipes WHERE user_id = ? AND title = ?', (user_id, recipe_title))
+
+    if cursor.rowcount == 0:
+        print(f"No recipe found with title: {recipe_title}")
+        return jsonify({"error": "Recipe not found"}), 404
 
     # Commit and close the connection
     conn.commit()
     conn.close()
 
-    # Send a success response
+    print(f"Recipe '{recipe_title}' deleted successfully.")
     return jsonify({"message": "Recipe deleted successfully"}), 200
-
-
