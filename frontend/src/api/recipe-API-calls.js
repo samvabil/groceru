@@ -84,6 +84,22 @@ export const fetchRecipesFromBackend = async ( cuisineType, diet, allergies, cal
  * Fetches the user's saved recipes from the backend.
  * @returns {Promise<Object>} - Backend response data with saved recipes.
  */
+export const fetchSavedRecipesData = async () => {
+    try {
+        const response = await fetch('/recipe_items', {
+            method: 'GET',
+            credentials: 'include',
+        });
+        if (!response.ok) {
+            throw new Error('Failed to fetch saved recipes');
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error('Error fetching saved recipes:', error);
+        return [];
+    }
+};
 
 
 /**
@@ -116,5 +132,60 @@ export const addRecipe = async (newRecipe) => {
     } catch (error) {
         console.error('Error adding recipe:', error);
         throw error;
+    }
+};
+/**
+ * Adds a new recipe for the logged-in user.
+ * @param {Object} recipe - The recipe details to be saved.
+ * @returns {Promise<Object|null>} - Backend response data with saved recipe or null if failed.
+ */
+export const saveRecipe = async (recipe) => {
+    const token = localStorage.getItem('token');
+    try {
+        const response = await fetch(`${BACK_URL}recipe_items`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                title: recipe.title,           // Recipe title
+                link: recipe.link,             // Recipe link (URL)
+                calories: recipe.calories || 0, // Default to 0 if not provided
+                dietLabels: recipe.dietLabels || "", // Default to empty string
+            }),
+        });
+
+        if (!response.ok) throw new Error('Failed to save recipe');
+
+        return await response.json(); // Return backend's response
+    } catch (error) {
+        console.error('Error saving recipe:', error);
+        return null; // Return null in case of an error
+    }
+};
+
+
+/**
+ * Deletes a recipe from the backend based on its title.
+ * @param {string} title - The title of the recipe to delete.
+ * @returns {Promise<void>} - Resolves if the deletion is successful.
+ */
+export const deleteRecipeItem = async (title) => {
+    try {
+        const response = await fetch(`${BACK_URL}recipe_items/${title}`, {
+            method: 'DELETE',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to delete recipe');
+        }
+    } catch (error) {
+        console.error('Error deleting recipe:', error);
     }
 };
