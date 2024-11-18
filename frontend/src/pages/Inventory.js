@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { getInventoryItems, addGroceryItem, deleteInventoryItem, updateGroceryItem, checkLoginStatus, updateItemInList, fetchShelfLife} from '/src/api/grocery-API-calls'; // Assuming updateItemInList exists
+import { getInventoryItems, addGroceryItem, deleteInventoryItem, updateGroceryItem, checkLoginStatus, updateItemInList, fetchShelfLife} from '/src/api/grocery-API-calls';
+import { categorizeItem } from '/src/api/openai-api-calls.js';
 
 const Inventory = () => {
   const [groceryItems, setGroceryItems] = useState([]);
@@ -90,7 +91,7 @@ const setErrorWithTimer = (message, duration = 3000) => {
   const handleAddItem = async () => {
     const { item_name, category, quantity, location } = newItem;
 
-    if (!item_name || !category || quantity === '' || quantity < 0 || !location) {
+    if (!item_name || quantity === '' || quantity < 0 || !location) {
         setErrorWithTimer('🌟 All fields are required, and quantity must be a non-negative number! 🌟');
         return;
     }
@@ -112,14 +113,17 @@ const setErrorWithTimer = (message, duration = 3000) => {
     }
 
     try {
-        const addedItem = await addGroceryItem(newItem, false);
-        setGroceryItems([...groceryItems, addedItem]);
-        setNewItem({ item_name: '', category: '', quantity: '', item_state: 'Low', location: 'Pantry' });
-        setShowAddRow(false);
-    } catch (error) {
-        console.error('Error adding item:', error);
-        setErrorWithTimer('❌ Oops! Something went wrong while adding the item. ❌');
-    }
+      const category = await categorizeItem(item_name);
+      const newItemWithCategory = { ...newItem, category };
+
+      const addedItem = await addGroceryItem(newItemWithCategory, false);
+      setGroceryItems([...groceryItems, addedItem]);
+      setNewItem({ item_name: '', category: '', quantity: '', item_state: 'Low', location: 'Pantry' });
+      setShowAddRow(false);
+  } catch (error) {
+      console.error('Error adding item:', error);
+      setErrorWithTimer('❌ Oops! Something went wrong while adding the item. ❌');
+  }
 };
 
 
@@ -466,7 +470,7 @@ const formatShelfLifeInfo = (data) => {
                     />
                   </td>
                   <td>
-                    {/*Category dropdown */}
+                    {/* Category dropdown
                     <select
                       value={newItem.category}
                       onChange={(e)=> handleNewItemChange(e, 'category')}
@@ -479,7 +483,7 @@ const formatShelfLifeInfo = (data) => {
                       <option value="Frozen Foods">Frozen Foods</option>
                       <option value="Snacks and Beverages">Snacks and Beverages</option>
                       <option value="Household and Miscellaneous">Household and Miscellaneous</option>
-                    </select>
+                    </select> */}
                   </td>
                   <td>
                     <input
