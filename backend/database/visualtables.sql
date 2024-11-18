@@ -7,7 +7,6 @@ CREATE TABLE IF NOT EXISTS Users (
     email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL
 );
-
 -- Create Items table
 CREATE TABLE IF NOT EXISTS Items (
     item_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -21,13 +20,12 @@ CREATE TABLE IF NOT EXISTS Items (
     in_list BOOLEAN DEFAULT 0,
     FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE
 );
-
--- Create Saved Recipes table
 CREATE TABLE IF NOT EXISTS SavedRecipes (
     user_id INTEGER,
     recipe_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    title TEXT NOT NULL,       
-    link TEXT,                  
-    diet_labels TEXT,           
+    title TEXT NOT NULL,
+    link TEXT,
+    calories REAL,
+    diet_labels TEXT,
     FOREIGN KEY (user_id) REFERENCES Users(user_id)
 );
