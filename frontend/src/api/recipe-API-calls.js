@@ -81,51 +81,79 @@ export const fetchRecipesFromBackend = async (cuisineType, diet, allergies, calo
         throw error;
     }
 };
-
 /**
  * Fetches the user's saved recipes from the backend.
  * @returns {Promise<Object>} - Backend response data with saved recipes.
  */
-export const fetchSavedRecipes = async () => {
+export const fetchSavedRecipesData = async () => {
     try {
-        const response = await fetch(`${BACK_URL}recipes`, {
-          method: 'GET',
-          credentials: 'include',
+        const response = await fetch('/recipe_items', {
+            method: 'GET',
+            credentials: 'include',
         });
         if (!response.ok) {
-          throw new Error('Failed to fetch recipes');
+            throw new Error('Failed to fetch saved recipes');
         }
-        const data = await response.json();
-        return data;
-      } catch (error) {
-        console.error('Error fetching recipes:', error);
-      }
-    };
+
+        return await response.json();
+    } catch (error) {
+        console.error('Error fetching saved recipes:', error);
+        return [];
+    }
+};
 
 /**
  * Adds a new recipe for the logged-in user.
  * @param {Object} recipe - The recipe details to be saved.
- * @returns {Promise<Object>} - Backend response data with saved recipe.
+ * @returns {Promise<Object|null>} - Backend response data with saved recipe or null if failed.
  */
-export const addRecipeItem = async (newRecipe) => {
+export const saveRecipe = async (recipe) => {
+    const token = localStorage.getItem('token');
     try {
-      const response = await fetch(`${BACK_URL}recipes`, {
-        method: 'POST',
-        credentials: 'include', // Ensure session is sent
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(newRecipe),
-      });
-  
-      if (!response.ok) {
-        throw new Error('Failed to add recipe');
-      }
-  
-      const data = await response.json();
-      return data;
+        const response = await fetch(`${BACK_URL}recipe_items`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                title: recipe.title,           // Recipe title
+                link: recipe.link,             // Recipe link (URL)
+                calories: recipe.calories || 0, // Default to 0 if not provided
+                dietLabels: recipe.dietLabels || "", // Default to empty string
+            }),
+        });
+
+        if (!response.ok) throw new Error('Failed to save recipe');
+
+        return await response.json(); // Return backend's response
     } catch (error) {
-      console.error('Error adding recipe:', error);
+        console.error('Error saving recipe:', error);
+        return null; // Return null in case of an error
     }
-  };
-  
+};
+
+
+/**
+ * Deletes a recipe from the backend based on its title.
+ * @param {string} title - The title of the recipe to delete.
+ * @returns {Promise<void>} - Resolves if the deletion is successful.
+ */
+export const deleteRecipeItem = async (title) => {
+    try {
+        const response = await fetch(`${BACK_URL}recipe_items/${title}`, {
+            method: 'DELETE',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to delete recipe');
+        }
+    } catch (error) {
+        console.error('Error deleting recipe:', error);
+    }
+};
