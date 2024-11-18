@@ -131,7 +131,8 @@
     display: flex;
     justify-content: center;
     background-color: #E9E8DF;
-    height: 89.5vh; 
+    height: auto; /* Adjust height dynamically */
+    min-height: 100vh;
 }
 .login-container { 
     text-align: left;
@@ -198,7 +199,8 @@
     font-family: "Maitree", serif;
     font-weight:500;
     background-color: #E9E8DF;
-    height: 100vh; 
+    height: auto; /* Adjust height dynamically */
+    min-height: 100vh;
     border:solid, #E9E8DF;
 }
 
@@ -472,7 +474,8 @@ table tbody tr:hover {
     font-family: "Maitree", serif;
     font-weight: 500;
     background-color: #F0EFEA;
-    height: 100vh;
+    height: auto; /* Adjust height dynamically */
+    min-height: 100vh;
     border: solid #F0EFEA;
 }
 
