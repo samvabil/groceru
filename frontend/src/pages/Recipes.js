@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
     sendMealsToBackend,
-    saveRecipe,
     fetchSavedRecipesData,
     deleteRecipeItem,
 } from '/src/api/recipe-API-calls';
@@ -116,13 +115,34 @@ const Recipes = () => {
     const toggleRecipe = async (recipe) => {
         try {
             if (savedRecipes.some((r) => r.title === recipe.title)) {
+                // Recipe is already saved, remove it
                 await deleteRecipe(recipe.title);
-                setSavedRecipes(savedRecipes.filter((r) => r.title !== recipe.title));
             } else {
+                // Recipe is not saved, add it
                 await handleSaveRecipe(recipe);
             }
         } catch (error) {
             console.error('Error toggling recipe:', error);
+        }
+    };
+
+    const handleSaveRecipe = async (recipe) => {
+        console.log('Saving recipe:', recipe);
+        try {
+            const response = await fetch(`${BACK_URL}recipe_items`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${localStorage.getItem('token')}`,
+                },
+                body: JSON.stringify(recipe),
+            });
+            if (!response.ok) throw new Error('Failed to save recipe');
+            const savedRecipe = await response.json();
+            setSavedRecipes((prev) => [...prev, savedRecipe]);
+        } catch (error) {
+            console.error('Error saving recipe:', error);
         }
     };
 
@@ -266,13 +286,6 @@ const Recipes = () => {
                                 <td>
                                     <button
                                         className="heart-button"
-                                        style={{
-                                            color: savedRecipes.some(
-                                                (r) => r.title === recipe.title
-                                            )
-                                                ? 'red'
-                                                : 'pink',
-                                        }}
                                         onClick={() => toggleRecipe(recipe)}
                                     >
                                         {savedRecipes.some((r) => r.title === recipe.title)
@@ -285,7 +298,7 @@ const Recipes = () => {
                     </tbody>
                 </table>
             ) : (
-                <p>No recipes available. Try adjusting your selections.</p>
+                <p>No recipes available. Try generating some.</p>
             )}
             <SavedRecipesSidebar savedRecipes={savedRecipes} />
             <FavoriteRecipesSidebar favoritedRecipes={favoritedRecipes} />
