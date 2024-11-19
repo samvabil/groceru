@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request, session
 from utils.errorhandler import create_error_response
 from services.database import get_db_connection
 from routes.auth import login_required
+from services.database import get_db_connection
 import logging
 from dotenv import load_dotenv
 import requests
@@ -162,6 +163,16 @@ def search_recipes():
     except requests.exceptions.RequestException as e:
         logger.error("Error fetching recipes from Edamam API: %s", e)
         return create_error_response(500, "Error fetching recipes from Edamam API.")
+    
+@recipes_bp.route('/save_recipe', methods=['POST'])
+@login_required
+def save_recipe():
+    """Endpoint for saving recipes to the SavedRecipes table in the database."""
+    
+    user_id = session.get('user_id')
+    if not user_id:
+        logger.warning("User ID missing in session.")
+        return create_error_response(401, "Unauthorized access. User ID is missing.")
 
 
 @recipes_bp.route('/recipe_items', methods=['GET'])

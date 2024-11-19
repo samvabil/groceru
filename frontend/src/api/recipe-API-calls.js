@@ -156,3 +156,89 @@ export const deleteRecipeItem = async (title) => {
         console.error('Error deleting recipe:', error);
     }
 };
+
+export const toggleSaveRecipe = async (index, recipes) => {
+    const token = localStorage.getItem('token'); // Authorization token if needed
+    const recipe = recipes[index]; // Get the recipe to save/un-save
+
+    if (!recipe || !recipe.id || !recipe.title || !recipe.link) {
+        console.error("Invalid recipe data for saving.");
+        return { success: false, message: "Invalid recipe data." };
+    }
+
+    const payload = {
+        id: recipe.id,
+        title: recipe.title,
+        link: recipe.link,
+        calories: recipe.calories,
+        isSaved: !recipe.isSaved, // Toggle save state
+    };
+
+    try {
+        const response = await fetch(`${BACK_URL}save_recipe`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`,
+            },
+            body: JSON.stringify(payload),
+        });
+
+        if (!response.ok) {
+            console.error("Failed response from backend:", response.status, response.statusText);
+            throw new Error('Failed to save the recipe');
+        }
+
+        const data = await response.json();
+        console.log("Save recipe response:", data);
+        return data; // Return the response for further handling
+    } catch (error) {
+        console.error('Error saving recipe:', error);
+        return { success: false, message: "Error occurred while saving the recipe." };
+    }
+};
+
+export const toggleFavoriteRecipe = async (index, recipes) => {
+    const token = localStorage.getItem('token'); // Authorization token if needed
+    const recipe = recipes[index]; // Get the recipe to favorite/un-favorite
+
+    if (!recipe || !recipe.id || !recipe.title || !recipe.link) {
+        console.error("Invalid recipe data for favoriting.");
+        return { success: false, message: "Invalid recipe data." };
+    }
+
+    const payload = {
+        id: recipe.id,
+        title: recipe.title,
+        link: recipe.link,
+        calories: recipe.calories,
+        isFavorited: !recipe.isFavorited, // Toggle favorite state
+    };
+
+    try {
+        const response = await fetch(`${BACK_URL}save_recipe`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`,
+            },
+            body: JSON.stringify(payload),
+        });
+
+        if (!response.ok) {
+            console.error("Failed response from backend:", response.status, response.statusText);
+            throw new Error('Failed to favorite the recipe');
+        }
+
+        const data = await response.json();
+        console.log("Favorite recipe response:", data);
+        return data; // Return the response for further handling
+    } catch (error) {
+        console.error('Error favoriting recipe:', error);
+        return { success: false, message: "Error occurred while favoriting the recipe." };
+    }
+};
+
+

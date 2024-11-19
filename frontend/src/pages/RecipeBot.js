@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { fetchRecipesFromBackend } from '/src/api/recipe-API-calls';
+import { fetchRecipesFromBackend, toggleSaveRecipe, toggleFavoriteRecipe } from '/src/api/recipe-API-calls';
 
 const RecipeBot = () => {
     const [diet, setDiet] = useState('');
@@ -46,10 +46,12 @@ const RecipeBot = () => {
 
         try {
             const data = await fetchRecipesFromBackend(items);
-            if (data.recipes) {
-                setRecipes(data.recipes || []);
+            console.log('Fetched recipes:', data.recipes); // Debug: log the fetched recipes
+            if (Array.isArray(data.recipes)) {
+                setRecipes(data.recipes);
                 setResponseMessage(data.message || "Recipes fetched successfully!");
             } else {
+                console.error('Recipes are not an array:', data.recipes); // Debug: log the invalid response
                 setResponseMessage(data.message || "Failed to fetch recipes.");
             }
         } catch (error) {
@@ -60,18 +62,34 @@ const RecipeBot = () => {
 
     const handleChatbotClick = () => setChatStep(1);
 
-    const toggleSaveRecipe = (index) => {
-        setSavedRecipes((prevSaved) => ({
-            ...prevSaved,
-            [index]: !prevSaved[index],
-        }));
+    const handleSaveClick = async (index) => {
+        console.log('Clicked Save for index:', index); // Debug: log the clicked index
+        if (!recipes[index]) {
+            console.error('Recipe not found at index:', index); // Debug: log if recipe is missing
+            return;
+        }
+
+        const result = await toggleSaveRecipe(index, recipes);
+        if (result.success) {
+            setResponseMessage(result.message || "Recipe saved successfully!");
+        } else {
+            setResponseMessage(result.message || "Failed to save the recipe.");
+        }
     };
 
-    const toggleFavoriteRecipe = (index) => {
-        setFavoriteRecipes((prevFavorites) => ({
-            ...prevFavorites,
-            [index]: !prevFavorites[index],
-        }));
+    const handleFavoriteClick = async (index) => {
+        console.log('Clicked Favorite for index:', index); // Debug: log the clicked index
+        if (!recipes[index]) {
+            console.error('Recipe not found at index:', index); // Debug: log if recipe is missing
+            return;
+        }
+
+        const result = await toggleFavoriteRecipe(index, recipes);
+        if (result.success) {
+            setResponseMessage(result.message || "Recipe favorited successfully!");
+        } else {
+            setResponseMessage(result.message || "Failed to favorite the recipe.");
+        }
     };
 
     const boxStyle = (isSelected) => ({
@@ -193,13 +211,13 @@ const RecipeBot = () => {
                                 </a>
                                 <span
                                     style={{ marginLeft: '10px', cursor: 'pointer' }}
-                                    onClick={() => toggleSaveRecipe(index)}
+                                    onClick={() => handleSaveClick(index)}
                                 >
                                     {savedRecipes[index] ? '💾 Saved' : '💾 Save'}
                                 </span>
                                 <span
                                     style={{ marginLeft: '10px', cursor: 'pointer' }}
-                                    onClick={() => toggleFavoriteRecipe(index)}
+                                    onClick={() => handleFavoriteClick(index)}
                                 >
                                     {favoriteRecipes[index] ? '❤️ Favorited' : '❤️ Favorite'}
                                 </span>
