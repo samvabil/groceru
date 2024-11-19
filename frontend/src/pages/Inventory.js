@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { getInventoryItems, addGroceryItem, deleteInventoryItem, updateGroceryItem, checkLoginStatus, updateItemInList, fetchShelfLife} from '/src/api/grocery-API-calls'; // Assuming updateItemInList exists
+import { getInventoryItems, addGroceryItem, deleteInventoryItem, updateGroceryItem, checkLoginStatus, updateItemInList, fetchShelfLife} from '/src/api/grocery-API-calls';
+import { categorizeItem } from '/src/api/openai-api-calls.js';
 
 const Inventory = () => {
   const [groceryItems, setGroceryItems] = useState([]);
@@ -16,7 +17,7 @@ const Inventory = () => {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedAvailability, setSelectedAvailability] = useState('All');
   const [selectedItems, setSelectedItems] = useState([]); 
-  const [selectedLocations, setSelectedLocations] = useState([]);
+  const [selectedLocation, setSelectedLocation] = useState('All');
   const [firstName, setFirstName] = useState('');
 
   const [shelfLifeData, setShelfLifeData] = useState(null);
@@ -90,7 +91,7 @@ const setErrorWithTimer = (message, duration = 3000) => {
   const handleAddItem = async () => {
     const { item_name, category, quantity, location } = newItem;
 
-    if (!item_name || !category || quantity === '' || quantity < 0 || !location) {
+    if (!item_name || quantity === '' || quantity < 0 || !location) {
         setErrorWithTimer('🌟 All fields are required, and quantity must be a non-negative number! 🌟');
         return;
     }
@@ -112,14 +113,17 @@ const setErrorWithTimer = (message, duration = 3000) => {
     }
 
     try {
-        const addedItem = await addGroceryItem(newItem, false);
-        setGroceryItems([...groceryItems, addedItem]);
+      const category = await categorizeItem(item_name);
+      const newItemWithCategory = { ...newItem, category };
+
+      const addedItem = await addGroceryItem(newItemWithCategory, false);
+      setGroceryItems([...groceryItems, addedItem]);
         setNewItem({ item_name: '', category: '', quantity: '', item_state: 'High', location: 'Pantry' });
-        setShowAddRow(false);
-    } catch (error) {
-        console.error('Error adding item:', error);
-        setErrorWithTimer('❌ Oops! Something went wrong while adding the item. ❌');
-    }
+      setShowAddRow(false);
+  } catch (error) {
+      console.error('Error adding item:', error);
+      setErrorWithTimer('❌ Oops! Something went wrong while adding the item. ❌');
+  }
 };
 
 
@@ -207,15 +211,8 @@ const setErrorWithTimer = (message, duration = 3000) => {
   };
 
   const handleLocationChange = (event) => {
-    const { options } = event.target;
-    const values = [];
-    for (let i = 0, l = options.length; i < l; i++) {
-      if (options[i].selected) {
-        values.push(options[i].value);
-      }
-    }
-    setSelectedLocations(values);
-  };
+    setSelectedLocation(event.target.value);
+  };  
 
   const toggleModal = () => {
     setIsModalOpen(!isModalOpen);
@@ -228,54 +225,35 @@ const setErrorWithTimer = (message, duration = 3000) => {
   const filteredItems = Array.isArray(groceryItems) ? groceryItems.filter(item => {
     const categoryMatch = selectedCategory === 'All' || item.category === selectedCategory;
     const availabilityMatch = selectedAvailability === 'All' || item.item_state === selectedAvailability;
-    const locationMatch = selectedLocations.length === 0 || selectedLocations.includes("All") || selectedLocations.includes(item.location);
+    const locationMatch = selectedLocation === 'All' || item.location === selectedLocation;
     return categoryMatch && availabilityMatch && locationMatch;
   }) : [];  
 
-const getShelfLifeInfo = async (itemName, itemId, location) => {
-  try {
-    setShelfLifeData(null); 
-    
-    const data = await fetchShelfLife(itemName, location);
-    if (data.error) {
-      setShelfLifeData("No data available.");
-    } else {
-      const info = data[0];
-      const formattedInfo = formatShelfLifeInfo(info);
-      setShelfLifeData(formattedInfo);
-      setHoveredItemId(itemId); 
+  const getShelfLifeInfo = async (itemName, itemId, location) => {
+    try {
+      setShelfLifeData(null); // Clear previous data
+      const response = await fetchShelfLife(itemName, location);
+  
+      if (response.message) {
+        // Handle single message (e.g., "Not recommended to store in fridge")
+        setShelfLifeData(response.message);
+      } else if (response.options) {
+        // Handle multiple matches for ambiguous names
+        setShelfLifeData({
+          type: "options",
+          data: response.options,
+        });
+      } else {
+        // Handle specific shelf life information
+        setShelfLifeData(response);
+      }
+  
+      setHoveredItemId(itemId); // Track which item is hovered
+    } catch (error) {
+      console.error("Error fetching shelf life data:", error);
+      setShelfLifeData("Could not retrieve shelf life data.");
     }
-  } catch (error) {
-    console.error("Error fetching shelf life data:", error);
-  }
-};
-
-
-const formatShelfLifeInfo = (data) => {
-  let formatted = '';
-
-  // Check for minimum and maximum shelf life data before adding the main message
-  if ((data.Pantry_Min && data.Pantry_Max) || 
-      (data.DOP_Refrigerate_Min && data.DOP_Refrigerate_Max) ||
-      (data.DOP_Freeze_Min && data.DOP_Freeze_Max)) {
-    formatted += `For freshness and quality, this item should be consumed within:\n`;
-  }
-
-  // Add Pantry tips if available
-  if (data.Pantry_tips) formatted += `Pantry Tips: ${data.Pantry_tips}\n`;
-
-  // Add Refrigerate information if available
-  if (data.DOP_Refrigerate_Min && data.DOP_Refrigerate_Max) {
-    formatted += `${data.DOP_Refrigerate_Min} - ${data.DOP_Refrigerate_Max} ${data.DOP_Refrigerate_Metric} if refrigerated from the date of purchase.\n`;
-  }
-
-  // Add Freeze information if available
-  if (data.DOP_Freeze_Min && data.DOP_Freeze_Max) {
-    formatted += `${data.DOP_Freeze_Min} - ${data.DOP_Freeze_Max} ${data.DOP_Freeze_Metric} if frozen from the date of purchase.\n`;
-  }
-
-  return formatted.trim(); // Remove any trailing newline
-};
+  };  
 
   return (
     <div className="inventory-container">
@@ -327,12 +305,13 @@ const formatShelfLifeInfo = (data) => {
                 </select>
               </div>
               <div>
-                <label htmlFor="location-select">Location</label>
-                <select id="location-select" value={selectedLocations} onChange={handleLocationChange}>
-                  <option value="Pantry">Pantry</option>
-                  <option value="Fridge">Fridge</option>
-                  <option value="Freezer">Freezer</option>
-                </select>
+              <label htmlFor="location-select">Location</label>
+            <select id="location-select" value={selectedLocation} onChange={handleLocationChange}>
+              <option value="All">All</option>
+              <option value="Pantry">Pantry</option>
+              <option value="Fridge">Fridge</option>
+              <option value="Freezer">Freezer</option>
+            </select>
               </div>
             </div>
           </div>
@@ -349,7 +328,6 @@ const formatShelfLifeInfo = (data) => {
                 <th>Stock</th>
                 <th>Location</th>
                 <th>Info</th>
-                <th></th>
               </tr>
             </thead>
             <tbody>
@@ -390,14 +368,14 @@ const formatShelfLifeInfo = (data) => {
                           </select>
                       </td>
                       <td>
-                        <select
-                          value={newItem.location}
-                          onChange={(e) => handleNewItemChange(e, 'location')}
-                        >
-                          <option value="Pantry">Pantry</option>
-                          <option value="Fridge">Fridge</option>
-                          <option value="Freezer">Freezer</option>
-                        </select>
+                      <select
+                        value={editedItem.location}
+                        onChange={(e) => handleEditedItemChange(e, 'location')}
+                      >
+                        <option value="Pantry">Pantry</option>
+                        <option value="Fridge">Fridge</option>
+                        <option value="Freezer">Freezer</option>
+                      </select>
                       </td>
                         <td>
                           <div className="inventory-edit-buttons">
@@ -427,12 +405,32 @@ const formatShelfLifeInfo = (data) => {
                             <button
                               className="shelf-life-button"
                               onClick={() => getShelfLifeInfo(item.item_name, item.item_id, item.location)}
-                              >
+                            >
                               Shelf Life Info
                             </button>
                             {shelfLifeData && hoveredItemId === item.item_id && (
                               <div className="shelf-life-content">
-                                <pre>{shelfLifeData}</pre>
+                                {typeof shelfLifeData === "string" ? (
+                                  <p>{shelfLifeData}</p> // Display single message or string response
+                                ) : shelfLifeData.type === "options" ? (
+                                  <ul>
+                                    {shelfLifeData.data.map((option, index) => (
+                                      <li key={index}>
+                                        <strong>{option.Name}</strong>: {option.Name_subtitle} (Keywords: {option.Keywords})
+                                      </li>
+                                    ))}
+                                  </ul>
+                                ) : (
+                                  // Display specific shelf life information
+                                  <div>
+                                    {Object.entries(shelfLifeData).map(([key, value]) => (
+                                      <p key={key}>
+                                        <strong>{key.replace(/_/g, " ")}:</strong> 
+                                        {typeof value === "object" ? JSON.stringify(value) : value}
+                                      </p>
+                                    ))}
+                                  </div>
+                                )}
                               </div>
                             )}
                           </div>
@@ -466,7 +464,7 @@ const formatShelfLifeInfo = (data) => {
                     />
                   </td>
                   <td>
-                    {/*Category dropdown */}
+                    {/* Category dropdown
                     <select
                       value={newItem.category}
                       onChange={(e)=> handleNewItemChange(e, 'category')}
@@ -479,7 +477,7 @@ const formatShelfLifeInfo = (data) => {
                       <option value="Frozen Foods">Frozen Foods</option>
                       <option value="Snacks and Beverages">Snacks and Beverages</option>
                       <option value="Household and Miscellaneous">Household and Miscellaneous</option>
-                    </select>
+                    </select> */}
                   </td>
                   <td>
                     <input

@@ -131,7 +131,8 @@
     display: flex;
     justify-content: center;
     background-color: #E9E8DF;
-    height: 89.5vh; 
+    height: auto; /* Adjust height dynamically */
+    min-height: 100vh;
 }
 .login-container { 
     text-align: left;
@@ -198,7 +199,8 @@
     font-family: "Maitree", serif;
     font-weight:500;
     background-color: #E9E8DF;
-    height: 100vh; 
+    height: auto; /* Adjust height dynamically */
+    min-height: 100vh;
     border:solid, #E9E8DF;
 }
 
@@ -305,6 +307,11 @@
     border-radius: 10px;
     margin-top: 15px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+
+    background-color: transparent; /* Override background if needed */
+    padding: 0; /* Remove any extra padding */
+    border-radius: 0; /* Remove or adjust the border radius */
+    box-shadow: none; /* Remove or adjust the shadow */
 }
 .inventory-table table{ 
     width: 100%;
@@ -420,36 +427,37 @@ table tbody tr:hover {
     margin: 10px auto;
     border: none; /* Remove the border from the entire table */
     background-color: #fff; /* Set a neutral background if needed */
-  }
-  
-  .inventory-table {
-    background-color: transparent; /* Override background if needed */
-    padding: 0; /* Remove any extra padding */
-    border-radius: 0; /* Remove or adjust the border radius */
-    box-shadow: none; /* Remove or adjust the shadow */
-  }
-  
-  
+}
+/********************************************************************************/
 
-/* SHELF LIFE DISPLAY STYLING */
+/*********************************** General Button Styling *********************/
+button, .add-button, .submit-button, .shelf-life-button {
+    background-color: #C4C4C4;
+    color: #2C3E50;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+    margin: 5px;
+    border: none;
+}
+
+button:hover, .add-button:hover, .submit-button:hover, .shelf-life-button:hover {
+    background-color: #5D6D7E;
+    color: #FFFFFF;
+}
+/***********************************************************************************/
+/**************** Shelf Life Tooltip Styling *************************************/
 .shelf-life-tooltip {
     position: relative;
     display: inline-block;
-  }
-  
-  .shelf-life-button {
-    padding: 8px 12px;
-    cursor: pointer;
-    background-color: #f0f0f0;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-  }
-  
-  .shelf-life-content {
+}
+
+.shelf-life-content {
     display: inline-block;
-    max-width: 250px; /* Limits the width */
-    max-height: 150px; /* Limits the height */
-    overflow-y: auto; /* Enables scrolling for overflowed content */
+    max-width: 250px; 
+    max-height: 150px;
+    overflow-y: auto;
     padding: 10px;
     box-sizing: border-box;
     word-wrap: break-word;
@@ -464,36 +472,28 @@ table tbody tr:hover {
     left: 0;
     border: 1px solid #ddd;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  }  
+}
+/********************************************************************************/
 
-/****************** Grocery List Page Styling ******************/
-
-.grocery-container { 
+/****************************** Grocery List Page Styling *******************************/
+.grocery-container {
     font-family: "Maitree", serif;
     font-weight: 500;
     background-color: #F0EFEA;
-    height: 100vh;
+    height: auto; /* Adjust height dynamically */
+    min-height: 100vh;
     border: solid #F0EFEA;
 }
 
-.grocery-container button { 
-    font-family: "Maitree", serif;
-    font-weight: 600;
-    background-color: #C4C4C4;
-    border-radius: 10px;
+.grocery-container button {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
     border: solid #2C3E50;
 }
-.grocery-container button:hover {
-    background-color: #5D6D7E;
-    color: #FFFFFF;
-    cursor: pointer;
-}
 
-.grocery-welcome { 
+.grocery-welcome {
     text-align: center;
     font-size: medium;
     border-radius: 20px;
@@ -503,7 +503,7 @@ table tbody tr:hover {
     color: #2C3E50;
 }
 
-.grocery-options-and-table { 
+.grocery-options-and-table {
     background-color: #A7D8B8;
     padding: 20px;
     border-radius: 10px;
@@ -513,7 +513,7 @@ table tbody tr:hover {
     z-index: 1;
 }
 
-.grocery-table-options { 
+.grocery-table-options {
     display: flex;
     gap: 12px;
     background-color: #145A32; /* Dark green */
@@ -523,8 +523,7 @@ table tbody tr:hover {
     box-shadow: 0 4px 4px rgba(0, 0, 0, 0.3);
 }
 
-
-.grocery-table { 
+.grocery-table {
     background-color: #E1F1DF;
     max-width: 90%;
     margin: 15px auto;
@@ -532,7 +531,7 @@ table tbody tr:hover {
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
 }
 
-.grocery-table table { 
+.grocery-table table {
     width: 100%;
     padding: 20px;
     border-collapse: collapse;
@@ -542,11 +541,12 @@ table tbody tr:hover {
 
 .grocery-table th, .grocery-table td {
     padding: 8px;
+    text-align: center;
 }
 
 .grocery-table tbody tr:nth-child(odd) {
     background-color: #F4FBF1;
-} 
+}
 
 .grocery-table tbody tr:nth-child(even) {
     background-color: #D9ECD8;
@@ -556,14 +556,15 @@ table tbody tr:hover {
     background-color: #B2D8A8;
 }
 
-.error-message-wrap { 
+/* Error Message */
+.error-message-wrap {
     display: flex;
     justify-content: center;
     max-width: 85%;
     margin: 0 auto;
 }
 
-.error-message { 
+.error-message {
     font-family: "Maitree", serif;
     font-weight: 500;
     color: #F6F6EA;
@@ -576,30 +577,13 @@ table tbody tr:hover {
     padding: 5px;
 }
 
-.grocery-table th, .grocery-table td {
-    text-align: center;
-    padding: 8px;
-}
-
 .action-buttons {
     display: flex;
     gap: 10px;
     justify-content: center;
 }
-
-.filter-icon {
-    width: 16px;
-    height: 16px;
-    margin-left: 8px;
-}
-
-.add-icon {
-    width: 16px;
-    height: 16px;
-    margin-left: 8px;
-}
-
-.add-item-button {
+/*********************************add item button in grocery list**************/
+.add-item-button, .button {
     position: fixed;
     bottom: 20px;
     right: 20px;
@@ -614,72 +598,9 @@ table tbody tr:hover {
     align-items: center;
     gap: 7px;
     cursor: pointer;
-}
+} 
 
-.add-item-button:hover {
-    background-color: #5D6D7E;
-    color: #FFFFFF;
-}
-/* Add Item / Hide Form Button */
-.button {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    background-color: #C4C4C4;
-    color: #2C3E50;
-    padding: 10px 20px;
-    border-radius: 10px;
-    border: solid #2C3E50;
-    font-family: "Maitree", serif;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    cursor: pointer;
-}
-
-.button:hover {
-    background-color: #5D6D7E;
-    color: #FFFFFF;
-}
-
-/* Form container positioned above the Add Item button */
-.form-container {
-    position: fixed;
-    bottom: 70px; /* Adjust to place above the button */
-    right: 20px;
-    background-color: #FFFFFF;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-    max-width: 300px;
-    z-index: 10;
-}
-
-
-.add-icon {
-    width: 16px;
-    height: 16px;
-    margin-left: 8px;
-}
-
-
-.grocery-form-container {
-    font-family: "Maitree", serif;
-    font-weight: 500;
-    background-color: #F0EFEA;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-    max-width: 350px;
-    margin: 20px auto;
-}
-
-.form-title {
-    text-align: center;
-    color: #2C3E50;
-}
-
+/******************************************Random things in grocery list*************/
 .input-field {
     background-color: #E1F1DF;
     padding: 8px;
@@ -695,68 +616,6 @@ table tbody tr:hover {
     margin-top: 15px;
 }
 
-.add-button, .submit-button {
-    background-color: #C4C4C4;
-    color: #2C3E50;
-    padding: 10px 15px;
-    border-radius: 5px;
-    border: solid 1px #2C3E50;
-    cursor: pointer;
-    font-weight: 600;
-}
-
-.add-button:hover, .submit-button:hover {
-    background-color: #5D6D7E;
-    color: #FFFFFF;
-}
-
-.form-title {
-    text-align: center;
-    color: #2C3E50;
-}
-
-.input-field {
-    background-color: #E1F1DF;
-    padding: 8px;
-    border-radius: 5px;
-    border: solid 1px #A7D8B8;
-    width: 100%;
-    margin: 5px 0;
-}
-
-.button-group {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 15px;
-}
-
-
-/* 
-/* Form Container Styling */
-.grocery-form-container {
-    font-family: "Maitree", serif;
-    background-color: #F0EFEA;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-    max-width: 400px;
-    margin: 20px auto;
-}
-
-h2 {
-    text-align: center;
-    color: #2C3E50;
-    margin-bottom: 15px;
-}
-
-.error-message {
-    color: #B22222;
-    text-align: center;
-    margin: 10px 0;
-    font-weight: 500;
-}
-
-/* Table Styling */
 table {
     width: 100%;
     margin-top: 10px;
@@ -784,434 +643,8 @@ table tbody tr:hover {
     background-color: #B2D8A8;
 }
 
-button {
-    background-color: #C4C4C4;
-    color: #2C3E50;
-    padding: 8px 15px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    font-weight: 600;
-    margin: 5px;
-}
-
-button:hover {
-    background-color: #5D6D7E;
-    color: #FFFFFF;
-}
-
-/*********************************THIS WAS MESSING UP LOGIN AND REGISTER PAGES*/
-/* input[type="text"],
-input[type="number"],
-select {
-    width: calc(100% - 20px);
-    padding: 8px;
-    margin: 5px 0;
-    border-radius: 5px;
-    border: solid 1px #A7D8B8;
-    background-color: #E1F1DF;
-} */
-
-/* Button Group Styling */
 .button-group {
     display: flex;
     justify-content: space-between;
     margin-top: 15px;
-}
-
-.add-button,
-.submit-button {
-    background-color: #C4C4C4;
-    color: #2C3E50;
-    padding: 10px 15px;
-    border-radius: 5px;
-    cursor: pointer;
-    font-weight: 600;
-}
-
-.add-button:hover,
-.submit-button:hover {
-    background-color: #5D6D7E;
-    color: #FFFFFF;
-}
-/* Recipes */
-.left-aligned {
-    text-align: left;
-}
-.fern-color-table {
-    width: 40%;
-    border-collapse: collapse;
-    float: left;
-    color: white; /* White text for the header */
-}
-
-.fern-color-table th {
-    background-color: #A7D8B8; /* Fern color for the header row */
-    border: 1px solid #ccc;
-    padding: 8px;
-}
-
-.fern-color-table td {
-    background-color:#E1F1DF; /* Light brown color for the rest of the table */
-    border: 1px solid #ccc;
-    padding: 8px;
-    color: #333; /* Darker text for better readability */
-}
-
-.fern-color-table tbody tr:hover {
-    background-color: #BBA580; /* Darker shade of light brown on hover */
-}
-
-
-/* SHELF LIFE DISPLAY STYLING */
-.shelf-life-tooltip {
-    position: relative;
-    display: inline-block;
-  }
-  
-  .shelf-life-button {
-    padding: 8px 12px;
-    cursor: pointer;
-    background-color: #f0f0f0;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-  }
-  
-  .shelf-life-content {
-    display: inline-block;
-    max-width: 250px; /* Limits the width */
-    max-height: 150px; /* Limits the height */
-    overflow-y: auto; /* Enables scrolling for overflowed content */
-    padding: 10px;
-    box-sizing: border-box;
-    word-wrap: break-word;
-    font-size: 0.9em;
-    background-color: #fff;
-    color: #333;
-    text-align: left;
-    border-radius: 5px;
-    position: absolute;
-    z-index: 1;
-    top: 30px;
-    left: 0;
-    border: 1px solid #ddd;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  }  
-/* SHELF LIFE DISPLAY STYLING */
-.shelf-life-tooltip {
-    position: relative;
-    display: inline-block;
-  }
-  
-  .shelf-life-button {
-    padding: 8px 12px;
-    cursor: pointer;
-    background-color: #f0f0f0;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-  }
-  
-  .shelf-life-content {
-    display: inline-block;
-    max-width: 250px; /* Limits the width */
-    max-height: 150px; /* Limits the height */
-    overflow-y: auto; /* Enables scrolling for overflowed content */
-    padding: 10px;
-    box-sizing: border-box;
-    word-wrap: break-word;
-    font-size: 0.9em;
-    background-color: #fff;
-    color: #333;
-    text-align: left;
-    border-radius: 5px;
-    position: absolute;
-    z-index: 1;
-    top: 30px;
-    left: 0;
-    border: 1px solid #ddd;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  }  
-/*************************************************************/
-
-.grocery-table th, .grocery-table td {
-    text-align: center;
-    padding: 8px;
-}
-
-.action-buttons {
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-}
-
-.filter-icon {
-    width: 16px;
-    height: 16px;
-    margin-left: 8px;
-}
-
-.add-icon {
-    width: 16px;
-    height: 16px;
-    margin-left: 8px;
-}
-
-.add-item-button {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    background-color: #C4C4C4;
-    color: #2C3E50;
-    padding: 10px 20px;
-    border-radius: 10px;
-    border: solid #2C3E50;
-    font-family: "Maitree", serif;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    cursor: pointer;
-}
-
-.add-item-button:hover {
-    background-color: #5D6D7E;
-    color: #FFFFFF;
-}
-/* Add Item / Hide Form Button */
-.button {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    background-color: #C4C4C4;
-    color: #2C3E50;
-    padding: 10px 20px;
-    border-radius: 10px;
-    border: solid #2C3E50;
-    font-family: "Maitree", serif;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    cursor: pointer;
-}
-
-.button:hover {
-    background-color: #5D6D7E;
-    color: #FFFFFF;
-}
-
-/* Form container positioned above the Add Item button */
-.form-container {
-    position: fixed;
-    bottom: 70px; /* Adjust to place above the button */
-    right: 20px;
-    background-color: #FFFFFF;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-    max-width: 300px;
-    z-index: 10;
-}
-
-
-.add-icon {
-    width: 16px;
-    height: 16px;
-    margin-left: 8px;
-}
-
-
-.grocery-form-container {
-    font-family: "Maitree", serif;
-    font-weight: 500;
-    background-color: #F0EFEA;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-    max-width: 350px;
-    margin: 20px auto;
-}
-
-.form-title {
-    text-align: center;
-    color: #2C3E50;
-}
-
-.input-field {
-    background-color: #E1F1DF;
-    padding: 8px;
-    border-radius: 5px;
-    border: solid 1px #A7D8B8;
-    width: 100%;
-    margin: 5px 0;
-}
-
-.button-group {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 15px;
-}
-
-.add-button, .submit-button {
-    background-color: #C4C4C4;
-    color: #2C3E50;
-    padding: 10px 15px;
-    border-radius: 5px;
-    border: solid 1px #2C3E50;
-    cursor: pointer;
-    font-weight: 600;
-}
-
-.add-button:hover, .submit-button:hover {
-    background-color: #5D6D7E;
-    color: #FFFFFF;
-}
-
-.form-title {
-    text-align: center;
-    color: #2C3E50;
-}
-
-.input-field {
-    background-color: #E1F1DF;
-    padding: 8px;
-    border-radius: 5px;
-    border: solid 1px #A7D8B8;
-    width: 100%;
-    margin: 5px 0;
-}
-
-.button-group {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 15px;
-}
-
-
-
-
-/* 
-/* Form Container Styling */
-.grocery-form-container {
-    font-family: "Maitree", serif;
-    background-color: #F0EFEA;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-    max-width: 400px;
-    margin: 20px auto;
-}
-
-h2 {
-    text-align: center;
-    color: #2C3E50;
-    margin-bottom: 15px;
-}
-
-.error-message {
-    color: #B22222;
-    text-align: center;
-    margin: 10px 0;
-    font-weight: 500;
-}
-
-/* Table Styling */
-table {
-    width: 100%;
-    margin-top: 10px;
-    border-collapse: collapse;
-    background-color: #E1F1DF;
-    border-radius: 5px;
-    overflow: hidden;
-}
-
-table th, table td {
-    padding: 10px;
-    text-align: center;
-    border: 1px solid #A7D8B8;
-}
-
-table tbody tr:nth-child(odd) {
-    background-color: #F4FBF1;
-}
-
-table tbody tr:nth-child(even) {
-    background-color: #D9ECD8;
-}
-
-table tbody tr:hover {
-    background-color: #B2D8A8;
-}
-
-button {
-    background-color: #C4C4C4;
-    color: #2C3E50;
-    padding: 8px 15px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    font-weight: 600;
-    margin: 5px;
-}
-
-button:hover {
-    background-color: #5D6D7E;
-    color: #FFFFFF;
-}
-
-/* Button Group Styling */
-.button-group {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 15px;
-}
-
-.add-button,
-.submit-button {
-    background-color: #C4C4C4;
-    color: #2C3E50;
-    padding: 10px 15px;
-    border-radius: 5px;
-    cursor: pointer;
-    font-weight: 600;
-}
-
-.add-button:hover,
-.submit-button:hover {
-    background-color: #5D6D7E;
-    color: #FFFFFF;
-}
-/* Recipes */
-.left-aligned {
-    text-align: left;
-}
-.fern-color-table {
-    width: 40%;
-    border-collapse: collapse;
-    float: left;
-    color: white; /* White text for the header */
-}
-
-.fern-color-table th {
-    background-color: #A7D8B8; /* Fern color for the header row */
-    border: 1px solid #ccc;
-    padding: 8px;
-}
-
-.fern-color-table td {
-    background-color:#E1F1DF; /* Light brown color for the rest of the table */
-    border: 1px solid #ccc;
-    padding: 8px;
-    color: #333; /* Darker text for better readability */
-}
-
-.fern-color-table tbody tr:hover {
-    background-color: #BBA580; /* Darker shade of light brown on hover */
-}
-
-.saved-recipes-sidebar {
-    width: 250px; /* Fixed width for the sidebar */
-    margin-left: 20px; /* Space between the table and sidebar */
-    border: 1px solid #ccc; /* Optional styling */
-    padding: 10px; /* Optional padding */
 }

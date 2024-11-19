@@ -84,37 +84,174 @@ export const fetchRecipesFromBackend = async ( cuisineType, diet, allergies, cal
  * Fetches the user's saved recipes from the backend.
  * @returns {Promise<Object>} - Backend response data with saved recipes.
  */
+export const fetchSavedRecipesData = async () => {
+    try {
+        const response = await fetch('/recipe_items', {
+            method: 'GET',
+            credentials: 'include',
+        });
+        if (!response.ok) {
+            throw new Error('Failed to fetch saved recipes');
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error('Error fetching saved recipes:', error);
+        return [];
+    }
+};
+export const fetchRecipesWithFlag1 = async () => {
+    try {
+        const response = await fetch('/recipe_items1', {
+            method: 'GET',
+            credentials: 'include',
+        });
+        if (!response.ok) {
+            throw new Error('Failed to fetch recipes with flag 1');
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error('Error fetching recipes with flag 1:', error);
+        return [];
+    }
+};
 
 
 /**
- * Adds a new recipe to the user's saved recipes.
- * @param {Object} newRecipe - The recipe details to save.
- * @returns {Promise<Object>} - Backend response data after saving the recipe.
+ * Adds a new recipe for the logged-in user.
+ * @param {Object} recipe - The recipe details to be saved.
+ * @returns {Promise<Object|null>} - Backend response data with saved recipe or null if failed.
  */
-export const addRecipe = async (newRecipe) => {
+export const saveRecipe = async (recipe) => {
     const token = localStorage.getItem('token');
-
     try {
-        const response = await fetch(`${BACK_URL}save_recipe`, {
+        const response = await fetch(`${BACK_URL}recipe_items`, {
             method: 'POST',
             credentials: 'include',
             headers: {
                 'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
             },
-            body: JSON.stringify(newRecipe),
+            body: JSON.stringify({
+                title: recipe.title,           // Recipe title
+                link: recipe.link,             // Recipe link (URL)
+                calories: recipe.calories || 0, // Default to 0 if not provided
+                dietLabels: recipe.dietLabels || "", // Default to empty string
+                Flag: recipe.Flag || 0,        // Include Flag (default to 0 if not provided)
+            }),
+        });
+
+        if (!response.ok) throw new Error('Failed to save recipe');
+
+        return await response.json(); // Return backend's response
+    } catch (error) {
+        console.error('Error saving recipe:', error);
+        return null; // Return null in case of an error
+    }
+};
+
+
+
+/**
+ * Deletes a recipe from the backend based on its title.
+ * @param {string} title - The title of the recipe to delete.
+ * @returns {Promise<void>} - Resolves if the deletion is successful.
+ */
+export const deleteRecipeItem = async (title) => {
+    try {
+        const response = await fetch(`${BACK_URL}recipe_items/${title}`, {
+            method: 'DELETE',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json',
+            },
         });
 
         if (!response.ok) {
-            console.error("Failed response from backend:", response.status, response.statusText);
-            throw new Error('Failed to add recipe');
+            throw new Error('Failed to delete recipe');
         }
-
-        const data = await response.json();
-        console.log("Recipe added successfully:", data);
-        return data;
     } catch (error) {
-        console.error('Error adding recipe:', error);
-        throw error;
+        console.error('Error deleting recipe:', error);
     }
 };
+
+
+export const toggleSaveRecipe = async (index, recipes) => {
+    const recipe = recipes[index]; // Get the recipe to save/un-save
+
+    if (!recipe || !recipe.title || !recipe.link) {
+        console.error("Invalid recipe data for saving.");
+        return { success: false, message: "Invalid recipe data." };
+    }
+
+    try {
+        // Call saveRecipe to save the recipe
+        const response = await saveRecipe(recipe);
+
+        if (response) {
+            console.log("Recipe saved successfully:", response);
+            return { success: true, message: "Recipe saved successfully.", data: response };
+        } else {
+            console.error("Failed to save the recipe.");
+            return { success: false, message: "Failed to save the recipe." };
+        }
+    } catch (error) {
+        console.error("Error in toggleSaveRecipe:", error);
+        return { success: false, message: "An error occurred while saving the recipe." };
+    }
+};
+
+export const toggleFavoriteRecipe = async (index, recipes) => {
+    const recipe = recipes[index]; // Get the recipe to save/un-save
+
+    if (!recipe || !recipe.title || !recipe.link) {
+        console.error("Invalid recipe data for saving.");
+        return { success: false, message: "Invalid recipe data." };
+    }
+
+    // Add or update the Flag property
+    const updatedRecipe = {
+        ...recipe,
+        Flag: 1, // Set Flag to 1 for favorite recipes
+    };
+
+    try {
+        // Call saveRecipe to save the recipe
+        const response = await saveRecipe(updatedRecipe);
+
+        if (response) {
+            console.log("Recipe favorited successfully:", response);
+            return { success: true, message: "Recipe favorited successfully.", data: response };
+        } else {
+            console.error("Failed to favorite the recipe.");
+            return { success: false, message: "Failed to favorite the recipe." };
+        }
+    } catch (error) {
+        console.error("Error in toggleFavoriteRecipe:", error);
+        return { success: false, message: "An error occurred while favoriting the recipe." };
+    }
+};
+
+
+const fetchFavoritedRecipes = async () => {
+    const token = localStorage.getItem('token');
+    try {
+        const response = await fetch(`${BACK_URL}recipe_items1`, {
+            method: 'GET',
+            credentials: 'include',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+
+        if (!response.ok) throw new Error('Failed to fetch favorited recipes');
+
+        const data = await response.json();
+        setFavoritedRecipes(data || []);
+    } catch (error) {
+        console.error('Error fetching favorited recipes:', error);
+    }
+};
+

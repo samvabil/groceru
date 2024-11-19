@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { addGroceryItem } from '/src/api/grocery-API-calls';
+import { categorizeItem } from '/src/api/openai-api-calls.js';
 
 const GroceryForm = ({ onSubmit }) => {
   const [groceryItems, setGroceryItems] = useState([]);
@@ -15,14 +16,11 @@ const GroceryForm = ({ onSubmit }) => {
   };
 
   const validateNewItem = () => {
-    if (!newItem.item_name.trim() && !newItem.category.trim() && !newItem.quantity && !newItem.location.trim()) {
+    if (!newItem.item_name.trim() && !newItem.quantity && !newItem.location.trim()) {
       return "🌸 Oops! It looks like you forgot to add an item name, category, quantity, and location!";
     }
     if (!newItem.item_name.trim()) {
       return "🌷 Please give your item a name!";
-    }
-    if (!newItem.category.trim()) {
-      return "📂 Select a category to keep things tidy!";
     }
     if (!Number.isInteger(parseInt(newItem.quantity)) || parseInt(newItem.quantity) <= 0) {
       return "🔢 Please enter a positive quantity.";
@@ -33,16 +31,18 @@ const GroceryForm = ({ onSubmit }) => {
     return null;
   };
 
-  const handleAddItem = () => {
+  const handleAddItem = async () => {
     const error = validateNewItem();
     if (error) {
       setErrorMessage(error);
       return;
     }
 
+    const category = await categorizeItem(newItem.item_name);
     const newItemToAdd = {
       ...newItem,
       item_id: groceryItems.length + 1,
+      category,
       quantity: parseInt(newItem.quantity),
     };
 
@@ -119,7 +119,7 @@ const GroceryForm = ({ onSubmit }) => {
           value={newItem.item_name}
           onChange={(e) => handleNewItemChange(e, 'item_name')}
         />
-        <select
+        {/* <select
           value={newItem.category}
           onChange={(e) => handleNewItemChange(e, 'category')}
         >
@@ -131,7 +131,7 @@ const GroceryForm = ({ onSubmit }) => {
           <option value="Frozen Foods">Frozen Foods</option>
           <option value="Snacks and Beverages">Snacks and Beverages</option>
           <option value="Household and Miscellaneous">Household and Miscellaneous</option>
-        </select>
+        </select> */}
         <input
           type="number"
           placeholder="Quantity"

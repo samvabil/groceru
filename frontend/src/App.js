@@ -2,7 +2,6 @@ import React from 'react';
 import { useState, useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
-import Home from './pages/Home';
 import Inventory from './pages/Inventory';
 import GroceryList from './pages/GroceryList';
 import Recipes from './pages/Recipes';
@@ -49,7 +48,6 @@ function App() {
             <Route path="/reset_password/:token" element={<ResetPwrd />} />
 
             {/* Protected Routes */}
-            <Route path="/home" element={isLoggedIn ? <Home /> : <Navigate to="/" />} />
             <Route path="/inventory" element={isLoggedIn ? <Inventory /> : <Navigate to="/" />} />
             <Route path="/grocery-list" element={isLoggedIn ? <GroceryList /> : <Navigate to="/" />} />
             <Route path="/recipes" element={isLoggedIn ? <Recipes /> : <Navigate to="/" />} />

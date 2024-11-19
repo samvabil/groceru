@@ -1,5 +1,10 @@
 import React, { useState } from 'react';
-import { fetchRecipesFromBackend } from '/src/api/recipe-API-calls';
+import {
+    fetchRecipesFromBackend,
+    toggleSaveRecipe,
+    toggleFavoriteRecipe,
+    saveRecipe,
+} from '/src/api/recipe-API-calls';
 
 const RecipeBot = () => {
     const [diet, setDiet] = useState('');
@@ -12,6 +17,12 @@ const RecipeBot = () => {
     const [showCalorieRange, setShowCalorieRange] = useState(false);
     const [showCuisineType, setShowCuisineType] = useState(false);
     const [chatStep, setChatStep] = useState(0);
+    const [savedRecipes, setSavedRecipes] = useState({});
+    const [favoriteRecipes, setFavoriteRecipes] = useState({});
+
+    const handleChatbotClick = () => {
+        setChatStep(1); // Start the chatbot interaction
+    };
 
     const handleDietClick = (selectedDiet) => {
         setDiet(selectedDiet);
@@ -21,7 +32,7 @@ const RecipeBot = () => {
     const handleAllergyClick = (selectedAllergy) => {
         setAllergies((prevAllergies) =>
             prevAllergies.includes(selectedAllergy)
-                ? prevAllergies.filter(allergy => allergy !== selectedAllergy)
+                ? prevAllergies.filter((allergy) => allergy !== selectedAllergy)
                 : [...prevAllergies, selectedAllergy]
         );
         setShowCalorieRange(true);
@@ -36,7 +47,7 @@ const RecipeBot = () => {
 
     const submitPreferences = async () => {
         if (!diet || !calorieRange || !cuisineType) {
-            setResponseMessage("Please select a diet, calorie range, and cuisine type.");
+            setResponseMessage('Please select a diet, calorie range, and cuisine type.');
             return;
         }
 
@@ -44,19 +55,47 @@ const RecipeBot = () => {
 
         try {
             const data = await fetchRecipesFromBackend(items);
-            if (data.recipes) {
-                setRecipes(data.recipes || []);
-                setResponseMessage(data.message || "Recipes fetched successfully!");
+            if (Array.isArray(data.recipes)) {
+                setRecipes(data.recipes);
+                setResponseMessage(data.message || 'Recipes fetched successfully!');
             } else {
-                setResponseMessage(data.message || "Failed to fetch recipes.");
+                setResponseMessage(data.message || 'Failed to fetch recipes.');
             }
         } catch (error) {
             console.error('Error submitting preferences:', error);
-            setResponseMessage("There was an error submitting your preferences.");
+            setResponseMessage('There was an error submitting your preferences.');
         }
     };
 
-    const handleChatbotClick = () => setChatStep(1);
+    const handleSaveClick = async (index) => {
+        if (!recipes[index]) {
+            console.error('Recipe not found at index:', index);
+            return;
+        }
+
+        const result = await toggleSaveRecipe(index, recipes);
+        if (result.success) {
+            setSavedRecipes((prev) => ({ ...prev, [index]: true }));
+            setResponseMessage(result.message || 'Recipe saved successfully!');
+        } else {
+            setResponseMessage(result.message || 'Failed to save the recipe.');
+        }
+    };
+
+    const handleFavoriteClick = async (index) => {
+        if (!recipes[index]) {
+            console.error('Recipe not found at index:', index);
+            return;
+        }
+
+        const result = await toggleFavoriteRecipe(index, recipes);
+        if (result.success) {
+            setFavoriteRecipes((prev) => ({ ...prev, [index]: true }));
+            setResponseMessage(result.message || 'Recipe favorited successfully!');
+        } else {
+            setResponseMessage(result.message || 'Failed to favorite the recipe.');
+        }
+    };
 
     const boxStyle = (isSelected) => ({
         cursor: 'pointer',
@@ -159,9 +198,7 @@ const RecipeBot = () => {
                 </div>
             )}
 
-            {chatStep === 4 && (
-                <p>See you soon!</p>
-            )}
+            {chatStep === 4 && <p>See you soon!</p>}
 
             <h3>Response:</h3>
             <p>{responseMessage}</p>
@@ -175,6 +212,18 @@ const RecipeBot = () => {
                                 <a href={recipe.link} target="_blank" rel="noopener noreferrer">
                                     {recipe.title} - {Math.round(recipe.calories)} calories
                                 </a>
+                                <span
+                                    style={{ marginLeft: '10px', cursor: 'pointer' }}
+                                    onClick={() => handleSaveClick(index)}
+                                >
+                                    {savedRecipes[index] ? '💾 Saved' : '💾 Save'}
+                                </span>
+                                <span
+                                    style={{ marginLeft: '10px', cursor: 'pointer' }}
+                                    onClick={() => handleFavoriteClick(index)}
+                                >
+                                    {favoriteRecipes[index] ? '❤️ Favorited' : '❤️ Favorite'}
+                                </span>
                             </li>
                         ))}
                     </ul>
