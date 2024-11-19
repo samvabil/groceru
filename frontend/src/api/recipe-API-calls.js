@@ -232,3 +232,26 @@ export const toggleFavoriteRecipe = async (index, recipes) => {
         return { success: false, message: "An error occurred while favoriting the recipe." };
     }
 };
+
+
+const fetchFavoritedRecipes = async () => {
+    const token = localStorage.getItem('token');
+    try {
+        const response = await fetch(`${BACK_URL}recipe_items1`, {
+            method: 'GET',
+            credentials: 'include',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+            },
+        });
+
+        if (!response.ok) throw new Error('Failed to fetch favorited recipes');
+
+        const data = await response.json();
+        setFavoritedRecipes(data || []);
+    } catch (error) {
+        console.error('Error fetching favorited recipes:', error);
+    }
+};
+
