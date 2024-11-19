@@ -101,39 +101,6 @@ export const fetchSavedRecipesData = async () => {
     }
 };
 
-
-/**
- * Adds a new recipe to the user's saved recipes.
- * @param {Object} newRecipe - The recipe details to save.
- * @returns {Promise<Object>} - Backend response data after saving the recipe.
- */
-export const addRecipe = async (newRecipe) => {
-    const token = localStorage.getItem('token');
-
-    try {
-        const response = await fetch(`${BACK_URL}save_recipe`, {
-            method: 'POST',
-            credentials: 'include',
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(newRecipe),
-        });
-
-        if (!response.ok) {
-            console.error("Failed response from backend:", response.status, response.statusText);
-            throw new Error('Failed to add recipe');
-        }
-
-        const data = await response.json();
-        console.log("Recipe added successfully:", data);
-        return data;
-    } catch (error) {
-        console.error('Error adding recipe:', error);
-        throw error;
-    }
-};
 /**
  * Adds a new recipe for the logged-in user.
  * @param {Object} recipe - The recipe details to be saved.

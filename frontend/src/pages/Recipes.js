@@ -21,15 +21,26 @@ const Recipes = () => {
         fetchSavedRecipes();
     }, []);
     
-    // Fetching saved recipes from backend 
-    const fetchSavedRecipes = async () =>{
-        try{
-            const response = await getSavedRecipes();
-            setSavedRecipes(response || []);
+    const fetchSavedRecipesData = async () => {
+        const token = localStorage.getItem('token');
+        try {
+            const response = await fetch(`${BACK_URL}recipe_items`, {
+                method: 'GET',
+                credentials: 'include',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+            });
+
+            if (!response.ok) throw new Error('Failed to fetch saved recipes');
+
+            const data = await response.json();
+            setSavedRecipes(data || []);
         } catch (error) {
             console.error('Error fetching saved recipes:', error);
         }
-    }
+    };
 
     // Fetch inventory items from backend
     useEffect(() => {
@@ -69,7 +80,6 @@ const Recipes = () => {
                 },
                 body: JSON.stringify(recipe)
             });
-    
             if (!response.ok) {
                 throw new Error('Failed to save recipe');
             }
@@ -81,6 +91,7 @@ const Recipes = () => {
             console.error('Error saving recipe:', error);
         }
     };
+    
 
     const handleGenerateRecipes = async () => {
         console.log("Button clicked! Generate Recipe function triggered.");
@@ -124,44 +135,22 @@ const Recipes = () => {
     }
 
     // Toggle saving a recipe
-    const toggleSaveRecipe = (recipe) => {
+    const toggleRecipe = async (recipe) => {
         try {
-        if (isRecipeSaved(recipe)) {
-            // Recipe is already saved, unfavorite it
-            await deleteRecipe(recipe);  // API call to delete from favorites
-            setSavedRecipes(savedRecipes.filter(r => r.title !== recipe.title)); // Update local state
-        } else {
-            // Recipe is not saved, favorite it
-            await saveRecipe(recipe);  // API call to save to favorites
-            setSavedRecipes([...savedRecipes, recipe]);  // Update local state
-            console.log("Updated saved recipes:", [...savedRecipes, recipe]); // Check if state is updated
-        }
-    } catch (error) {
-        console.error('Error toggling recipe:', error);
-    }
-};
-    const isRecipeSaved = (recipe) => savedRecipes.some(savedRecipe => savedRecipe.title === recipe.title);
-    // Fetch saved recipes from the backend
-    const fetchSavedRecipesData = async () => {
-        const token = localStorage.getItem('token');
-        try {
-            const response = await fetch(`${BACK_URL}recipe_items`, {
-                method: 'GET',
-                credentials: 'include',
-                headers: {
-                    'Authorization': `Bearer ${token}`,
-                    'Content-Type': 'application/json',
-                },
-            });
-
-            if (!response.ok) throw new Error('Failed to fetch saved recipes');
-
-            const data = await response.json();
-            setSavedRecipes(data || []);
+            if (isRecipeSaved(recipe)) {
+                // Recipe is already saved, unfavorite it
+                await deleteRecipe(recipe.title);  // Call delete recipe from backend
+                setSavedRecipes(savedRecipes.filter(r => r.title !== recipe.title)); // Update state directly
+            } else {
+                // Recipe is not saved, favorite it
+                await handleSaveRecipe(recipe);  // Save the recipe
+            }
         } catch (error) {
-            console.error('Error fetching saved recipes:', error);
+            console.error('Error toggling recipe:', error);
         }
     };
+    const isRecipeSaved = (recipe) => savedRecipes.some(savedRecipe => savedRecipe.title === recipe.title);
+    
      //calls backend API to delete a recipe and updates the frontend state
      const deleteRecipe = async (recipeTitle) => {
         try {
@@ -190,6 +179,27 @@ const Recipes = () => {
 
         } catch (error) {
             console.error('Error deleting recipe:', error);
+        }
+    };
+
+    const fetchSavedRecipes = async () => {
+        const token = localStorage.getItem('token');
+        try {
+            const response = await fetch(`${BACK_URL}recipe_items`, {
+                method: 'GET',
+                credentials: 'include',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+            });
+
+            if (!response.ok) throw new Error('Failed to fetch saved recipes');
+
+            const data = await response.json();
+            setSavedRecipes(data || []);
+        } catch (error) {
+            console.error('Error fetching saved recipes:', error);
         }
     };
 
@@ -319,7 +329,7 @@ const Recipes = () => {
                                         style={{
                                             color: savedRecipes.some(fav => fav && fav.title === recipe.title) ? 'red' : 'pink'
                                         }}
-                                        onClick={() => toggleSaveRecipe(recipe)}
+                                        onClick={() => toggleRecipe(recipe)}
                                         >
                                            {savedRecipes.some(fav => fav && fav.title === recipe.title) ? '❤️' : '🩷'}
                                         </button>
@@ -332,7 +342,7 @@ const Recipes = () => {
                     <p>No recipes available. Try adjusting your selections.</p>
                 )}
             </div>
-            <SavedRecipesSidebar />
+            <SavedRecipesSidebar savedRecipes={savedRecipes} />
         </div>
     );
 };
