@@ -203,7 +203,6 @@ def get_recipe_items():
     # Return serialized JSON response
     return jsonify(recipe_list), 200
 
-
 @recipes_bp.route('/recipe_items', methods=['POST'])
 @login_required
 def add_recipe_item():
@@ -213,16 +212,26 @@ def add_recipe_item():
         new_recipe = request.get_json()
         new_recipe['user_id'] = user_id
 
+        # Extract only the first diet label
+        if 'dietLabels' in new_recipe and new_recipe['dietLabels']:
+            new_recipe['dietLabels'] = new_recipe['dietLabels'][0]  # Keep only the first label
+        else:
+            new_recipe['dietLabels'] = None  # Set to None if no diet labels are provided
+
+        # Insert into the database
         conn = get_db_connection()
         conn.execute('INSERT INTO SavedRecipes (title, link, calories, diet_labels, user_id) VALUES (?, ?, ?, ?, ?)',
-                    (new_recipe['title'], new_recipe['link'], new_recipe['calories'], new_recipe.get('dietLabels', None), new_recipe['user_id']))
+                     (new_recipe['title'], new_recipe['link'], new_recipe['calories'], new_recipe['dietLabels'], new_recipe['user_id']))
         conn.commit()
         conn.close()
+
         logging.info("Recipe successfully saved.")
         return jsonify(new_recipe), 201
+
     except Exception as e:
         logging.error("Error occurred in add_recipe_item: %s", str(e))
         return jsonify({"error": str(e)}), 500
+
 
 @recipes_bp.route('/recipe_items', methods=['DELETE'])
 @login_required

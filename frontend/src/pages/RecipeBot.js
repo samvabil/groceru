@@ -1,5 +1,10 @@
 import React, { useState } from 'react';
-import { fetchRecipesFromBackend, toggleSaveRecipe, toggleFavoriteRecipe } from '/src/api/recipe-API-calls';
+import {
+    fetchRecipesFromBackend,
+    toggleSaveRecipe,
+    toggleFavoriteRecipe,
+    saveRecipe,
+} from '/src/api/recipe-API-calls';
 
 const RecipeBot = () => {
     const [diet, setDiet] = useState('');
@@ -23,7 +28,7 @@ const RecipeBot = () => {
     const handleAllergyClick = (selectedAllergy) => {
         setAllergies((prevAllergies) =>
             prevAllergies.includes(selectedAllergy)
-                ? prevAllergies.filter(allergy => allergy !== selectedAllergy)
+                ? prevAllergies.filter((allergy) => allergy !== selectedAllergy)
                 : [...prevAllergies, selectedAllergy]
         );
         setShowCalorieRange(true);
@@ -38,7 +43,7 @@ const RecipeBot = () => {
 
     const submitPreferences = async () => {
         if (!diet || !calorieRange || !cuisineType) {
-            setResponseMessage("Please select a diet, calorie range, and cuisine type.");
+            setResponseMessage('Please select a diet, calorie range, and cuisine type.');
             return;
         }
 
@@ -46,49 +51,47 @@ const RecipeBot = () => {
 
         try {
             const data = await fetchRecipesFromBackend(items);
-            console.log('Fetched recipes:', data.recipes); // Debug: log the fetched recipes
             if (Array.isArray(data.recipes)) {
                 setRecipes(data.recipes);
-                setResponseMessage(data.message || "Recipes fetched successfully!");
+                setResponseMessage(data.message || 'Recipes fetched successfully!');
             } else {
-                console.error('Recipes are not an array:', data.recipes); // Debug: log the invalid response
-                setResponseMessage(data.message || "Failed to fetch recipes.");
+                setResponseMessage(data.message || 'Failed to fetch recipes.');
             }
         } catch (error) {
             console.error('Error submitting preferences:', error);
-            setResponseMessage("There was an error submitting your preferences.");
+            setResponseMessage('There was an error submitting your preferences.');
         }
     };
 
     const handleChatbotClick = () => setChatStep(1);
 
     const handleSaveClick = async (index) => {
-        console.log('Clicked Save for index:', index); // Debug: log the clicked index
         if (!recipes[index]) {
-            console.error('Recipe not found at index:', index); // Debug: log if recipe is missing
+            console.error('Recipe not found at index:', index);
             return;
         }
 
         const result = await toggleSaveRecipe(index, recipes);
         if (result.success) {
-            setResponseMessage(result.message || "Recipe saved successfully!");
+            setSavedRecipes((prev) => ({ ...prev, [index]: true }));
+            setResponseMessage(result.message || 'Recipe saved successfully!');
         } else {
-            setResponseMessage(result.message || "Failed to save the recipe.");
+            setResponseMessage(result.message || 'Failed to save the recipe.');
         }
     };
 
     const handleFavoriteClick = async (index) => {
-        console.log('Clicked Favorite for index:', index); // Debug: log the clicked index
         if (!recipes[index]) {
-            console.error('Recipe not found at index:', index); // Debug: log if recipe is missing
+            console.error('Recipe not found at index:', index);
             return;
         }
 
         const result = await toggleFavoriteRecipe(index, recipes);
         if (result.success) {
-            setResponseMessage(result.message || "Recipe favorited successfully!");
+            setFavoriteRecipes((prev) => ({ ...prev, [index]: true }));
+            setResponseMessage(result.message || 'Recipe favorited successfully!');
         } else {
-            setResponseMessage(result.message || "Failed to favorite the recipe.");
+            setResponseMessage(result.message || 'Failed to favorite the recipe.');
         }
     };
 
@@ -193,9 +196,7 @@ const RecipeBot = () => {
                 </div>
             )}
 
-            {chatStep === 4 && (
-                <p>See you soon!</p>
-            )}
+            {chatStep === 4 && <p>See you soon!</p>}
 
             <h3>Response:</h3>
             <p>{responseMessage}</p>
