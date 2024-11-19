@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request, session
 from utils.errorhandler import create_error_response
 from services.database import get_db_connection
 from routes.auth import login_required
+from services.database import get_db_connection
 import logging
 from dotenv import load_dotenv
 import requests
@@ -162,6 +163,16 @@ def search_recipes():
     except requests.exceptions.RequestException as e:
         logger.error("Error fetching recipes from Edamam API: %s", e)
         return create_error_response(500, "Error fetching recipes from Edamam API.")
+    
+@recipes_bp.route('/save_recipe', methods=['POST'])
+@login_required
+def save_recipe():
+    """Endpoint for saving recipes to the SavedRecipes table in the database."""
+    
+    user_id = session.get('user_id')
+    if not user_id:
+        logger.warning("User ID missing in session.")
+        return create_error_response(401, "Unauthorized access. User ID is missing.")
 
 
 @recipes_bp.route('/recipe_items', methods=['GET'])
@@ -192,7 +203,6 @@ def get_recipe_items():
     # Return serialized JSON response
     return jsonify(recipe_list), 200
 
-
 @recipes_bp.route('/recipe_items', methods=['POST'])
 @login_required
 def add_recipe_item():
@@ -202,42 +212,62 @@ def add_recipe_item():
         new_recipe = request.get_json()
         new_recipe['user_id'] = user_id
 
+        # Extract only the first diet label
+        if 'dietLabels' in new_recipe and new_recipe['dietLabels']:
+            new_recipe['dietLabels'] = new_recipe['dietLabels'][0]  # Keep only the first label
+        else:
+            new_recipe['dietLabels'] = None  # Set to None if no diet labels are provided
+
+        # Set the Flag field to 1 if provided, otherwise default to 0
+        flag_value = new_recipe.get('Flag', 0)
+
+        # Insert into the database
         conn = get_db_connection()
-        conn.execute('INSERT INTO SavedRecipes (title, link, calories, diet_labels, user_id) VALUES (?, ?, ?, ?, ?)',
-                    (new_recipe['title'], new_recipe['link'], new_recipe['calories'], new_recipe.get('dietLabels', None), new_recipe['user_id']))
+        conn.execute(
+            'INSERT INTO SavedRecipes (title, link, calories, diet_labels, user_id, Flag) VALUES (?, ?, ?, ?, ?, ?)',
+            (new_recipe['title'], new_recipe['link'], new_recipe['calories'], new_recipe['dietLabels'], new_recipe['user_id'], flag_value)
+        )
         conn.commit()
         conn.close()
+
         logging.info("Recipe successfully saved.")
+        logging.info("Received Flag value: %s", new_recipe.get('Flag'))
+
         return jsonify(new_recipe), 201
+
     except Exception as e:
         logging.error("Error occurred in add_recipe_item: %s", str(e))
         return jsonify({"error": str(e)}), 500
-
-@recipes_bp.route('/recipe_items', methods=['DELETE'])
+    
+@recipes_bp.route('/recipe_items1', methods=['GET'])
 @login_required
-def delete_recipe_item():
-    user_id = session['user_id']  # Get user ID from session
-    recipe_title = request.get_json().get('title')  # Get the title from request
+def fetch_favorite_recipes():
+    try:
+        user_id = session['user_id']
+        if not user_id:
+            return jsonify({"error": "User not logged in"}), 401
+        
+        # Fetch recipes with Flag = 1 (favorited) for the user
+        conn = get_db_connection()
+        recipes = conn.execute(
+            'SELECT * FROM SavedRecipes WHERE user_id = ? AND Flag = 1',
+            (user_id,)
+        ).fetchall()
+        conn.close()
 
-    if not recipe_title:
-        print("No recipe title received.")
-        return jsonify({"error": "Recipe title is required"}), 400
+        # Convert recipes to a list of dictionaries
+        recipe_list = [
+            {
+                "title": row["title"],
+                "link": row["link"],
+                "calories": row["calories"],
+                "diet_labels": row["diet_labels"],
+                "user_id": row["user_id"],
+                "Flag": row["Flag"]
+            } for row in recipes
+        ]
 
-    print(f"Received request to delete recipe with title: {recipe_title} for user ID: {user_id}")
-
-    # Establish database connection
-    conn = get_db_connection()
-
-    # Execute the DELETE query
-    cursor = conn.execute('DELETE FROM SavedRecipes WHERE user_id = ? AND title = ?', (user_id, recipe_title))
-
-    if cursor.rowcount == 0:
-        print(f"No recipe found with title: {recipe_title}")
-        return jsonify({"error": "Recipe not found"}), 404
-
-    # Commit and close the connection
-    conn.commit()
-    conn.close()
-
-    print(f"Recipe '{recipe_title}' deleted successfully.")
-    return jsonify({"message": "Recipe deleted successfully"}), 200
+        return jsonify(recipe_list), 200
+    except Exception as e:
+        logging.error("Error fetching favorite recipes: %s", str(e))
+        return jsonify({"error": str(e)}), 500
