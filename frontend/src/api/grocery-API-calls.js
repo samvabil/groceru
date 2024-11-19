@@ -307,7 +307,19 @@ export const fetchShelfLife = async (productName, location) => {
     }
     
     const data = await response.json();
-    return data;
+
+    if (data.message) {
+      // Case: Item not in dataset 
+      return { message: data.message }; 
+    }
+
+    if (typeof data === 'string') {
+      // Case: Not recommended to store in location (string response)
+      return { message: data }; 
+    }
+
+    // Case: Shelf life info returned as an object
+    return { shelfLife: data }; 
   } catch (error) {
     console.error("Error fetching shelf life data:", error);
     return { error: "Could not retrieve shelf life data." };
