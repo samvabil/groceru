@@ -167,7 +167,7 @@ def search_recipes():
 @recipes_bp.route('/recipe_items', methods=['GET'])
 @login_required
 def get_recipe_items():
-     # Get user ID from session
+    # Get user ID from session
     user_id = session.get('user_id')
     
     if not user_id:
@@ -175,9 +175,24 @@ def get_recipe_items():
     
     conn = get_db_connection()
     recipes = conn.execute('SELECT * FROM SavedRecipes WHERE user_id = ?', (user_id,)).fetchall()
+    print(f"All recipes: {recipes}")  # Debugging output to console
     conn.close()
 
-    return jsonify(recipes)
+    # Convert to list of dictionaries
+    recipe_list = [
+        {
+            "title": row["title"],
+            "link": row["link"],
+            "calories": row["calories"],
+            "diet_labels": row["diet_labels"],
+            "user_id": row["user_id"]
+        } for row in recipes
+    ]
+
+    # Return serialized JSON response
+    return jsonify(recipe_list), 200
+
+
 @recipes_bp.route('/recipe_items', methods=['POST'])
 @login_required
 def add_recipe_item():
