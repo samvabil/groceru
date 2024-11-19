@@ -408,8 +408,25 @@ const setErrorWithTimer = (message, duration = 3000) => {
                             >
                               Shelf Life Info
                             </button>
-                            {shelfLifeData && hoveredItemId === item.item_id && (
+                            {hoveredItemId === item.item_id && shelfLifeData && (
                               <div className="shelf-life-content">
+                                {/* Close Button */}
+                                <button
+                                  className="close-button"
+                                  onClick={() => setShelfLifeData(null)} // Close the popup
+                                  style={{
+                                    backgroundColor: "transparent",
+                                    border: "none",
+                                    fontSize: "1.5rem",
+                                    cursor: "pointer",
+                                    position: "absolute",
+                                    top: "10px",
+                                    right: "10px",
+                                  }}
+                                >
+                                  &times;
+                                </button>
+
                                 {typeof shelfLifeData === "string" ? (
                                   <p>{shelfLifeData}</p> // Display single message or string response
                                 ) : shelfLifeData.type === "options" ? (
@@ -425,7 +442,7 @@ const setErrorWithTimer = (message, duration = 3000) => {
                                   <div>
                                     {Object.entries(shelfLifeData).map(([key, value]) => (
                                       <p key={key}>
-                                        <strong>{key.replace(/_/g, " ")}:</strong> 
+                                        <strong>{key.replace(/_/g, " ")}:</strong>{" "}
                                         {typeof value === "object" ? JSON.stringify(value) : value}
                                       </p>
                                     ))}
