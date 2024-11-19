@@ -20,6 +20,10 @@ const RecipeBot = () => {
     const [savedRecipes, setSavedRecipes] = useState({});
     const [favoriteRecipes, setFavoriteRecipes] = useState({});
 
+    const handleChatbotClick = () => {
+        setChatStep(1); // Start the chatbot interaction
+    };
+
     const handleDietClick = (selectedDiet) => {
         setDiet(selectedDiet);
         setShowAllergies(true);
@@ -62,8 +66,6 @@ const RecipeBot = () => {
             setResponseMessage('There was an error submitting your preferences.');
         }
     };
-
-    const handleChatbotClick = () => setChatStep(1);
 
     const handleSaveClick = async (index) => {
         if (!recipes[index]) {

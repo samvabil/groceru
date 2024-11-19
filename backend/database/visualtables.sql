@@ -29,5 +29,6 @@ CREATE TABLE IF NOT EXISTS SavedRecipes (
     link TEXT,
     calories REAL,
     diet_labels TEXT,
+    Flag BOOLEAN DEFAULT 0, 
     FOREIGN KEY (user_id) REFERENCES Users(user_id)
 );

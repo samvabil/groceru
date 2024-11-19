@@ -100,6 +100,23 @@ export const fetchSavedRecipesData = async () => {
         return [];
     }
 };
+export const fetchRecipesWithFlag1 = async () => {
+    try {
+        const response = await fetch('/recipe_items1', {
+            method: 'GET',
+            credentials: 'include',
+        });
+        if (!response.ok) {
+            throw new Error('Failed to fetch recipes with flag 1');
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error('Error fetching recipes with flag 1:', error);
+        return [];
+    }
+};
+
 
 /**
  * Adds a new recipe for the logged-in user.
@@ -121,6 +138,7 @@ export const saveRecipe = async (recipe) => {
                 link: recipe.link,             // Recipe link (URL)
                 calories: recipe.calories || 0, // Default to 0 if not provided
                 dietLabels: recipe.dietLabels || "", // Default to empty string
+                Flag: recipe.Flag || 0,        // Include Flag (default to 0 if not provided)
             }),
         });
 
@@ -132,6 +150,7 @@ export const saveRecipe = async (recipe) => {
         return null; // Return null in case of an error
     }
 };
+
 
 
 /**
@@ -191,19 +210,25 @@ export const toggleFavoriteRecipe = async (index, recipes) => {
         return { success: false, message: "Invalid recipe data." };
     }
 
+    // Add or update the Flag property
+    const updatedRecipe = {
+        ...recipe,
+        Flag: 1, // Set Flag to 1 for favorite recipes
+    };
+
     try {
         // Call saveRecipe to save the recipe
-        const response = await saveRecipe(recipe);
+        const response = await saveRecipe(updatedRecipe);
 
         if (response) {
-            console.log("Recipe saved successfully:", response);
-            return { success: true, message: "Recipe saved successfully.", data: response };
+            console.log("Recipe favorited successfully:", response);
+            return { success: true, message: "Recipe favorited successfully.", data: response };
         } else {
-            console.error("Failed to save the recipe.");
-            return { success: false, message: "Failed to save the recipe." };
+            console.error("Failed to favorite the recipe.");
+            return { success: false, message: "Failed to favorite the recipe." };
         }
     } catch (error) {
-        console.error("Error in toggleSaveRecipe:", error);
-        return { success: false, message: "An error occurred while saving the recipe." };
+        console.error("Error in toggleFavoriteRecipe:", error);
+        return { success: false, message: "An error occurred while favoriting the recipe." };
     }
 };
