@@ -89,43 +89,69 @@ const setErrorWithTimer = (message, duration = 3000) => {
   
   
   const handleAddItem = async () => {
-    const { item_name, category, quantity, location } = newItem;
+    const { item_name, quantity, location, item_state } = newItem;
 
+    // Validate required fields
     if (!item_name || quantity === '' || quantity < 0 || !location) {
         setErrorWithTimer('🌟 All fields are required, and quantity must be a non-negative number! 🌟');
         return;
     }
 
-    // Check if item already exists in the inventory or grocery list
-    const itemExists = groceryItems.find(
-      (item) =>
-        item.item_name.toLowerCase() === item_name.toLowerCase() &&
-        item.location === location &&
-        item.category === category
+    // Check if the item already exists in the inventory
+    const existingItem = groceryItems.find(
+        (item) =>
+            item.item_name.toLowerCase() === item_name.toLowerCase() &&
+            item.location === location &&
+            item.item_state === item_state
     );
 
-    if (itemExists) {
-        const message = itemExists.in_List === 1
-            ? '❌ Item is already in the grocery list.'
-            : '❌ Item is already in the inventory.';
-        setErrorWithTimer(message);
+    if (existingItem) {
+        // Increment the quantity of the existing item
+        const updatedQuantity = parseInt(existingItem.quantity, 10) + parseInt(quantity, 10);
+        const updatedItem = { ...existingItem, quantity: updatedQuantity };
+
+        try {
+            // Update the existing item in the backend
+            await updateGroceryItem(existingItem.item_id, updatedItem);
+
+            // Update the item in the local state
+            setGroceryItems((prevItems) =>
+                prevItems.map((item) =>
+                    item.item_id === existingItem.item_id ? updatedItem : item
+                )
+            );
+
+            // Reset the new item input fields
+            setNewItem({ item_name: '', category: '', quantity: '', item_state: 'High', location: 'Pantry' });
+            setShowAddRow(false);
+            setErrorWithTimer('✅ Quantity updated successfully! ✅');
+        } catch (error) {
+            console.error('Error updating item quantity:', error);
+            setErrorWithTimer('❌ Oops! Something went wrong while updating the item. ❌');
+        }
         return;
     }
 
     try {
-      const category = await categorizeItem(item_name);
-      const newItemWithCategory = { ...newItem, category };
+        // Categorize the item using the categorizeItem API call
+        const category = await categorizeItem(item_name);
 
-      const addedItem = await addGroceryItem(newItemWithCategory, false);
-      setGroceryItems([...groceryItems, addedItem]);
+        // Add the new item to the inventory
+        const newItemWithCategory = { ...newItem, category };
+        const addedItem = await addGroceryItem(newItemWithCategory, false);
+
+        // Update the state to include the newly added item
+        setGroceryItems([...groceryItems, addedItem]);
+
+        // Reset the new item input fields
         setNewItem({ item_name: '', category: '', quantity: '', item_state: 'High', location: 'Pantry' });
-      setShowAddRow(false);
-  } catch (error) {
-      console.error('Error adding item:', error);
-      setErrorWithTimer('❌ Oops! Something went wrong while adding the item. ❌');
-  }
+        setShowAddRow(false);
+        setErrorWithTimer('✅ Item added successfully! ✅');
+    } catch (error) {
+        console.error('Error adding item:', error);
+        setErrorWithTimer('❌ Oops! Something went wrong while adding the item. ❌');
+    }
 };
-
 
 
   const handleEditItem = (item_id) => {
