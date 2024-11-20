@@ -65,3 +65,35 @@ def categorize_item():
     except openai.error.OpenAIError as e:
         logger.error(f"Error communicating with OpenAI API: {str(e)}")
         return create_error_response(500, "Error predicting category.")
+    
+@openai_bp.route('/clean_ingredients', methods=['POST'])
+def clean_ingredients():
+    data = request.json
+    ingredients = data.get('ingredients')
+    
+    if not ingredients or not isinstance(ingredients, list):
+        logger.warning("Request missing required field: ingredients or it's not a list.")
+        return create_error_response(400, "Missing required field: ingredients, or it must be a list.")
+    
+    logger.info("Cleaning ingredients: %s", ingredients)
+
+    # Function to clean a single ingredient
+    def clean_ingredient(item):
+        # Remove quantities, units, and descriptors
+        item = re.sub(r'[\d/]+(\s?[a-z]+)?(\s?[a-z]+)?', '', item)  # Remove measurements
+        item = re.sub(r'\(.*?\)|,.*$', '', item)  # Remove parentheses and descriptions
+        return item.strip().lower()
+
+    try:
+        # Process each ingredient in the list
+        cleaned_ingredients = [clean_ingredient(ingredient) for ingredient in ingredients]
+        
+        logger.info("Cleaned ingredients: %s", cleaned_ingredients)
+        
+        return jsonify({
+            'cleaned_ingredients': cleaned_ingredients  # Return the cleaned ingredients
+        }), 200
+
+    except Exception as e:
+        logger.error(f"Error cleaning ingredients: {str(e)}")
+        return create_error_response(500, "Error cleaning ingredients.")

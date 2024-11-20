@@ -97,7 +97,6 @@ def receive_meals():
         return create_error_response(500, "Error fetching recipes from Edamam API.")
 
 
-
 @recipes_bp.route('/recipe_search', methods=['POST'])
 @login_required
 def search_recipes():
@@ -111,18 +110,14 @@ def search_recipes():
     data = request.json
     logger.info("Received JSON payload for recipe search: %s", data)
 
-    # Extract the specific parameters from the nested dictionary, assuming the entire dictionary is under `cuisineType`
-    # Adapt to ensure the correct field names
     payload = data.get('cuisineType', {})
-    cuisine_type = payload.get('cuisineType', '')  # Get only 'Italian'
-    health = payload.get('diet', '') if payload.get('diet') != 'None' else ''  # Get diet, e.g., 'vegetarian'
-    allergies = payload.get('allergies', [])   # Health/allergy constraints, e.g., ['None']
-    calories = payload.get('calorieRange', '')  # Calorie range, e.g., '1000-1500'
+    cuisine_type = payload.get('cuisineType', '')
+    health = payload.get('diet', '') if payload.get('diet') != 'None' else ''
+    allergies = payload.get('allergies', [])
+    calories = payload.get('calorieRange', '')
 
-    # Log extracted values to debug
     logger.info(f"Extracted values - cuisineType: {cuisine_type}, diet: {health}, allergies: {allergies}, calorieRange: {calories}")
 
-    # Continue with constructing the URL as previously outlined
     allergies_params = ''.join(f"&allergies={item}" for item in allergies if item and item != 'None')
     recipe_url = f"https://api.edamam.com/search?q={cuisine_type}"
     
@@ -145,6 +140,14 @@ def search_recipes():
             logger.info("No recipes found for the specified criteria.")
             return create_error_response(404, "No recipes found with the specified criteria.")
 
+        # Extract ingredients from each recipe
+        ingredients = [
+            ingredient
+            for recipe in recipes
+            for ingredient in recipe['recipe'].get('ingredientLines', [])
+        ]
+        logger.info("Ingredients extracted: %s", ingredients)  # Log the ingredients to the console
+
         recipe_links = [
             {
                 "title": recipe['recipe']['label'],
@@ -163,6 +166,7 @@ def search_recipes():
     except requests.exceptions.RequestException as e:
         logger.error("Error fetching recipes from Edamam API: %s", e)
         return create_error_response(500, "Error fetching recipes from Edamam API.")
+
     
 @recipes_bp.route('/save_recipe', methods=['POST'])
 @login_required

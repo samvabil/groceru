@@ -17,3 +17,22 @@ export const categorizeItem = async (itemName) => {
         return "";
     }
 };
+
+
+export const cleanIngredients = async (ingredientsList) => {
+    try {
+        const response = await fetch(`${BACK_URL}clean_ingredients`, { 
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ ingredients: ingredientsList }), // Send the full list
+        });
+
+        const data = await response.json();
+        return data.cleaned_ingredients || [];
+    } catch (error) {
+        console.error("Error cleaning ingredients:", error);
+        return [];
+    }
+};
