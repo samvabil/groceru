@@ -5,6 +5,7 @@ import os
 from dotenv import load_dotenv
 import openai  # import the openai library
 import json
+import re
 
 # Load environment variables
 load_dotenv()
@@ -43,9 +44,8 @@ def categorize_item():
     ]
 
     try:
-
         response = openai.ChatCompletion.create(
-            model="gpt-4o", 
+            model="gpt-4",
             messages=messages
         )
 
@@ -77,23 +77,50 @@ def clean_ingredients():
     
     logger.info("Cleaning ingredients: %s", ingredients)
 
-    # Function to clean a single ingredient
-    def clean_ingredient(item):
-        # Remove quantities, units, and descriptors
-        item = re.sub(r'[\d/]+(\s?[a-z]+)?(\s?[a-z]+)?', '', item)  # Remove measurements
-        item = re.sub(r'\(.*?\)|,.*$', '', item)  # Remove parentheses and descriptions
-        return item.strip().lower()
-
     try:
-        # Process each ingredient in the list
-        cleaned_ingredients = [clean_ingredient(ingredient) for ingredient in ingredients]
-        
-        logger.info("Cleaned ingredients: %s", cleaned_ingredients)
-        
+        # Construct the OpenAI API request
+        messages = [
+            {"role": "system", "content": "You are a helpful assistant that extracts only the main food names from a list of ingredients, ignoring water and descriptors."},
+            {"role": "user", "content": f"Extract the main food names from these ingredients, ignoring 'water' and any measurements or descriptors: {ingredients}. Return the result as a JSON array of food names."}
+        ]
+
+        # Log the input to OpenAI
+        logger.debug("OpenAI input messages: %s", messages)
+
+        # Use OpenAI's ChatCompletion API to process the ingredients
+        response = openai.ChatCompletion.create(
+            model="gpt-4",
+            messages=messages
+        )
+
+        # Extract the raw response from OpenAI
+        cleaned_ingredients_raw = response['choices'][0]['message']['content'].strip()
+
+        # Log the raw output from OpenAI
+        logger.debug("OpenAI raw output: %s", cleaned_ingredients_raw)
+
+        # Attempt to parse the response
+        try:
+            # Try to parse as JSON directly
+            cleaned_ingredients = json.loads(cleaned_ingredients_raw)
+        except json.JSONDecodeError:
+            # If JSON parsing fails, evaluate it as a Python literal
+            cleaned_ingredients = ast.literal_eval(cleaned_ingredients_raw)
+
+        # Validate the cleaned ingredients
+        if not isinstance(cleaned_ingredients, list):
+            logger.error("Parsed response is not a valid list.")
+            return create_error_response(500, "AI response format is invalid.")
+
+        logger.info("Cleaned ingredients from OpenAI: %s", cleaned_ingredients)
+
         return jsonify({
             'cleaned_ingredients': cleaned_ingredients  # Return the cleaned ingredients
         }), 200
 
+    except openai.error.OpenAIError as e:
+        logger.error(f"Error communicating with OpenAI API: {str(e)}")
+        return create_error_response(500, "Error cleaning ingredients with AI.")
     except Exception as e:
-        logger.error(f"Error cleaning ingredients: {str(e)}")
-        return create_error_response(500, "Error cleaning ingredients.")
+        logger.error(f"Unexpected error cleaning ingredients: {str(e)}")
+        return create_error_response(500, "Unexpected error cleaning ingredients.")

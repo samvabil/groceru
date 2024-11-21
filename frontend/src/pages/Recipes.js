@@ -212,40 +212,39 @@ const Recipes = () => {
 
     const FavoriteRecipesSidebar = ({ favoritedRecipes }) => {
         const handleCookNow = async (title) => {
-          try {
-            const ingredients = await fetchIngredients(title); // Fetch ingredients
-            alert(`Ingredients for "${title}":\n${ingredients.join('\n')}`); // Show in an alert (or update the UI)
-          } catch (error) {
-            alert(`Error fetching ingredients for "${title}": ${error.message}`);
-          }
+            try {
+                const ingredients = await fetchIngredients(title); // Fetch ingredients
+                alert(`Ingredients for "${title}":\n${ingredients.join('\n')}`); // Show in an alert
+            } catch (error) {
+                alert(`Error fetching ingredients for "${title}": ${error.message}`);
+            }
         };
-      
+
         return (
-          <div className="favorite-recipes-sidebar">
-            <h2>Favorite Recipes ❤️</h2>
-            {favoritedRecipes.length > 0 ? (
-              <ul>
-                {favoritedRecipes.map((recipe, index) => (
-                  <li key={index}>
-                    <a href={recipe.link} target="_blank" rel="noopener noreferrer">
-                      {recipe.title}
-                    </a>
-                    <button
-                      className="cook-now-button"
-                      onClick={() => handleCookNow(recipe.title)} // Call handler
-                    >
-                      Cook Now
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p>No favorite recipes yet!</p>
-            )}
-          </div>
+            <div className="favorite-recipes-sidebar">
+                <h2>Favorite Recipes ❤️</h2>
+                {favoritedRecipes.length > 0 ? (
+                    <ul>
+                        {favoritedRecipes.map((recipe, index) => (
+                            <li key={index}>
+                                <a href={recipe.link} target="_blank" rel="noopener noreferrer">
+                                    {recipe.title}
+                                </a>
+                                <button
+                                    className="cook-now-button"
+                                    onClick={() => handleCookNow(recipe.title)}
+                                >
+                                    Cook Now
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p>No favorite recipes yet!</p>
+                )}
+            </div>
         );
-      };
-      
+    };
 
     return (
         <div className="grocery-container">

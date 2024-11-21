@@ -217,3 +217,4 @@ def updateItemInList():
     conn.close()
 
     return jsonify({"message": "Items updated successfully", "updated_item_ids": item_ids})
+
