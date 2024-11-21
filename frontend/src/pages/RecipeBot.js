@@ -19,7 +19,11 @@ const RecipeBot = () => {
     const [chatStep, setChatStep] = useState(0);
     const [savedRecipes, setSavedRecipes] = useState({});
     const [favoriteRecipes, setFavoriteRecipes] = useState({});
+    const [showModal, setShowModal] = useState(false);
 
+    const openChatbot = () => setShowModal(true);
+    const closeChatbot = () => setShowModal(false);
+    
     const handleChatbotClick = () => {
         setChatStep(1); // Start the chatbot interaction
     };
