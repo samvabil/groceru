@@ -3,8 +3,10 @@ import {
     sendMealsToBackend,
     fetchSavedRecipesData,
     deleteRecipeItem,
-    fetchIngredients
+    getIngredientsByTitle,
+    fetchIngredients,  // Fetch ingredients by recipe title
 } from '/src/api/recipe-API-calls';
+import {getInventoryItems} from  '/src/api/grocery-API-calls';
 import RecipeBot from './RecipeBot'; // Import RecipeBot component
 
 const Recipes = () => {
@@ -25,6 +27,7 @@ const Recipes = () => {
         }
         fetchSavedRecipes();
         fetchFavoritedRecipes();
+        fetchInventory();
     }, []);
 
     // Fetch saved recipes
@@ -67,30 +70,31 @@ const Recipes = () => {
         }
     };
 
-    // Fetch inventory items from backend
-    useEffect(() => {
-        const fetchInventoryItems = async () => {
-            const token = localStorage.getItem('token');
-            try {
-                const response = await fetch(`${BACK_URL}inventory_items`, {
-                    method: 'GET',
-                    credentials: 'include',
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                        'Content-Type': 'application/json',
-                    },
-                });
-                if (!response.ok) throw new Error('Failed to fetch inventory items');
-                const data = await response.json();
-                setInventoryItems(data || []);
-            } catch (error) {
-                console.error('Error fetching inventory items:', error);
-            }
-        };
+    // Fetch inventory items
+    const fetchInventory = async () => {
+        try {
+            const items = await getInventoryItems();
+            setInventoryItems(items || []);
+        } catch (error) {
+            console.error('Error fetching inventory items:', error);
+        }
+    };
 
-        fetchInventoryItems();
-    }, []);
-
+    const calculateMissingIngredients = (recipeIngredients, inventoryItems) => {
+        // Ensure all inventory items are strings
+        const sanitizedInventoryItems = inventoryItems
+            .filter(item => typeof item === 'string') // Filter out non-string items
+            .map(item => item.toLowerCase().trim());  // Convert to lowercase and trim spaces
+    
+        const inventorySet = new Set(sanitizedInventoryItems);
+    
+        return recipeIngredients.filter(
+            ingredient =>
+                typeof ingredient === 'string' && // Ensure the ingredient is a string
+                !inventorySet.has(ingredient.toLowerCase().trim())
+        );
+    };
+    
     // Generate recipes
     const handleGenerateRecipes = async () => {
         if (!Array.isArray(inventoryItems) || inventoryItems.length === 0) {
@@ -212,40 +216,48 @@ const Recipes = () => {
 
     const FavoriteRecipesSidebar = ({ favoritedRecipes }) => {
         const handleCookNow = async (title) => {
-          try {
-            const ingredients = await fetchIngredients(title); // Fetch ingredients
-            alert(`Ingredients for "${title}":\n${ingredients.join('\n')}`); // Show in an alert (or update the UI)
-          } catch (error) {
-            alert(`Error fetching ingredients for "${title}": ${error.message}`);
-          }
+            try {
+                const recipeIngredients = await fetchIngredients(title); // Fetch ingredients for the recipe
+                const missing = calculateMissingIngredients(recipeIngredients, inventoryItems); // Get missing ingredients
+
+                // Display missing ingredients
+                if (missing.length > 0) {
+                    alert(
+                        `Missing Ingredients for "${title}":\n${missing.join('\n')}`
+                    );
+                } else {
+                    alert(`You have all the ingredients for "${title}"! 🎉`);
+                }
+            } catch (error) {
+                alert(`Error fetching ingredients for "${title}": ${error.message}`);
+            }
         };
-      
+
         return (
-          <div className="favorite-recipes-sidebar">
-            <h2>Favorite Recipes ❤️</h2>
-            {favoritedRecipes.length > 0 ? (
-              <ul>
-                {favoritedRecipes.map((recipe, index) => (
-                  <li key={index}>
-                    <a href={recipe.link} target="_blank" rel="noopener noreferrer">
-                      {recipe.title}
-                    </a>
-                    <button
-                      className="cook-now-button"
-                      onClick={() => handleCookNow(recipe.title)} // Call handler
-                    >
-                      Cook Now
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p>No favorite recipes yet!</p>
-            )}
-          </div>
+            <div className="favorite-recipes-sidebar">
+                <h2>Favorite Recipes ❤️</h2>
+                {favoritedRecipes.length > 0 ? (
+                    <ul>
+                        {favoritedRecipes.map((recipe, index) => (
+                            <li key={index}>
+                                <a href={recipe.link} target="_blank" rel="noopener noreferrer">
+                                    {recipe.title}
+                                </a>
+                                <button
+                                    className="cook-now-button"
+                                    onClick={() => handleCookNow(recipe.title)}
+                                >
+                                    Cook Now
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p>No favorite recipes yet!</p>
+                )}
+            </div>
         );
-      };
-      
+    };
 
     return (
         <div className="grocery-container">
