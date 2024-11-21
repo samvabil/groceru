@@ -254,7 +254,6 @@ const fetchFavoritedRecipes = async () => {
         console.error('Error fetching favorited recipes:', error);
     }
 };
-
 export const fetchIngredients = async (title) => {
     try {
       // Call the backend's /fetch_ingredients endpoint
@@ -273,8 +272,14 @@ export const fetchIngredients = async (title) => {
   
       // Check if ingredientLines were found
       if (data.ingredientLines && data.ingredientLines.length > 0) {
-        // Return the first set of ingredient lines for the title
-        return data.ingredientLines[0] || []; // Return ingredients or empty array
+        // Get the first set of ingredient lines for the title
+        const rawIngredients = data.ingredientLines[0] || [];
+  
+        // Clean the ingredients
+        const cleanedIngredients = await cleanIngredients(rawIngredients);
+  
+        // Return the cleaned ingredients
+        return cleanedIngredients;
       } else {
         throw new Error(`No ingredients found for the given title "${title}"`);
       }
@@ -284,4 +289,21 @@ export const fetchIngredients = async (title) => {
     }
   };
   
+ const cleanIngredients = async (ingredientsList) => {
+    try {
+        const response = await fetch(`${BACK_URL}clean_ingredients`, { 
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ ingredients: ingredientsList }), // Send the full list
+        });
+
+        const data = await response.json();
+        return data.cleaned_ingredients || [];
+    } catch (error) {
+        console.error("Error cleaning ingredients:", error);
+        return [];
+    }
+};
   
