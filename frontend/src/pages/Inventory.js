@@ -89,11 +89,26 @@ const setErrorWithTimer = (message, duration = 3000) => {
   
   
   const handleAddItem = async () => {
-    const { item_name, quantity, location, item_state } = newItem;
+    const { item_name, quantity, location } = newItem;
 
-    // Validate required fields
-    if (!item_name || quantity === '' || quantity < 0 || !location) {
-        setErrorWithTimer('🌟 All fields are required, and quantity must be a non-negative number! 🌟');
+    // Specific validation for required fields
+    if (!item_name) {
+        setErrorWithTimer('❌ Item Name is required.');
+        return;
+    }
+
+    if (quantity === '') {
+        setErrorWithTimer('❌ Quantity is required.');
+        return;
+    }
+
+    if (quantity <= 0) {
+        setErrorWithTimer('❌ Quantity must be a non-negative number and over 0.');
+        return;
+    }
+
+    if (!location) {
+        setErrorWithTimer('❌ Location is required.');
         return;
     }
 
@@ -101,8 +116,7 @@ const setErrorWithTimer = (message, duration = 3000) => {
     const existingItem = groceryItems.find(
         (item) =>
             item.item_name.toLowerCase() === item_name.toLowerCase() &&
-            item.location === location &&
-            item.item_state === item_state
+            item.location === location
     );
 
     if (existingItem) {
@@ -152,7 +166,6 @@ const setErrorWithTimer = (message, duration = 3000) => {
         setErrorWithTimer('❌ Oops! Something went wrong while adding the item. ❌');
     }
 };
-
 
   const handleEditItem = (item_id) => {
     setEditingItemId(item_id);
