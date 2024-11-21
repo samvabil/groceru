@@ -98,7 +98,6 @@ def receive_meals():
         logger.error("Error fetching recipes from Edamam API: %s", e)
         return create_error_response(500, "Error fetching recipes from Edamam API.")
 
-
 @recipes_bp.route('/recipe_search', methods=['POST'])
 @login_required
 def search_recipes():
@@ -142,28 +141,41 @@ def search_recipes():
             logger.info("No recipes found for the specified criteria.")
             return create_error_response(404, "No recipes found with the specified criteria.")
 
-        # Extract ingredients from each recipe
-        ingredients = [
-            ingredient
-            for recipe in recipes
-            for ingredient in recipe['recipe'].get('ingredientLines', [])
-        ]
-        logger.info("Ingredients extracted: %s", ingredients)  # Log the ingredients to the console
+        # Group ingredients by recipe
+        def extract_clean_ingredients_by_recipe(recipes):
+            """
+            Extract and clean ingredients grouped by recipe.
 
-        # Call the clean_ingredients logic here
-        def clean_ingredient(item):
-            item = re.sub(r'[\d/]+(\s?[a-z]+)?(\s?[a-z]+)?', '', item)  # Remove measurements
-            item = re.sub(r'\(.*?\)|,.*$', '', item)  # Remove parentheses and descriptions
-            return item.strip().lower()
-        
-        cleaned_ingredients = [clean_ingredient(ingredient) for ingredient in ingredients]
-       
+            Args:
+                recipes (list): List of recipes from the API response.
 
-        # Remove duplicates from the cleaned ingredients list
-        unique_ingredients = list(set(cleaned_ingredients))
-        logger.info("Unique ingredients: %s", unique_ingredients)
+            Returns:
+                dict: A dictionary with recipe titles as keys and lists of unique cleaned ingredients as values.
+            """
+            result = {}
 
+            for recipe_data in recipes:
+                recipe = recipe_data['recipe']
+                title = recipe['label']
+                ingredients = recipe.get('ingredientLines', [])
 
+                # Clean ingredients
+                def clean_ingredient(item):
+                    item = re.sub(r'[\d/]+(\s?[a-z]+)?(\s?[a-z]+)?', '', item)  # Remove measurements
+                    item = re.sub(r'\(.*?\)|,.*$', '', item)  # Remove parentheses and descriptions
+                    return item.strip().lower()
+
+                cleaned_ingredients = [clean_ingredient(ingredient) for ingredient in ingredients]
+                unique_ingredients = list(set(cleaned_ingredients))
+                result[title] = unique_ingredients
+
+            return result
+
+        # Extract and clean ingredients grouped by recipe
+        ingredients_by_recipe = extract_clean_ingredients_by_recipe(recipes)
+        logger.info("Ingredients grouped by recipe: %s", ingredients_by_recipe)
+
+        # Prepare the recipe links
         recipe_links = [
             {
                 "title": recipe['recipe']['label'],
@@ -177,7 +189,7 @@ def search_recipes():
         return jsonify({
             'message': 'Cool! Here are your recipes! Happy cooking 🍳🍝🎉',
             'recipes': recipe_links,
-            'cleaned_ingredients': cleaned_ingredients  # Include cleaned ingredients in the response
+            'ingredients_by_recipe': ingredients_by_recipe  # Include grouped ingredients in the response
         }), 200
 
     except requests.exceptions.RequestException as e:
