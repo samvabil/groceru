@@ -219,6 +219,12 @@ const Recipes = () => {
                             <a href={recipe.link} target="_blank" rel="noopener noreferrer">
                                 {recipe.title}
                             </a>
+                            <button
+                                className="cook-now-button"
+                                onClick={() => alert(`Starting to cook: ${recipe.title}`)}
+                            >
+                                Cook Now
+                            </button>
                         </li>
                     ))}
                 </ul>

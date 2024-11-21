@@ -7,6 +7,8 @@ import logging
 from dotenv import load_dotenv
 import requests
 import os
+import re
+
 
 
 # Load environment variables from .env file
@@ -148,6 +150,20 @@ def search_recipes():
         ]
         logger.info("Ingredients extracted: %s", ingredients)  # Log the ingredients to the console
 
+        # Call the clean_ingredients logic here
+        def clean_ingredient(item):
+            item = re.sub(r'[\d/]+(\s?[a-z]+)?(\s?[a-z]+)?', '', item)  # Remove measurements
+            item = re.sub(r'\(.*?\)|,.*$', '', item)  # Remove parentheses and descriptions
+            return item.strip().lower()
+        
+        cleaned_ingredients = [clean_ingredient(ingredient) for ingredient in ingredients]
+       
+
+        # Remove duplicates from the cleaned ingredients list
+        unique_ingredients = list(set(cleaned_ingredients))
+        logger.info("Unique ingredients: %s", unique_ingredients)
+
+
         recipe_links = [
             {
                 "title": recipe['recipe']['label'],
@@ -160,12 +176,14 @@ def search_recipes():
         logger.info("Fetched %d recipes from Edamam API.", len(recipe_links))
         return jsonify({
             'message': 'Cool! Here are your recipes! Happy cooking 🍳🍝🎉',
-            'recipes': recipe_links
+            'recipes': recipe_links,
+            'cleaned_ingredients': cleaned_ingredients  # Include cleaned ingredients in the response
         }), 200
 
     except requests.exceptions.RequestException as e:
         logger.error("Error fetching recipes from Edamam API: %s", e)
         return create_error_response(500, "Error fetching recipes from Edamam API.")
+
 
     
 @recipes_bp.route('/save_recipe', methods=['POST'])
