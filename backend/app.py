@@ -48,4 +48,6 @@ def internal_error(e):
     return {"error": "An internal server error occurred."}, 500
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000)
+    port = int(os.getenv('PORT', 8080))  # Default to 8080
+    debug_mode = os.getenv('FLASK_ENV', 'development') == 'development'
+    app.run(host='0.0.0.0', port=port, debug=debug_mode)
