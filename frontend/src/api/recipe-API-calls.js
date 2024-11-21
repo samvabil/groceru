@@ -255,3 +255,33 @@ const fetchFavoritedRecipes = async () => {
     }
 };
 
+export const fetchIngredients = async (title) => {
+    try {
+      // Call the backend's /fetch_ingredients endpoint
+      const response = await fetch(`${BACK_URL}/fetch_ingredients`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ title }), // Send title as part of the JSON body
+      });
+  
+      if (!response.ok) throw new Error('Failed to fetch ingredients');
+  
+      const data = await response.json();
+  
+      // Check if ingredientLines were found
+      if (data.ingredientLines && data.ingredientLines.length > 0) {
+        // Return the first set of ingredient lines for the title
+        return data.ingredientLines[0] || []; // Return ingredients or empty array
+      } else {
+        throw new Error(`No ingredients found for the given title "${title}"`);
+      }
+    } catch (error) {
+      console.error(`Error fetching ingredients for "${title}":`, error);
+      throw error;
+    }
+  };
+  
+  

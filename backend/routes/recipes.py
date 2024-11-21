@@ -209,33 +209,7 @@ def save_recipe():
         return create_error_response(401, "Unauthorized access. User ID is missing.")
 
 
-@recipes_bp.route('/recipe_items', methods=['GET'])
-@login_required
-def get_recipe_items():
-    # Get user ID from session
-    user_id = session.get('user_id')
-    
-    if not user_id:
-        return jsonify({"error": "User not logged in"}), 401
-    
-    conn = get_db_connection()
-    recipes = conn.execute('SELECT * FROM SavedRecipes WHERE user_id = ?', (user_id,)).fetchall()
-    print(f"All recipes: {recipes}")  # Debugging output to console
-    conn.close()
 
-    # Convert to list of dictionaries
-    recipe_list = [
-        {
-            "title": row["title"],
-            "link": row["link"],
-            "calories": row["calories"],
-            "diet_labels": row["diet_labels"],
-            "user_id": row["user_id"]
-        } for row in recipes
-    ]
-
-    # Return serialized JSON response
-    return jsonify(recipe_list), 200
 
 @recipes_bp.route('/recipe_items', methods=['POST'])
 @login_required
@@ -305,3 +279,51 @@ def fetch_favorite_recipes():
     except Exception as e:
         logging.error("Error fetching favorite recipes: %s", str(e))
         return jsonify({"error": str(e)}), 500
+
+
+
+@recipes_bp.route('/fetch_ingredients', methods=['POST'])
+@login_required
+def fetch_ingredients():
+    try:
+        user_id = session['user_id']
+        if not user_id:
+            return jsonify({"error": "User not logged in"}), 401
+
+        # Assuming the title is passed in the request payload
+        data = request.json
+        title = data.get('title')
+        if not title:
+            return create_error_response(400, "The field 'title' is required.")
+
+        # Construct the API URL
+        recipe_url = f"https://api.edamam.com/search?q={title}&app_id={EDAMAM_APP_ID}&app_key={EDAMAM_APP_KEY}"
+
+        # Log the URL for debugging
+        logger.info("Constructed Edamam API URL: %s", recipe_url)
+
+        # Call the Edamam API
+        response = requests.get(recipe_url)
+        response.raise_for_status()
+
+        # Extract the relevant recipes
+        recipes = response.json().get('hits', [])
+
+        if not recipes:
+            return create_error_response(404, "No recipes found for the given title.")
+
+        # Extract only the ingredientLines
+        ingredient_lines = [
+            recipe['recipe']['ingredientLines']
+            for recipe in recipes
+        ]
+
+        # Return the ingredientLines
+        return jsonify({
+            'title': title,
+            'ingredientLines': ingredient_lines
+        }), 200
+
+    except requests.exceptions.RequestException as e:
+        logger.error("Error fetching recipes from Edamam API: %s", e)
+        return create_error_response(500, "Error fetching recipes from Edamam API.")
