@@ -7,6 +7,8 @@ import logging
 from dotenv import load_dotenv
 import requests
 import os
+import re
+
 
 
 # Load environment variables from .env file
@@ -96,8 +98,6 @@ def receive_meals():
         logger.error("Error fetching recipes from Edamam API: %s", e)
         return create_error_response(500, "Error fetching recipes from Edamam API.")
 
-
-
 @recipes_bp.route('/recipe_search', methods=['POST'])
 @login_required
 def search_recipes():
@@ -111,18 +111,14 @@ def search_recipes():
     data = request.json
     logger.info("Received JSON payload for recipe search: %s", data)
 
-    # Extract the specific parameters from the nested dictionary, assuming the entire dictionary is under `cuisineType`
-    # Adapt to ensure the correct field names
     payload = data.get('cuisineType', {})
-    cuisine_type = payload.get('cuisineType', '')  # Get only 'Italian'
-    health = payload.get('diet', '') if payload.get('diet') != 'None' else ''  # Get diet, e.g., 'vegetarian'
-    allergies = payload.get('allergies', [])   # Health/allergy constraints, e.g., ['None']
-    calories = payload.get('calorieRange', '')  # Calorie range, e.g., '1000-1500'
+    cuisine_type = payload.get('cuisineType', '')
+    health = payload.get('diet', '') if payload.get('diet') != 'None' else ''
+    allergies = payload.get('allergies', [])
+    calories = payload.get('calorieRange', '')
 
-    # Log extracted values to debug
     logger.info(f"Extracted values - cuisineType: {cuisine_type}, diet: {health}, allergies: {allergies}, calorieRange: {calories}")
 
-    # Continue with constructing the URL as previously outlined
     allergies_params = ''.join(f"&allergies={item}" for item in allergies if item and item != 'None')
     recipe_url = f"https://api.edamam.com/search?q={cuisine_type}"
     
@@ -145,6 +141,41 @@ def search_recipes():
             logger.info("No recipes found for the specified criteria.")
             return create_error_response(404, "No recipes found with the specified criteria.")
 
+        # Group ingredients by recipe
+        def extract_clean_ingredients_by_recipe(recipes):
+            """
+            Extract and clean ingredients grouped by recipe.
+
+            Args:
+                recipes (list): List of recipes from the API response.
+
+            Returns:
+                dict: A dictionary with recipe titles as keys and lists of unique cleaned ingredients as values.
+            """
+            result = {}
+
+            for recipe_data in recipes:
+                recipe = recipe_data['recipe']
+                title = recipe['label']
+                ingredients = recipe.get('ingredientLines', [])
+
+                # Clean ingredients
+                def clean_ingredient(item):
+                    item = re.sub(r'[\d/]+(\s?[a-z]+)?(\s?[a-z]+)?', '', item)  # Remove measurements
+                    item = re.sub(r'\(.*?\)|,.*$', '', item)  # Remove parentheses and descriptions
+                    return item.strip().lower()
+
+                cleaned_ingredients = [clean_ingredient(ingredient) for ingredient in ingredients]
+                unique_ingredients = list(set(cleaned_ingredients))
+                result[title] = unique_ingredients
+
+            return result
+
+        # Extract and clean ingredients grouped by recipe
+        ingredients_by_recipe = extract_clean_ingredients_by_recipe(recipes)
+        logger.info("Ingredients grouped by recipe: %s", ingredients_by_recipe)
+
+        # Prepare the recipe links
         recipe_links = [
             {
                 "title": recipe['recipe']['label'],
@@ -157,12 +188,15 @@ def search_recipes():
         logger.info("Fetched %d recipes from Edamam API.", len(recipe_links))
         return jsonify({
             'message': 'Cool! Here are your recipes! Happy cooking 🍳🍝🎉',
-            'recipes': recipe_links
+            'recipes': recipe_links,
+            'ingredients_by_recipe': ingredients_by_recipe  # Include grouped ingredients in the response
         }), 200
 
     except requests.exceptions.RequestException as e:
         logger.error("Error fetching recipes from Edamam API: %s", e)
         return create_error_response(500, "Error fetching recipes from Edamam API.")
+
+
     
 @recipes_bp.route('/save_recipe', methods=['POST'])
 @login_required
@@ -175,33 +209,7 @@ def save_recipe():
         return create_error_response(401, "Unauthorized access. User ID is missing.")
 
 
-@recipes_bp.route('/recipe_items', methods=['GET'])
-@login_required
-def get_recipe_items():
-    # Get user ID from session
-    user_id = session.get('user_id')
-    
-    if not user_id:
-        return jsonify({"error": "User not logged in"}), 401
-    
-    conn = get_db_connection()
-    recipes = conn.execute('SELECT * FROM SavedRecipes WHERE user_id = ?', (user_id,)).fetchall()
-    print(f"All recipes: {recipes}")  # Debugging output to console
-    conn.close()
 
-    # Convert to list of dictionaries
-    recipe_list = [
-        {
-            "title": row["title"],
-            "link": row["link"],
-            "calories": row["calories"],
-            "diet_labels": row["diet_labels"],
-            "user_id": row["user_id"]
-        } for row in recipes
-    ]
-
-    # Return serialized JSON response
-    return jsonify(recipe_list), 200
 
 @recipes_bp.route('/recipe_items', methods=['POST'])
 @login_required
@@ -271,3 +279,51 @@ def fetch_favorite_recipes():
     except Exception as e:
         logging.error("Error fetching favorite recipes: %s", str(e))
         return jsonify({"error": str(e)}), 500
+
+
+
+@recipes_bp.route('/fetch_ingredients', methods=['POST'])
+@login_required
+def fetch_ingredients():
+    try:
+        user_id = session['user_id']
+        if not user_id:
+            return jsonify({"error": "User not logged in"}), 401
+
+        # Assuming the title is passed in the request payload
+        data = request.json
+        title = data.get('title')
+        if not title:
+            return create_error_response(400, "The field 'title' is required.")
+
+        # Construct the API URL
+        recipe_url = f"https://api.edamam.com/search?q={title}&app_id={EDAMAM_APP_ID}&app_key={EDAMAM_APP_KEY}"
+
+        # Log the URL for debugging
+        logger.info("Constructed Edamam API URL: %s", recipe_url)
+
+        # Call the Edamam API
+        response = requests.get(recipe_url)
+        response.raise_for_status()
+
+        # Extract the relevant recipes
+        recipes = response.json().get('hits', [])
+
+        if not recipes:
+            return create_error_response(404, "No recipes found for the given title.")
+
+        # Extract only the ingredientLines
+        ingredient_lines = [
+            recipe['recipe']['ingredientLines']
+            for recipe in recipes
+        ]
+
+        # Return the ingredientLines
+        return jsonify({
+            'title': title,
+            'ingredientLines': ingredient_lines
+        }), 200
+
+    except requests.exceptions.RequestException as e:
+        logger.error("Error fetching recipes from Edamam API: %s", e)
+        return create_error_response(500, "Error fetching recipes from Edamam API.")
