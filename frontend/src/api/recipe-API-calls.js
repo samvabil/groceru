@@ -306,4 +306,17 @@ export const fetchIngredients = async (title) => {
         return [];
     }
 };
-  
+
+
+
+export const missingIngredients = (recipeIngredients, inventoryItems) => {
+    // Convert inventory items to a set for efficient lookup
+    const inventorySet = new Set(inventoryItems.map(item => item.toLowerCase().trim()));
+
+    // Filter ingredients that are not in the inventory
+    const missing = recipeIngredients.filter(
+        ingredient => !inventorySet.has(ingredient.toLowerCase().trim())
+    );
+
+    return missing;
+};
