@@ -16,17 +16,13 @@ const RecipeBot = () => {
     const [showAllergies, setShowAllergies] = useState(false);
     const [showCalorieRange, setShowCalorieRange] = useState(false);
     const [showCuisineType, setShowCuisineType] = useState(false);
-    const [chatStep, setChatStep] = useState(0);
     const [savedRecipes, setSavedRecipes] = useState({});
     const [favoriteRecipes, setFavoriteRecipes] = useState({});
     const [showModal, setShowModal] = useState(false);
 
     const openChatbot = () => setShowModal(true);
     const closeChatbot = () => setShowModal(false);
-    
-    const handleChatbotClick = () => {
-        setChatStep(1); // Start the chatbot interaction
-    };
+
 
     const handleDietClick = (selectedDiet) => {
         setDiet(selectedDiet);
@@ -115,33 +111,21 @@ const RecipeBot = () => {
 
     return (
         <div>
-            <button onClick={handleChatbotClick} style={{ marginTop: '20px', padding: '10px 20px', cursor: 'pointer' }}>
-                Chatbot
+            {/* Open Chatbot Button */}
+            <button onClick={openChatbot} style={{ marginTop: '20px', padding: '10px 20px', cursor: 'pointer' }}>
+                Open Chatbot
             </button>
 
-            {chatStep === 1 && (
-                <div>
+            {/* Chatbot Modal */}
+            {showModal && (
+                <div style={{ position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', backgroundColor: 'white', padding: '20px', borderRadius: '8px', boxShadow: '0px 0px 10px rgba(0, 0, 0, 0.1)' }}>
+                    <button onClick={closeChatbot} style={{ padding: '5px 10px', cursor: 'pointer', float: 'right' }}>
+                        Close
+                    </button>
+
                     <p>Hey, how are you?</p>
-                    <button onClick={() => setChatStep(2)}>Hungry</button>
-                    <button onClick={() => setChatStep(3)}>Not Hungry</button>
-                </div>
-            )}
-
-            {chatStep === 2 && (
-                <div>
-                    <p>What do you want to cook?</p>
-                    <h2>Select Your Dietary Preferences</h2>
-
-                    <h3>Diet:</h3>
-                    {['vegetarian', 'vegan', 'low-sugar', 'high-protein', 'high-fiber', 'alcohol-free', 'balanced', 'None'].map((option) => (
-                        <div
-                            key={option}
-                            onClick={() => handleDietClick(option)}
-                            style={boxStyle(diet === option)}
-                        >
-                            {option}
-                        </div>
-                    ))}
+                    <button onClick={() => setShowAllergies(true)}>Hungry</button>
+                    <button onClick={() => setShowModal(false)}>Not Hungry</button>
 
                     {showAllergies && (
                         <>
@@ -194,16 +178,7 @@ const RecipeBot = () => {
                 </div>
             )}
 
-            {chatStep === 3 && (
-                <div>
-                    <p>Would you like to cook?</p>
-                    <button onClick={() => setChatStep(2)}>Yes</button>
-                    <button onClick={() => setChatStep(4)}>No</button>
-                </div>
-            )}
-
-            {chatStep === 4 && <p>See you soon!</p>}
-
+            {/* Response Message */}
             <h3>Response:</h3>
             <p>{responseMessage}</p>
 
