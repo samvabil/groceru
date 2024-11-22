@@ -361,6 +361,7 @@ const setErrorWithTimer = (message, duration = 3000) => {
                 <th>Stock</th>
                 <th>Location</th>
                 <th>Info</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
