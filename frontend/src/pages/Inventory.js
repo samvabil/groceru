@@ -132,7 +132,6 @@ const setErrorWithTimer = (message, duration = 3000) => {
 
             // Reset the new item input fields
             setNewItem({ item_name: '', category: '', quantity: '', item_state: 'High', location: 'Pantry' });
-            setShowAddRow(false);
             setErrorWithTimer('✅ Quantity updated successfully! ✅');
         } catch (error) {
             console.error('Error updating item quantity:', error);
@@ -155,7 +154,6 @@ const setErrorWithTimer = (message, duration = 3000) => {
 
         // Reset the new item input fields
         setNewItem({ item_name: '', category: '', quantity: '', item_state: 'High', location: '' });
-        setShowAddRow(false);
         setErrorWithTimer('✅ Item added successfully! ✅');
     } catch (error) {
         console.error('Error adding item:', error);
