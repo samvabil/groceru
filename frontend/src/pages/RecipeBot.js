@@ -16,6 +16,7 @@ const RecipeBot = () => {
     const [showAllergies, setShowAllergies] = useState(false);
     const [showCalorieRange, setShowCalorieRange] = useState(false);
     const [showCuisineType, setShowCuisineType] = useState(false);
+    const [showDietOptions, setShowDietOptions] = useState(false);
     const [savedRecipes, setSavedRecipes] = useState({});
     const [favoriteRecipes, setFavoriteRecipes] = useState({});
     const [showModal, setShowModal] = useState(false);
@@ -124,8 +125,23 @@ const RecipeBot = () => {
                     </button>
 
                     <p>Hey, how are you?</p>
-                    <button onClick={() => setShowAllergies(true)}>Hungry</button>
+                    <button onClick={() => setShowDietOptions(true)}>Hungry</button>
                     <button onClick={() => setShowModal(false)}>Not Hungry</button>
+
+                    {showDietOptions && (
+                        <>
+                            <h3>Diet:</h3>
+                            {['vegetarian', 'vegan', 'low-sugar', 'high-protein', 'high-fiber', 'alcohol-free', 'balanced', 'None'].map((option) => (
+                                <div
+                                    key={option}
+                                    onClick={() => handleDietClick(option)}
+                                    style={boxStyle(diet === option)}
+                                >
+                                    {option}
+                                </div>
+                            ))}
+                        </>
+                    )}
 
                     {showAllergies && (
                         <>
@@ -141,7 +157,7 @@ const RecipeBot = () => {
                             ))}
                         </>
                     )}
-
+                    
                     {showCalorieRange && (
                         <>
                             <h3>Calorie Range:</h3>
