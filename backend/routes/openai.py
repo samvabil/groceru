@@ -96,7 +96,7 @@ def locate_item():
             logger.warning("No location predicted for the item.")
             return create_error_response(404, "No location predicted for the item.")
 
-        logger.info("Location predicted by OpenAI: %s", category)
+        logger.info("Location predicted by OpenAI: %s", location)
         
         return jsonify({
             'location': location  # Return the predicted category in the response
