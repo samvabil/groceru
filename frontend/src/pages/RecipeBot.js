@@ -6,6 +6,7 @@ import {
     saveRecipe,
 } from '/src/api/recipe-API-calls';
 
+
 const RecipeBot = () => {
     const [diet, setDiet] = useState('');
     const [allergies, setAllergies] = useState([]);
@@ -20,9 +21,17 @@ const RecipeBot = () => {
     const [savedRecipes, setSavedRecipes] = useState({});
     const [favoriteRecipes, setFavoriteRecipes] = useState({});
     const [showModal, setShowModal] = useState(false);
+    const [farewellMessage, setFarewellMessage] = useState('');
 
-    const openChatbot = () => setShowModal(true);
-    const closeChatbot = () => setShowModal(false);
+    const openChatbot = () => {
+        setShowModal(true);
+        setFarewellMessage('');
+    } 
+        
+    const closeChatbotWithMessage = () => {
+        setShowModal(false);
+        setFarewellMessage('Goodbye! Let us know if you need recipes later! 🍊');
+    };
 
 
     const handleDietClick = (selectedDiet) => {
@@ -111,26 +120,35 @@ const RecipeBot = () => {
     });
 
     return (
-        <div>
+        <div className="chatbot-container">
             {/* Open Chatbot Button */}
-            <button onClick={openChatbot} style={{ marginTop: '20px', padding: '10px 20px', cursor: 'pointer' }}>
-                Open Chatbot
+            <button
+                onClick={openChatbot}
+                style={{ marginTop: '20px', padding: '10px 20px', cursor: 'pointer' }}
+            >
+            🍊 Welcome to RecipeBot!
             </button>
+
+            {/* Farewell Message */}
+            {farewellMessage && <p style={{ marginTop: '10px', color: '#ff6347' }}>{farewellMessage}</p>}
 
             {/* Chatbot Modal */}
             {showModal && (
                 <div className="scrollable-modal">
-                    <button onClick={closeChatbot} style={{ padding: '5px 10px', cursor: 'pointer', float: 'right' }}>
-                        Close
+                    <button
+                        onClick={() => setShowModal(false)}
+                        style={{ padding: '5px 10px', cursor: 'pointer', float: 'right' }}
+                    >
+                       ❌ 
                     </button>
 
-                    <p>Hey, how are you?</p>
-                    <button onClick={() => setShowDietOptions(true)}>Hungry</button>
-                    <button onClick={() => setShowModal(false)}>Not Hungry</button>
+                    <p>How are you feeling today?</p>
+                    <button onClick={() => setShowDietOptions(true)}>Hungry 😋</button>
+                    <button onClick={closeChatbotWithMessage}>Not Hungry 🚫</button>
 
                     {showDietOptions && (
                         <>
-                            <h3>Diet:</h3>
+                            <h3>Select Diet Preference🥗🍽️:</h3>
                             {['vegetarian', 'vegan', 'low-sugar', 'high-protein', 'high-fiber', 'alcohol-free', 'balanced', 'None'].map((option) => (
                                 <div
                                     key={option}
@@ -145,7 +163,7 @@ const RecipeBot = () => {
 
                     {showAllergies && (
                         <>
-                            <h3>Allergies:</h3>
+                            <h3>Allergies🤧:</h3>
                             {['Gluten', 'Dairy', 'Eggs', 'Soy', 'Wheat', 'Fish', 'None'].map((option) => (
                                 <div
                                     key={option}
@@ -157,10 +175,10 @@ const RecipeBot = () => {
                             ))}
                         </>
                     )}
-                    
+
                     {showCalorieRange && (
                         <>
-                            <h3>Calorie Range:</h3>
+                            <h3>Calorie Range🔥:</h3>
                             {['0-500', '500-1000', '1000-1500', '1500-2000'].map((option) => (
                                 <div
                                     key={option}
@@ -175,7 +193,7 @@ const RecipeBot = () => {
 
                     {showCuisineType && (
                         <>
-                            <h3>Cuisine Type:</h3>
+                            <h3>Cuisine Type🍴:</h3>
                             {['Italian', 'Mexican', 'Chinese', 'Indian', 'Japanese', 'Greek', 'French', 'Thai', 'Spanish', 'Mediterranean'].map((option) => (
                                 <div
                                     key={option}
@@ -195,32 +213,32 @@ const RecipeBot = () => {
                     <p>{responseMessage}</p>
 
                     {/* Recipes Section */}
-         {recipes.length > 0 && (
-            <>
-                <h3>Generated Recipes:</h3>
-                <ul>
-                    {recipes.map((recipe, index) => (
-                        <li key={index}>
-                            <a href={recipe.link} target="_blank" rel="noopener noreferrer">
-                                {recipe.title} - {Math.round(recipe.calories)} calories
-                            </a>
-                            <span
-                                style={{ marginLeft: '10px', cursor: 'pointer' }}
-                                onClick={() => handleSaveClick(index)}
-                            >
-                                {savedRecipes[index] ? '💾 Saved' : '💾 Save'}
-                            </span>
-                            <span
-                                style={{ marginLeft: '10px', cursor: 'pointer' }}
-                                onClick={() => handleFavoriteClick(index)}
-                            >
-                                {favoriteRecipes[index] ? '❤️ Favorited' : '❤️ Favorite'}
-                            </span>
-                        </li>
-                    ))}
-                </ul>
-            </>
-        )}
+                    {recipes.length > 0 && (
+                        <>
+                            <h3>Generated Recipes:</h3>
+                            <ul>
+                                {recipes.map((recipe, index) => (
+                                    <li key={index}>
+                                        <a href={recipe.link} target="_blank" rel="noopener noreferrer">
+                                            {recipe.title} - {Math.round(recipe.calories)} calories
+                                        </a>
+                                        <span
+                                            style={{ marginLeft: '10px', cursor: 'pointer' }}
+                                            onClick={() => handleSaveClick(index)}
+                                        >
+                                            {savedRecipes[index] ? '💾 Saved' : '💾 Save'}
+                                        </span>
+                                        <span
+                                            style={{ marginLeft: '10px', cursor: 'pointer' }}
+                                            onClick={() => handleFavoriteClick(index)}
+                                        >
+                                            {favoriteRecipes[index] ? '❤️ Favorited' : '❤️ Favorite'}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </>
+                    )}
                 </div>
             )}
         </div>
