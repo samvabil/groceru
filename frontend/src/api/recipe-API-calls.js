@@ -158,7 +158,7 @@ export const saveRecipe = async (recipe) => {
  * @param {string} title - The title of the recipe to delete.
  * @returns {Promise<void>} - Resolves if the deletion is successful.
  */
-export const deleteRecipeItem = async (title) => {
+export const handleDeleteRecipe = async (title) => {
     try {
         const response = await fetch(`${BACK_URL}recipe_items/${title}`, {
             method: 'DELETE',
