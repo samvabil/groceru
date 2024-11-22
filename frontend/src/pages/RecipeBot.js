@@ -23,17 +23,33 @@ const RecipeBot = () => {
     const [showModal, setShowModal] = useState(false);
     const [farewellMessage, setFarewellMessage] = useState('');
 
+    //using to reset when user closes the chatbot
+    const resetSession = () => {
+        setDiet('');
+        setAllergies([]);
+        setCalorieRange('');
+        setCuisineType('');
+        setRecipes([]);
+        setResponseMessage('');
+        setShowAllergies(false);
+        setShowCalorieRange(false);
+        setShowCuisineType(false);
+        setShowDietOptions(false);
+        setSavedRecipes({});
+        setFavoriteRecipes({});
+        setFarewellMessage('');
+    };
+
     const openChatbot = () => {
         setShowModal(true);
-        setFarewellMessage('');
-    } 
+        resetSession();
+        } 
         
     const closeChatbotWithMessage = () => {
         setShowModal(false);
         setFarewellMessage('Goodbye! Let us know if you need recipes later! 🍊');
     };
     
-
     const handleDietClick = (selectedDiet) => {
         setDiet(selectedDiet);
         setShowAllergies(true);
@@ -133,8 +149,11 @@ const RecipeBot = () => {
                 {/* Close Button */}
                 {showModal && (
                     <button
-                        onClick={() => setShowModal(false)}
-                        style={{ padding: '5px 10px', cursor: 'pointer' }}
+                    onClick={() => {
+                        resetSession(); // reset when closing recipebot
+                        setShowModal(false);
+                    }}
+                    style={{ padding: '5px 10px', cursor: 'pointer', float: 'right' }}
                     >
                         ❌
                     </button>
