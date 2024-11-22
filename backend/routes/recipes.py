@@ -364,3 +364,30 @@ def fetch_ingredients():
     except requests.exceptions.RequestException as e:
         logger.error("Error fetching recipes from Edamam API: %s", e)
         return create_error_response(500, "Error fetching recipes from Edamam API.")
+    
+
+@recipes_bp.route('/recipe_items/<string:title>', methods=['DELETE'])
+@login_required
+def delete_recipe(title):
+    try:
+        user_id = session.get('user_id')
+        if not user_id:
+            return jsonify({"error": "User not logged in"}), 401
+
+        conn = get_db_connection()
+        cursor = conn.execute(
+            'DELETE FROM SavedRecipes WHERE title = ? AND user_id = ?',
+            (title, user_id)
+        )
+        conn.commit()
+        conn.close()
+
+        # Check if any rows were deleted
+        if cursor.rowcount == 0:
+            return jsonify({"error": f"Recipe '{title}' not found or not authorized"}), 404
+
+        return jsonify({"message": f"Recipe '{title}' successfully deleted"}), 200
+    except Exception as e:
+        logging.error("Error deleting recipe '%s': %s", title, str(e))
+        return jsonify({"error": str(e)}), 500
+

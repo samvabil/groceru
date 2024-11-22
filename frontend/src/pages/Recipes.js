@@ -4,7 +4,8 @@ import {
     fetchSavedRecipesData,
     deleteRecipeItem,
     getIngredientsByTitle,
-    fetchIngredients,  // Fetch ingredients by recipe title
+    fetchIngredients, 
+    handleDeleteRecipe // Fetch ingredients by recipe title
 } from '/src/api/recipe-API-calls';
 import {getInventoryItems} from  '/src/api/grocery-API-calls';
 import RecipeBot from './RecipeBot'; // Import RecipeBot component
@@ -79,6 +80,24 @@ const Recipes = () => {
             console.error('Error fetching inventory items:', error);
         }
     };
+
+    const handleDeleteRecipeInComponent = async (recipeTitle, isFavorite) => {
+        try {
+            await handleDeleteRecipe(recipeTitle); // Call the API function
+            if (isFavorite) {
+                setFavoritedRecipes((prev) =>
+                    prev.filter((recipe) => recipe.title !== recipeTitle)
+                );
+            } else {
+                setSavedRecipes((prev) =>
+                    prev.filter((recipe) => recipe.title !== recipeTitle)
+                );
+            }
+        } catch (error) {
+            console.error(`Error deleting recipe "${recipeTitle}":`, error);
+        }
+    };
+    
 
     const calculateMissingIngredients = (recipeIngredients, inventoryItems) => {
         // Ensure all inventory items are strings
@@ -204,7 +223,14 @@ const Recipes = () => {
                         <li key={index}>
                             <a href={recipe.link} target="_blank" rel="noopener noreferrer">
                                 {recipe.title}
+                                
                             </a>
+                            <button
+                            className="delete-button"
+                            onClick={() => handleDeleteRecipe(recipe.title, false)}
+                        >
+                            Delete
+                        </button>
                         </li>
                     ))}
                 </ul>
@@ -248,6 +274,12 @@ const Recipes = () => {
                                     onClick={() => handleCookNow(recipe.title)}
                                 >
                                     Cook Now
+                                </button>
+                                <button
+                                    className="delete-button"
+                                    onClick={() => handleDeleteRecipe(recipe.title, true)}
+                                >
+                                    Delete
                                 </button>
                             </li>
                         ))}
