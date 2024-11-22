@@ -86,7 +86,9 @@ const GroceryList = () => {
 
     return (
         <div className="grocery-container">
-            <h1 className="grocery-welcome">{firstName}'s Grocery List</h1>
+            <div className="grocery-welcome">
+                <h1>{firstName}'s Grocery List</h1>
+            </div>
             {errorMessage && <div className="error-message">{errorMessage}</div>}
             {inventoryErrorMessage && <div className="error-message">{inventoryErrorMessage}</div>}
 
@@ -96,6 +98,10 @@ const GroceryList = () => {
                     <button onClick={toggleModal} className="filter-button">
                         Filter
                         <img src="/images/filter.png" alt="Filter Icon" className="filter" />
+                    </button>
+                    <button onClick={() => setIsFormVisible(!isFormVisible)} className="button">
+                         {isFormVisible ? 'Hide Form' : 'Add Items'}
+                        <img src="/images/plussign.png" alt="Add Icon" className="pluss-sign" />
                     </button>
                 </div>
 
@@ -177,15 +183,7 @@ const GroceryList = () => {
                     </table>
                 </div>
             </div>
-
-
             {isFormVisible && <GroceryForm onSubmit={handleFormSubmit} />}
-
-
-            <button onClick={() => setIsFormVisible(!isFormVisible)} className="button">
-                {isFormVisible ? 'Hide Form' : 'Add Item'}
-                <img src="/images/plussign.png" alt="Add Icon" className="add-icon" />
-            </button>
         </div>
     );
 };

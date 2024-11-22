@@ -77,7 +77,7 @@ const GroceryForm = ({ onSubmit }) => {
   };
 
   return (
-    <div>
+    <div className="grocery-form">
       <h2>Add Items to Your Grocery List</h2>
       {errorMessage && <div>{errorMessage}</div>}
 
