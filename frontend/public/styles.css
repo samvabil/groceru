@@ -648,3 +648,29 @@ table tbody tr:hover {
     justify-content: space-between;
     margin-top: 15px;
 }
+
+/****************************** Recipe Bot Styling *******************************/
+.scrollable-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80%;
+    max-height: 80%;
+    background-color: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+    overflow-y: auto; /* Enables vertical scrolling */
+}
+
+.scrollable-modal button.close-button {
+    padding: 5px 10px;
+    cursor: pointer;
+    float: right;
+}
+
+.scrollable-modal h3 {
+    margin-top: 20px;
+}
+/*********************************************************************************/
