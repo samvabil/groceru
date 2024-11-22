@@ -95,7 +95,7 @@ const GroceryList = () => {
                 <div className="grocery-table-options">
                     <button onClick={toggleModal} className="filter-button">
                         Filter
-                        <img src="/images/filter.png" alt="Filter Icon" className="filter-icon" />
+                        <img src="/images/filter.png" alt="Filter Icon" className="filter" />
                     </button>
                 </div>
 
@@ -149,7 +149,7 @@ const GroceryList = () => {
                         <tbody>
                             {filteredItems.length > 0 ? (
                                 filteredItems.map((item) => (
-                                    <tr key={item.item_id} style={{ backgroundColor: item.selected ? '#d3d3d3' : 'white' }}>
+                                    <tr key={item.item_id}>
                                         <td>
                                             <input
                                                 type="checkbox"
