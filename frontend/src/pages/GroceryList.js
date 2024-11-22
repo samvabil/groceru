@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import GroceryForm from './GroceryForm';
-import { getGroceryItems, addGroceryItem, deleteGroceryItem } from '/src/api/grocery-API-calls';
+import { getGroceryItems, addGroceryItem, deleteGroceryItem, updateGroceryItem } from '/src/api/grocery-API-calls';
 import { categorizeItem, locateItem } from '/src/api/openai-api-calls.js';
 
 
@@ -18,7 +18,6 @@ const GroceryList = () => {
     const [editedItem, setEditedItem] = useState({ item_name: '', category: '', quantity: '', item_state: 'High', location: 'Pantry' });
     const [selectedCategory, setSelectedCategory] = useState('All');
     const [selectedLocation, setSelectedLocation] = useState('All');
-    const [selectedAvailability, setSelectedAvailability] = useState('All');
     const [selectedItems, setSelectedItems] = useState([]); 
 
     const [newItem, setNewItem] = useState({ item_name: '', category: '', quantity: '', location: '' });
@@ -132,7 +131,7 @@ const GroceryList = () => {
           const response = await updateGroceryItem(editingItemId, updatedItem);
           if (response) {
             console.log('Item updated successfully:', response);
-            fetchItems(); 
+            fetchGroceries(); 
             setEditingItemId(null); 
             setErrorWithTimer('✅ Item updated successfully! ✅');
           }
@@ -163,31 +162,6 @@ const GroceryList = () => {
         }));
     };
     
-    // const handleSubmit = async () => {
-    //     // Check if no items have been added to the list before submitting
-    //     if (groceryItems.length === 0) {
-    //         setErrorMessage("⚠️ Please add items to the list before submitting.");
-    //         return;
-    //     }
-
-    //     try {
-    //         const newItems = await Promise.all(groceryItems.map(async (item) => {
-    //         await addGroceryItem(item);
-    //         return item;
-    //         }));
-    //         onSubmit(newItems); // Transfer items to GroceryList
-    //         setGroceryItems([]); // Clear form items
-    //         alert("Grocery items submitted successfully!");
-    //     } catch (error) {
-    //         console.error('Error submitting items:', error);
-    //         alert("There was an error submitting your grocery items.");
-    //     }
-    // };
-
-    // const handleFormSubmit = (newItems) => {
-    //     setGroceryItems(prevItems => [...prevItems, ...newItems]);
-    //     setIsFormVisible(false);
-    // };
     const handleNewItemChange = (e, field) => {
         const { value } = e.target;
         setNewItem((prevItem) => ({
@@ -209,6 +183,12 @@ const GroceryList = () => {
         );
     };
 
+    const setErrorWithTimer = (message, duration = 3000) => {
+        setErrorMessage(message);
+        setTimeout(() => {
+            setErrorMessage(""); // Clear the error message
+        }, duration);
+    };
 
     const filteredItems = groceryItems.filter(item => {
         const categoryMatch = selectedCategory === 'All' || item.category === selectedCategory;
@@ -232,12 +212,7 @@ const GroceryList = () => {
                         Filter
                         <img src="/images/filter.png" alt="Filter Icon" className="filter" />
                     </button>
-                    {/* <button onClick={() => setIsFormVisible(!isFormVisible)} className="button">
-                         {isFormVisible ? 'Hide Form' : 'Add Items'}
-                        <img src="/images/plussign.png" alt="Add Icon" className="pluss-sign" />
-                    </button> */}
                 </div>
-
 
                 {isModalOpen && (
                     <div className="modal-overlay">
@@ -272,106 +247,168 @@ const GroceryList = () => {
                     </div>
                 )}
 
-
                 <div className="grocery-table">
                     <table>
                         <thead>
-                            <tr>
-                                <th>Select</th>
-                                <th>Name</th>
-                                <th>Category</th>
-                                <th>Quantity</th>
-                                <th>Location</th>
-                                <th>Actions</th>
-                            </tr>
+                        <tr>
+                            <th>Select</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Quantity</th>
+                            <th>Location</th>
+                            <th>Actions</th>
+                        </tr>
                         </thead>
                         <tbody>
-                            {filteredItems.length > 0 ? (
-                                filteredItems.map((item) => (
-                                    <tr key={item.item_id}>
-        
-                                        <td>
-                                            <input
-                                                type="checkbox"
-                                                checked={item.selected}
-                                                onChange={() => handleCheckboxChange(item.item_id)}
-                                            />
-                                        </td>
-                                        <td>{item.item_name}</td>
-                                        <td>{item.category}</td>
-                                        <td>{item.quantity}</td>
-                                        <td>{item.location}</td>
-                                        <td>
-                                            <div className="inventory-actions">
-                                                <button onClick={() => handleEditItem(item.item_id)}>Edit</button>
-                                                <button onClick={() => handleDeleteItem(item.item_id)}>Delete</button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))
-                            ) : (
-                                <tr>
-                                    <td colSpan="6">No items available for this filter.</td>
-                                </tr>
-                            )}
-                            {/* Toggle the add row based on showAddRow state */}
-                            {showAddRow ? (
-                            <tr>
+                        {filteredItems.length > 0 ? (
+                            filteredItems.map((item) => (
+                            <tr key={item.item_id}>
+                                {/* Checkbox Column */}
                                 <td>
+                                <input
+                                    type="checkbox"
+                                    checked={item.selected}
+                                    onChange={() => handleCheckboxChange(item.item_id)}
+                                />
+                                </td>
+
+                                {/* Item Name (Editable when item is being edited) */}
+                                <td>
+                                {editingItemId === item.item_id ? (
                                     <input
                                     type="text"
-                                    value={newItem.item_name}
-                                    onChange={(e) => handleNewItemChange(e, 'item_name')}
-                                    placeholder="Item Name"
+                                    value={editedItem.item_name}
+                                    onChange={(e) => handleEditedItemChange(e, 'item_name')}
                                     />
+                                ) : (
+                                    item.item_name
+                                )}
                                 </td>
+
+                                {/* Category (Editable when item is being edited) */}
                                 <td>
-                                    {/* where category would be */}
+                                {editingItemId === item.item_id ? (
+                                <select
+                                    value={editedItem.category}
+                                    onChange={(e) => handleEditedItemChange(e, 'category')}
+                                >
+                                    <option value="Fresh Produce">Fresh Produce</option>
+                                    <option value="Dairy">Dairy</option>
+                                    <option value="Pantry Staples">Pantry Staples</option>
+                                    <option value="Meat, Seafood, and Alternatives">Meat, Seafood, and Alternatives</option>
+                                    <option value="Frozen Foods">Frozen Foods</option>
+                                    <option value="Snacks and Beverages">Snacks and Beverages</option>
+                                    <option value="Household and Miscellaneous">Household and Miscellaneous</option>
+                                </select>
+                                ) : (
+                                    item.category
+                                )}
                                 </td>
+
+                                {/* Quantity (Editable when item is being edited) */}
                                 <td>
+                                {editingItemId === item.item_id ? (
                                     <input
                                     type="number"
-                                    value={newItem.quantity}
-                                    onChange={(e) => handleNewItemChange(e, 'quantity')}
-                                    placeholder="Quantity"
+                                    value={editedItem.quantity}
+                                    onChange={(e) => handleEditedItemChange(e, 'quantity')}
                                     />
+                                ) : (
+                                    item.quantity
+                                )}
                                 </td>
+
+                                {/* Location (Editable when item is being edited) */}
                                 <td>
+                                {editingItemId === item.item_id ? (
                                     <select
-                                    value={newItem.item_state}
-                                    onChange={(e) => handleNewItemChange(e, 'item_state')}
+                                    value={editedItem.location}
+                                    onChange={(e) => handleEditedItemChange(e, 'location')}
                                     >
-                                    <option value="Low">Low</option>
-                                    <option value="Medium">Medium</option>
-                                    <option value="High">High</option>
+                                        <option value="Pantry">Pantry</option>
+                                        <option value="Fridge">Fridge</option>
+                                        <option value="Freezer">Freezer</option>
                                     </select>
+                                ) : (
+                                    item.location
+                                )}
                                 </td>
+
+                                {/* Actions Column (Edit, Delete, Save, Cancel buttons) */}
                                 <td>
-                                    {/* where location would be */}
-                                </td>
-                                <td>
-                                    <button onClick={handleAddItem}>Add Item</button>
-                                </td>
-                                <td>
-                                    {/* Close Add item Button */}
-                                    <button onClick={() => setShowAddRow(false)} className="close-button">X</button>
-                                    {/* </div> */}
-                                </td>
-                            </tr>
-                            ) : (
-                            <tr>
-                                <td colSpan="7">
-                                <div className="inventory-add-new-row">
-                                    <button onClick={() => setShowAddRow(true)}>Add Items<img src="\images\plussign.png" className="pluss-sign"></img></button>
+                                <div className="inventory-actions">
+                                    {editingItemId === item.item_id ? (
+                                    <>
+                                        <button onClick={handleSaveEditedItem}>Save</button>
+                                        <button onClick={() => setEditingItemId(null)}>Cancel</button>
+                                    </>
+                                    ) : (
+                                    <>
+                                        <button onClick={() => handleEditItem(item.item_id)}>Edit</button>
+                                        <button onClick={() => handleDeleteItem(item.item_id)}>Delete</button>
+                                    </>
+                                    )}
                                 </div>
                                 </td>
                             </tr>
-                            )}
+                            ))
+                        ) : (
+                            <tr>
+                            <td colSpan="6">No items available for this filter.</td>
+                            </tr>
+                        )}
+
+                        {/* Add New Item Row */}
+                        {showAddRow ? (
+                            <tr>
+                            <td>
+                                <input
+                                type="text"
+                                value={newItem.item_name}
+                                onChange={(e) => handleNewItemChange(e, 'item_name')}
+                                placeholder="Item Name"
+                                />
+                            </td>
+                            <td>
+                                {/* Category input when adding item */}
+                            </td>
+                            <td></td>
+                            <td>
+                                <input
+                                type="number"
+                                value={newItem.quantity}
+                                onChange={(e) => handleNewItemChange(e, 'quantity')}
+                                placeholder="Quantity"
+                                />
+                            </td>
+                            <td>
+                                {/* Location input when adding item */}
+                            </td>
+                            <td>
+                                <button onClick={handleAddItem}>Add Item</button>
+                            </td>
+                            <td>
+                                <button onClick={() => setShowAddRow(false)} className="close-button">
+                                X
+                                </button>
+                            </td>
+                            </tr>
+                        ) : (
+                            <tr>
+                                <td colSpan="6">
+                                    <div className="inventory-add-new-row">
+                                    <button onClick={() => setShowAddRow(true)}>
+                                        Add Items
+                                        <img src="\images\plussign.png" className="pluss-sign" alt="Add" />
+                                    </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        )}
                         </tbody>
                     </table>
                 </div>
             </div>
-            {/* {isFormVisible && <GroceryForm onSubmit={handleFormSubmit} />} */}
         </div>
     );
 };

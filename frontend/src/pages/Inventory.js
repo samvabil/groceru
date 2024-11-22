@@ -377,11 +377,18 @@ const setErrorWithTimer = (message, duration = 3000) => {
                           />
                         </td>
                         <td>
-                          <input
-                            type="text"
+                        <select
                             value={editedItem.category}
                             onChange={(e) => handleEditedItemChange(e, 'category')}
-                          />
+                          >
+                            <option value="Fresh Produce">Fresh Produce</option>
+                            <option value="Dairy">Dairy</option>
+                            <option value="Pantry Staples">Pantry Staples</option>
+                            <option value="Meat, Seafood, and Alternatives">Meat, Seafood, and Alternatives</option>
+                            <option value="Frozen Foods">Frozen Foods</option>
+                            <option value="Snacks and Beverages">Snacks and Beverages</option>
+                            <option value="Household and Miscellaneous">Household and Miscellaneous</option>
+                          </select>
                         </td>
                         <td>
                           <input
@@ -497,20 +504,7 @@ const setErrorWithTimer = (message, duration = 3000) => {
                     />
                   </td>
                   <td>
-                    {/* Category dropdown
-                    <select
-                      value={newItem.category}
-                      onChange={(e)=> handleNewItemChange(e, 'category')}
-                    >
-                      <option value="">Select Category</option>
-                      <option value="Fresh Produce">Fresh Produce</option>
-                      <option value="Dairy and Eggs">Dairy and Eggs</option>
-                      <option value="Pantry Staples">Pantry Staples</option>
-                      <option value="Meat, Seafood, and Alternatives">Meat, Seafood, and Alternatives</option>
-                      <option value="Frozen Foods">Frozen Foods</option>
-                      <option value="Snacks and Beverages">Snacks and Beverages</option>
-                      <option value="Household and Miscellaneous">Household and Miscellaneous</option>
-                    </select> */}
+                    {/*Where category would be*/}
                   </td>
                   <td>
                     <input
@@ -531,23 +525,13 @@ const setErrorWithTimer = (message, duration = 3000) => {
                     </select>
                   </td>
                   <td>
-                    {/* <select
-                      value={newItem.location}
-                      onChange={(e) => handleNewItemChange(e, 'location')}
-                    >
-                      <option value="Pantry">Pantry</option>
-                      <option value="Fridge">Fridge</option>
-                      <option value="Freezer">Freezer</option>
-                    </select> */}
+                    {/* Where pantry would be */}
                   </td>
                   <td>
-                    {/* <div className="inventory-edit-buttons"> */}
                       <button onClick={handleAddItem}>Add Item</button>
                   </td>
                   <td>
-                      {/* Close Add item Button */}
                       <button onClick={() => setShowAddRow(false)} className="close-button">X</button>
-                    {/* </div> */}
                   </td>
               </tr>
             ) : (
