@@ -191,37 +191,36 @@ const RecipeBot = () => {
                     <button onClick={submitPreferences} style={{ marginTop: '20px', padding: '10px 20px', cursor: 'pointer' }}>
                         Submit
                     </button>
-                </div>
-            )}
+                    <h3>Response:</h3>
+                    <p>{responseMessage}</p>
 
-            {/* Response Message */}
-            <h3>Response:</h3>
-            <p>{responseMessage}</p>
-
-            {recipes.length > 0 && (
-                <div>
-                    <h3>Recipes:</h3>
-                    <ul>
-                        {recipes.map((recipe, index) => (
-                            <li key={index}>
-                                <a href={recipe.link} target="_blank" rel="noopener noreferrer">
-                                    {recipe.title} - {Math.round(recipe.calories)} calories
-                                </a>
-                                <span
-                                    style={{ marginLeft: '10px', cursor: 'pointer' }}
-                                    onClick={() => handleSaveClick(index)}
-                                >
-                                    {savedRecipes[index] ? '💾 Saved' : '💾 Save'}
-                                </span>
-                                <span
-                                    style={{ marginLeft: '10px', cursor: 'pointer' }}
-                                    onClick={() => handleFavoriteClick(index)}
-                                >
-                                    {favoriteRecipes[index] ? '❤️ Favorited' : '❤️ Favorite'}
-                                </span>
-                            </li>
-                        ))}
-                    </ul>
+                    {/* Recipes Section */}
+         {recipes.length > 0 && (
+            <>
+                <h3>Generated Recipes:</h3>
+                <ul>
+                    {recipes.map((recipe, index) => (
+                        <li key={index}>
+                            <a href={recipe.link} target="_blank" rel="noopener noreferrer">
+                                {recipe.title} - {Math.round(recipe.calories)} calories
+                            </a>
+                            <span
+                                style={{ marginLeft: '10px', cursor: 'pointer' }}
+                                onClick={() => handleSaveClick(index)}
+                            >
+                                {savedRecipes[index] ? '💾 Saved' : '💾 Save'}
+                            </span>
+                            <span
+                                style={{ marginLeft: '10px', cursor: 'pointer' }}
+                                onClick={() => handleFavoriteClick(index)}
+                            >
+                                {favoriteRecipes[index] ? '❤️ Favorited' : '❤️ Favorite'}
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            </>
+        )}
                 </div>
             )}
         </div>
