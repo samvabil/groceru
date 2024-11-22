@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getInventoryItems, addGroceryItem, deleteInventoryItem, updateGroceryItem, checkLoginStatus, updateItemInList, fetchShelfLife} from '/src/api/grocery-API-calls';
-import { categorizeItem } from '/src/api/openai-api-calls.js';
+import { categorizeItem, locateItem } from '/src/api/openai-api-calls.js';
 
 const Inventory = () => {
   const [groceryItems, setGroceryItems] = useState([]);
@@ -147,18 +147,19 @@ const setErrorWithTimer = (message, duration = 3000) => {
     }
 
     try {
-        // Categorize the item using the categorizeItem API call
+        // Categorize and locate the item
         const category = await categorizeItem(item_name);
+        const location = await locateItem(item_name);
 
         // Add the new item to the inventory
-        const newItemWithCategory = { ...newItem, category };
-        const addedItem = await addGroceryItem(newItemWithCategory, false);
+        const newItemWithCategoryandLocation = { ...newItem, category, location };
+        const addedItem = await addGroceryItem(newItemWithCategoryandLocation, false);
 
         // Update the state to include the newly added item
         setGroceryItems([...groceryItems, addedItem]);
 
         // Reset the new item input fields
-        setNewItem({ item_name: '', category: '', quantity: '', item_state: 'High', location: 'Pantry' });
+        setNewItem({ item_name: '', category: '', quantity: '', item_state: 'High', location: '' });
         setShowAddRow(false);
         setErrorWithTimer('✅ Item added successfully! ✅');
     } catch (error) {
@@ -537,14 +538,14 @@ const setErrorWithTimer = (message, duration = 3000) => {
                     </select>
                   </td>
                   <td>
-                    <select
+                    {/* <select
                       value={newItem.location}
                       onChange={(e) => handleNewItemChange(e, 'location')}
                     >
                       <option value="Pantry">Pantry</option>
                       <option value="Fridge">Fridge</option>
                       <option value="Freezer">Freezer</option>
-                    </select>
+                    </select> */}
                   </td>
                   <td>
                     {/* <div className="inventory-edit-buttons"> */}
