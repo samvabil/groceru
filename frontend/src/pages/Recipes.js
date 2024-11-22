@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
     sendMealsToBackend,
-    fetchSavedRecipesData,
-    deleteRecipeItem,
-    getIngredientsByTitle,
     fetchIngredients, 
     handleDeleteRecipe // Fetch ingredients by recipe title
 } from '/src/api/recipe-API-calls';
@@ -140,15 +137,26 @@ const Recipes = () => {
         try {
             if (savedRecipes.some((r) => r.title === recipe.title)) {
                 // Recipe is already saved, remove it
-                await deleteRecipe(recipe.title);
+                await handleDeleteRecipe(recipe.title); // Backend call to delete
+                setSavedRecipes((prev) =>
+                    prev.filter((r) => r.title !== recipe.title) // Remove locally
+                );
             } else {
                 // Recipe is not saved, add it
-                await handleSaveRecipe(recipe);
+                await handleSaveRecipe(recipe); // Backend call to save
+                setSavedRecipes((prev) =>
+                    prev.some((r) => r.title === recipe.title)
+                        ? prev // Avoid duplicates in state
+                        : [...prev, recipe] // Add to state
+                );
             }
         } catch (error) {
             console.error('Error toggling recipe:', error);
         }
     };
+    
+    
+    
 
     const handleSaveRecipe = async (recipe) => {
         console.log('Saving recipe:', recipe);
@@ -170,23 +178,7 @@ const Recipes = () => {
         }
     };
 
-    const deleteRecipe = async (recipeTitle) => {
-        try {
-            const response = await fetch(`${BACK_URL}recipe_items`, {
-                method: 'DELETE',
-                credentials: 'include',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${localStorage.getItem('token')}`,
-                },
-                body: JSON.stringify({ title: recipeTitle }),
-            });
-            if (!response.ok) throw new Error('Failed to delete recipe');
-            setSavedRecipes((prev) => prev.filter((recipe) => recipe.title !== recipeTitle));
-        } catch (error) {
-            console.error('Error deleting recipe:', error);
-        }
-    };
+
 
     const handleMouseEnter = (link, event) => {
         setHoveredLink(link);
