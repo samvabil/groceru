@@ -663,6 +663,13 @@ table tbody tr:hover {
     overflow: hidden; /* Ensure content stays inside */
 }
 
+.button-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+}
+
 /* Style for the scrollable modal inside the chatbot */
 .chatbot-container .scrollable-modal {
     max-height: 500px; /* Limit height */

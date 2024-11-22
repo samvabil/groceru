@@ -32,7 +32,7 @@ const RecipeBot = () => {
         setShowModal(false);
         setFarewellMessage('Goodbye! Let us know if you need recipes later! 🍊');
     };
-
+    
 
     const handleDietClick = (selectedDiet) => {
         setDiet(selectedDiet);
@@ -122,12 +122,24 @@ const RecipeBot = () => {
     return (
         <div className="chatbot-container">
             {/* Open Chatbot Button */}
-            <button
-                onClick={openChatbot}
-                style={{ marginTop: '20px', padding: '10px 20px', cursor: 'pointer' }}
-            >
-            🍊 Welcome to RecipeBot!
-            </button>
+            <div className="button-container">
+                <button
+                    onClick={openChatbot}
+                    style={{ padding: '10px 20px', cursor: 'pointer' }}
+                >
+                    🍊 Welcome to RecipeBot!
+                </button>
+
+                {/* Close Button */}
+                {showModal && (
+                    <button
+                        onClick={() => setShowModal(false)}
+                        style={{ padding: '5px 10px', cursor: 'pointer' }}
+                    >
+                        ❌
+                    </button>
+                )}
+            </div>
 
             {/* Farewell Message */}
             {farewellMessage && <p style={{ marginTop: '10px', color: '#ff6347' }}>{farewellMessage}</p>}
@@ -135,13 +147,6 @@ const RecipeBot = () => {
             {/* Chatbot Modal */}
             {showModal && (
                 <div className="scrollable-modal">
-                    <button
-                        onClick={() => setShowModal(false)}
-                        style={{ padding: '5px 10px', cursor: 'pointer', float: 'right' }}
-                    >
-                       ❌ 
-                    </button>
-
                     <p>How are you feeling today?</p>
                     <button onClick={() => setShowDietOptions(true)}>Hungry 😋</button>
                     <button onClick={closeChatbotWithMessage}>Not Hungry 🚫</button>
