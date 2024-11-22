@@ -65,6 +65,46 @@ def categorize_item():
     except openai.error.OpenAIError as e:
         logger.error(f"Error communicating with OpenAI API: {str(e)}")
         return create_error_response(500, "Error predicting category.")
+
+@openai_bp.route('/locate_item', methods=['POST'])
+def locate_item():
+    data = request.json
+    item_name = data.get('item_name')
+    
+    if not item_name:
+        logger.warning("Request missing required field: item_name")
+        return create_error_response(400, "Missing required field: item_name")
+    
+    logger.info("Locating item: %s", item_name)
+
+    # Construct the OpenAI API request (chat-based API)
+    messages = [
+        {"role": "system", "content": "You are a helpful assistant."},
+        {"role": "user", "content": f"Out of these locations: [Pantry, Fridge, Freezer, Misc.] which location does the item '{item_name}' most belong in? Respond ONLY with the location name."}
+    ]
+
+    try:
+        response = openai.ChatCompletion.create(
+            model="gpt-4",
+            messages=messages
+        )
+
+        # Extract the category from the OpenAI response
+        location = response['choices'][0]['message']['content'].strip()
+
+        if not location:
+            logger.warning("No location predicted for the item.")
+            return create_error_response(404, "No location predicted for the item.")
+
+        logger.info("Location predicted by OpenAI: %s", category)
+        
+        return jsonify({
+            'location': location  # Return the predicted category in the response
+        }), 200
+
+    except openai.error.OpenAIError as e:
+        logger.error(f"Error communicating with OpenAI API: {str(e)}")
+        return create_error_response(500, "Error predicting location.")
     
 @openai_bp.route('/clean_ingredients', methods=['POST'])
 def clean_ingredients():
