@@ -338,13 +338,13 @@ const setErrorWithTimer = (message, duration = 3000) => {
                 </select>
               </div>
               <div>
-              <label htmlFor="location-select">Location</label>
-            <select id="location-select" value={selectedLocation} onChange={handleLocationChange}>
-              <option value="All">All</option>
-              <option value="Pantry">Pantry</option>
-              <option value="Fridge">Fridge</option>
-              <option value="Freezer">Freezer</option>
-            </select>
+                <label htmlFor="location-select">Location</label>
+                <select id="location-select" value={selectedLocation} onChange={handleLocationChange}>
+                  <option value="All">All</option>
+                  <option value="Pantry">Pantry</option>
+                  <option value="Fridge">Fridge</option>
+                  <option value="Freezer">Freezer</option>
+                </select>
               </div>
             </div>
           </div>

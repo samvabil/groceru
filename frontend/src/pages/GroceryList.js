@@ -217,32 +217,35 @@ const GroceryList = () => {
                 {isModalOpen && (
                     <div className="modal-overlay">
                         <div className="modal-content">
-                            <p>Filter by:</p>
-                            <label htmlFor="category-select">Category</label>
-                            <select
-                                id="category-select"
-                                value={selectedCategory}
-                                onChange={handleCategoryChange}
-                            >
-                                {categories.map(category => (
-                                    <option key={category} value={category}>
-                                        {category}
-                                    </option>
-                                ))}
-                            </select>
-                            <label htmlFor="location-select">Location</label>
-                            <select
-                                id="location-select"
-                                value={selectedLocation}
-                                onChange={handleLocationChange}
-                            >
-                                {locations.map(location => (
-                                    <option key={location} value={location}>
-                                        {location}
-                                    </option>
-                                ))}
-                            </select>
-                            <button onClick={toggleModal} className="close-modal">Close</button>
+                            <div>
+                                <p>Filter by:</p>
+                                <label htmlFor="category-select">Category</label>
+                                <select
+                                    id="category-select"
+                                    value={selectedCategory}
+                                    onChange={handleCategoryChange}
+                                >
+                                    {categories.map(category => (
+                                        <option key={category} value={category}>
+                                            {category}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label htmlFor="location-select">Location</label>
+                                <select
+                                    id="location-select"
+                                    value={selectedLocation}
+                                    onChange={handleLocationChange}
+                                >
+                                    {locations.map(location => (
+                                        <option key={location} value={location}>
+                                            {location}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
                         </div>
                     </div>
                 )}
