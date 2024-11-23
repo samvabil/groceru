@@ -279,6 +279,43 @@ def fetch_favorite_recipes():
     except Exception as e:
         logging.error("Error fetching favorite recipes: %s", str(e))
         return jsonify({"error": str(e)}), 500
+    
+
+
+
+@recipes_bp.route('/recipe_items', methods=['GET'])
+@login_required
+def fetch_saved_recipes():
+    try:
+        user_id = session['user_id']
+        if not user_id:
+            return jsonify({"error": "User not logged in"}), 401
+        
+        # Fetch recipes with Flag = 1 (favorited) for the user
+        conn = get_db_connection()
+        recipes = conn.execute(
+            'SELECT * FROM SavedRecipes WHERE user_id = ?',
+            (user_id,)
+        ).fetchall()
+        conn.close()
+
+        # Convert recipes to a list of dictionaries
+        recipe_list = [
+            {
+                "title": row["title"],
+                "link": row["link"],
+                "calories": row["calories"],
+                "diet_labels": row["diet_labels"],
+                "user_id": row["user_id"],
+                "Flag": row["Flag"]
+            } for row in recipes
+        ]
+
+        return jsonify(recipe_list), 200
+    except Exception as e:
+        logging.error("Error fetching favorite recipes: %s", str(e))
+        return jsonify({"error": str(e)}), 500
+
 
 
 
