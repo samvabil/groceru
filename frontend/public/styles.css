@@ -649,6 +649,33 @@ table tbody tr:hover {
     margin-top: 15px;
 }
 
+/*test
+/* Styling for the submit button in the grocery page */
+.grocery-add-submit {
+    max-width: fit-content;
+    margin-left: 50px;
+    margin-top: 20px;
+}
+
+.grocery-submit-button {
+    font-family: "Maitree", serif;
+    font-weight: 600;
+    background-color: #D9D9D9;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 20px;
+    border: solid, #1F3A2A;
+    cursor: pointer;
+}
+
+.grocery-submit-button:hover {
+    background-color: #375e47;
+    color: #f6f6ea;
+}
+
 /****************************** Recipe Bot Styling *******************************/
 
 .chatbot-container {
