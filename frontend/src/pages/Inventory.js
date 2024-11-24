@@ -36,7 +36,6 @@ const Inventory = () => {
     try {
         const data = await getInventoryItems(); 
         if (Array.isArray(data)) {
-            // Ensure items have a default stock state if missing
             const updatedData = data.map(item => ({
                 ...item,
                 item_state: item.item_state || 'High', // Default to 'High' if not set
