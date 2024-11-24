@@ -42,21 +42,18 @@ const GroceryList = () => {
         }
     };
 
-
     const handleFormSubmit = (newItems) => {
         setGroceryItems(prevItems => [...prevItems, ...newItems]);
         setIsFormVisible(false);
     };
-   
+
     const toggleModal = () => {
         setIsModalOpen(!isModalOpen);
     };
 
-
     const handleCategoryChange = (event) => {
         setSelectedCategory(event.target.value);
     };
-
 
     const handleLocationChange = (event) => {
         setSelectedLocation(event.target.value);
@@ -78,23 +75,30 @@ const GroceryList = () => {
 
     const transferToInventory = async () => {
         const selectedItems = groceryItems.filter(item => item.selected);
-
+    
         if (selectedItems.length === 0) {
             setErrorMessage('❌ No items selected to transfer to inventory.');
             return;
         }
-
+    
+        // Extract item IDs
         const itemIds = selectedItems.map(item => item.item_id);
-
+    
         try {
+            // Debugging to ensure itemIds are correct
+            console.log("Selected item IDs to transfer:", itemIds);
+    
+            // Call backend API
             await transferGroceryToInventory(itemIds);
+    
+            // Remove transferred items from grocery list state
             setGroceryItems(prevItems => prevItems.filter(item => !item.selected));
             setErrorMessage('✅ Items successfully transferred to inventory!');
         } catch (error) {
-            console.error('Error transferring items to inventory:', error);
+            console.error("Error transferring items to inventory:", error);
             setErrorMessage('❌ Failed to transfer items to inventory. Please try again.');
         }
-    };
+    };        
 
     return (
         <div className="grocery-container">
@@ -157,28 +161,32 @@ const GroceryList = () => {
                             </tr>
                         </thead>
                         <tbody>
-                            {filteredItems.map((item) => (
-                                <tr key={item.item_id}>
-                                    <td>
-                                        <input
-                                            type="checkbox"
-                                            checked={item.selected}
-                                            onChange={() => handleCheckboxChange(item.item_id)}
-                                        />
-                                    </td>
-                                    <td>{item.item_name}</td>
-                                    <td>{item.category}</td>
-                                    <td>{item.quantity}</td>
-                                    <td>{item.location}</td>
-                                    <td>
-                                        <div className="action-buttons">
-                                            <button onClick={() => handleDeleteItem(item.item_id)}>
-                                                Delete
-                                            </button>
-                                        </div>
-                                    </td>
+                            {filteredItems.length > 0 ? (
+                                filteredItems.map((item) => (
+                                    <tr key={item.item_id} style={{ backgroundColor: item.selected ? '#d3d3d3' : 'white' }}>
+                                        <td>
+                                            <input
+                                                type="checkbox"
+                                                checked={item.selected}
+                                                onChange={() => handleCheckboxChange(item.item_id)}
+                                            />
+                                        </td>
+                                        <td>{item.item_name}</td>
+                                        <td>{item.category}</td>
+                                        <td>{item.quantity}</td>
+                                        <td>{item.location}</td>
+                                        <td>
+                                            <div className="action-buttons">
+                                                <button onClick={() => handleDeleteItem(item.item_id)}>Delete</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))
+                            ) : (
+                                <tr>
+                                    <td colSpan="6">No items available for this filter.</td>
                                 </tr>
-                            ))}
+                            )}
                         </tbody>
                     </table>
                 </div>
@@ -202,4 +210,4 @@ const GroceryList = () => {
     );
 };
 
-export default GroceryList
+export default GroceryList;
