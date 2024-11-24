@@ -34,18 +34,23 @@ const Inventory = () => {
 
   const fetchItems = async () => {
     try {
-      const data = await getInventoryItems(); 
-      if (Array.isArray(data)) {
-        setGroceryItems(data); 
-      } else {
-        setGroceryItems([]);
-        console.error('Unexpected data format:', data);
-      }
+        const data = await getInventoryItems(); 
+        if (Array.isArray(data)) {
+            // Ensure items have a default stock state if missing
+            const updatedData = data.map(item => ({
+                ...item,
+                item_state: item.item_state || 'High', // Default to 'High' if not set
+            }));
+            setGroceryItems(updatedData); 
+        } else {
+            setGroceryItems([]);
+            console.error('Unexpected data format:', data);
+        }
     } catch (error) {
-      console.error('Error fetching items:', error);
-      setGroceryItems([]);
+        console.error('Error fetching items:', error);
+        setGroceryItems([]);
     }
-  };
+};
 
   const handleCheckboxChange = (item_id) => {
     setSelectedItems((prevSelectedItems) => {

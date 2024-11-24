@@ -85,20 +85,21 @@ const GroceryList = () => {
         const itemIds = selectedItems.map(item => item.item_id);
     
         try {
-            // Debugging to ensure itemIds are correct
             console.log("Selected item IDs to transfer:", itemIds);
     
             // Call backend API
             await transferGroceryToInventory(itemIds);
     
-            // Remove transferred items from grocery list state
-            setGroceryItems(prevItems => prevItems.filter(item => !item.selected));
+            // Remove transferred items from grocery list state and set `item_state` to "High"
+            setGroceryItems(prevItems => 
+                prevItems.filter(item => !item.selected)
+            );
             setErrorMessage('✅ Items successfully transferred to inventory!');
         } catch (error) {
             console.error("Error transferring items to inventory:", error);
             setErrorMessage('❌ Failed to transfer items to inventory. Please try again.');
         }
-    };        
+    };            
 
     return (
         <div className="grocery-container">
