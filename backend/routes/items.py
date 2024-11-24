@@ -217,4 +217,49 @@ def updateItemInList():
     conn.close()
 
     return jsonify({"message": "Items updated successfully", "updated_item_ids": item_ids})
+@items_bp.route('/transfer_to_inventory', methods=['POST'])
+@login_required
+def transfer_to_inventory():
+    data = request.json
+    user_id = session['user_id']
+    item_ids = data.get('item_ids', [])  # List of item IDs to transfer
+
+    if not item_ids:
+        return create_error_response(400, "Invalid request. No item IDs provided.")
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    try:
+        # Fetch grocery items with the given item IDs
+        grocery_items = conn.execute(
+            'SELECT * FROM Items WHERE user_id = ? AND item_id IN ({}) AND in_list = 1'.format(
+                ','.join(['?'] * len(item_ids))
+            ),
+            [user_id] + item_ids
+        ).fetchall()
+
+        if not grocery_items:
+            return create_error_response(404, "No matching grocery items found.")
+
+        # Update the `in_list` field to 0 (move to inventory)
+        conn.executemany(
+            'UPDATE Items SET in_list = 0 WHERE user_id = ? AND item_id = ?',
+            [(user_id, item_id) for item_id in item_ids]
+        )
+        conn.commit()
+
+        return jsonify({
+            "message": "Items successfully transferred to inventory",
+            "transferred_item_ids": item_ids
+        }), 200
+
+    except Exception as e:
+        conn.rollback()
+        logger.error(f"Error transferring items to inventory: {e}")
+        return create_error_response(500, "Failed to transfer items to inventory.")
+
+    finally:
+        conn.close()
+
 

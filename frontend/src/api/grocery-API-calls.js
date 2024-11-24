@@ -144,6 +144,7 @@ export const register = async (formData) => {
           },
           body: JSON.stringify(adjustedFormData), // Use adjustedFormData
       });
+      
 
     if (!response.ok) {
       const errorData = await response.json();
@@ -156,6 +157,28 @@ export const register = async (formData) => {
       window.location.href = `${FRONT_URL}login`; // Route user to login on registration
   } catch (error) {
     throw error;
+  }
+};
+
+export const transferGroceryToInventory = async (itemIds) => {
+  try {
+      const response = await fetch(`${BACK_URL}transfer_to_inventory`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+              'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ item_ids: itemIds }), // Send selected item IDs
+      });
+
+      if (!response.ok) {
+          throw new Error('Failed to transfer items to inventory');
+      }
+
+      return await response.json();
+  } catch (error) {
+      console.error('Error transferring items to inventory:', error);
+      throw error;
   }
 };
 
