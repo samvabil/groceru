@@ -60,8 +60,7 @@ const GroceryForm = ({ onSubmit }) => {
 
     try {
       const newItems = await Promise.all(groceryItems.map(async (item) => {
-        await addGroceryItem(item);
-        return item;
+        return await addGroceryItem(item);
       }));
       onSubmit(newItems); // Transfer items to GroceryList
       setGroceryItems([]); // Clear form items
