@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import GroceryForm from './GroceryForm';
-import { getGroceryItems, addGroceryItem, deleteGroceryItem, updateGroceryItem } from '/src/api/grocery-API-calls';
+import { getGroceryItems, addGroceryItem, deleteGroceryItem, updateGroceryItem, transferGroceryToInventory } from '/src/api/grocery-API-calls';
 import { categorizeItem, locateItem } from '/src/api/openai-api-calls.js';
 
 const GroceryList = () => {
