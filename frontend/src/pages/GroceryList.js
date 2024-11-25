@@ -3,7 +3,6 @@ import GroceryForm from './GroceryForm';
 import { getGroceryItems, addGroceryItem, deleteGroceryItem, updateGroceryItem } from '/src/api/grocery-API-calls';
 import { categorizeItem, locateItem } from '/src/api/openai-api-calls.js';
 
-
 const GroceryList = () => {
     const [firstName, setFirstName] = useState('');
 
@@ -26,7 +25,6 @@ const GroceryList = () => {
     const categories = ['All', 'Fresh Produce', 'Dairy and Eggs', 'Pantry Staples', 'Meat, Seafood, and Alternatives', 'Frozen Foods', 'Snacks and Beverages', 'Household and Miscellaneous'];
     const locations = ['All', 'Pantry', 'Fridge', 'Freezer'];
 
-
     useEffect(() => {
         const storedFirstName = localStorage.getItem('first_name');
         if (storedFirstName) {
@@ -34,7 +32,6 @@ const GroceryList = () => {
         }
         fetchGroceries();
     }, []);
-
 
     const fetchGroceries = async () => {
         try {
@@ -44,7 +41,6 @@ const GroceryList = () => {
             setErrorMessage('❌ Failed to load items. Please try again later.');
         }
     };
-
 
     const handleDeleteItem = async (item_id) => {
         try {
@@ -93,22 +89,9 @@ const GroceryList = () => {
         setNewItem({ item_name: '', category: '', quantity: '', location: '' });
         setErrorMessage('');
     };
-
-    const handleEditItem = (item_id) => {
-        setEditingItemId(item_id);
-        const itemToEdit = groceryItems.find(item => item.item_id === item_id);
-        if (itemToEdit) {
-          setEditedItem({
-            item_name: itemToEdit.item_name,
-            category: itemToEdit.category,
-            quantity: itemToEdit.quantity,
-            item_state: itemToEdit.item_state,
-            location: itemToEdit.location
-          });
-        } else {
-          console.error('Error: Item not found');
-          setErrorWithTimer('❌ Error: Item not found. ❌');
-        }
+   
+    const toggleModal = () => {
+        setIsModalOpen(!isModalOpen);
     };
 
     const handleSaveEditedItem = async () => {
@@ -148,7 +131,6 @@ const GroceryList = () => {
     const handleCategoryChange = (event) => {
         setSelectedCategory(event.target.value);
     };
-
 
     const handleLocationChange = (event) => {
         setSelectedLocation(event.target.value);
@@ -196,6 +178,33 @@ const GroceryList = () => {
         return categoryMatch && locationMatch;
     });
 
+    const transferToInventory = async () => {
+        const selectedItems = groceryItems.filter(item => item.selected);
+    
+        if (selectedItems.length === 0) {
+            setErrorMessage('❌ No items selected to transfer to inventory.');
+            return;
+        }
+    
+        // Extract item IDs
+        const itemIds = selectedItems.map(item => item.item_id);
+    
+        try {
+            console.log("Selected item IDs to transfer:", itemIds);
+    
+            // Call backend API
+            await transferGroceryToInventory(itemIds);
+    
+            // Remove transferred items from grocery list state and set `item_state` to "High"
+            setGroceryItems(prevItems => 
+                prevItems.filter(item => !item.selected)
+            );
+            setErrorMessage('✅ Items successfully transferred to inventory!');
+        } catch (error) {
+            console.error("Error transferring items to inventory:", error);
+            setErrorMessage('❌ Failed to transfer items to inventory. Please try again.');
+        }
+    };            
 
     return (
         <div className="grocery-container">
@@ -203,8 +212,6 @@ const GroceryList = () => {
                 <h1>{firstName}'s Grocery List</h1>
             </div>
             {errorMessage && <div className="error-message">{errorMessage}</div>}
-            {inventoryErrorMessage && <div className="error-message">{inventoryErrorMessage}</div>}
-
 
             <div className="grocery-options-and-table">
                 <div className="grocery-table-options">
@@ -412,9 +419,23 @@ const GroceryList = () => {
                     </table>
                 </div>
             </div>
+
+            {groceryItems.some(item => item.selected) && (
+                <div className="grocery-add-submit">
+                    <button onClick={transferToInventory} className="grocery-submit-button">
+                        Submit Selected to Inventory
+                    </button>
+                </div>
+            )}
+
+            {isFormVisible && <GroceryForm onSubmit={handleFormSubmit} />}
+
+            <button onClick={() => setIsFormVisible(!isFormVisible)} className="button">
+                {isFormVisible ? 'Hide Form' : 'Add Item'}
+                <img src="/images/plussign.png" alt="Add Icon" className="add-icon" />
+            </button>
         </div>
     );
 };
-
 
 export default GroceryList;
