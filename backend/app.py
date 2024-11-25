@@ -14,7 +14,9 @@ from routes.recipes import recipes_bp
 load_dotenv()
 
 app = Flask(__name__)
-CORS(app, resources={r"/*": {"origins": "http://localhost:3000"}}, supports_credentials=True)
+
+allowed_origin = os.getenv('FRONTEND_URL', 'http://localhost:3000')
+CORS(app, resources={r"/*": {"origins": allowed_origin}}, supports_credentials=True)
 
 # Set configuration from environment variables
 app.secret_key = os.getenv('SECRET_KEY')
@@ -48,4 +50,4 @@ def internal_error(e):
     return {"error": "An internal server error occurred."}, 500
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000)
+    app.run(host='0.0.0.0', port=int(os.getenv('PORT', 8080)))

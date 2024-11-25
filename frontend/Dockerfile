@@ -1,25 +1,14 @@
-# frontend/Dockerfile
-# Use an official Node.js image for development
+# Stage 1: Build React App
 FROM node:18 AS builder
-
-# Set working directory inside the container
 WORKDIR /app
-
-# Copy package.json and package-lock.json to install dependencies
 COPY package.json package-lock.json ./
-
-# Install dependencies
 RUN npm install
-
-# Copy the rest of the application code
 COPY . .
+RUN npm run build
 
-RUN npm run build 
-
-FROM nginx:alpine 
+# Stage 2: Serve with NGINX
+FROM nginx:alpine
 COPY --from=builder /app/build /usr/share/nginx/html
-# Expose the port that the React app runs on
+COPY ./nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 80
-
-# Start the React development server
 CMD ["nginx", "-g", "daemon off;"]
