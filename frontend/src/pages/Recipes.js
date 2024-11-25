@@ -109,6 +109,7 @@ const Recipes = () => {
                     link: recipe.link,
                     calories: recipe.calories,
                     dietLabels: recipe.dietLabels?.join(', ') || null,
+                    image: recipe.image, // Include the image
                 }));
                 setRecipes(formattedRecipes);
             }
@@ -116,6 +117,7 @@ const Recipes = () => {
             console.error('Error generating recipes:', error);
         }
     };
+    
 
     const toggleRecipe = async (recipe) => {
         try {
@@ -269,65 +271,81 @@ const Recipes = () => {
             <h2>Recipes:</h2>
             {recipes.length > 0 ? (
                 <table className="fern-color-table">
-                    <thead>
-                        <tr>
-                            <th>Title</th>
-                            <th>Calories</th>
-                            <th>Diet Labels</th>
-                            <th>Favorite Recipe</th>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Calories</th>
+                        <th>Diet Labels</th>
+                        <th>Image</th>
+                        <th>Favorite Recipe</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {recipes.map((recipe, index) => (
+                        <tr key={index}>
+                            <td>
+                                <a
+                                    href={recipe.link}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onMouseEnter={(e) => handleMouseEnter(recipe.link, e)}
+                                    onMouseLeave={handleMouseLeave}
+                                >
+                                    {recipe.title}
+                                </a>
+                                {hoveredLink === recipe.link && (
+                                    <div
+                                        className="hover-preview"
+                                        style={{
+                                            position: 'fixed',
+                                            top: y,
+                                            left: x,
+                                            backgroundColor: 'white',
+                                            border: '1px solid #ccc',
+                                            padding: '10px',
+                                            boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
+                                        }}
+                                    >
+                                        <iframe
+                                            src={recipe.link}
+                                            title={recipe.title}
+                                            style={{ width: '500px', height: '500px', border: 'none' }}
+                                            sandbox="allow-same-origin allow-scripts"
+                                        ></iframe>
+                                    </div>
+                                )}
+                            </td>
+                            <td>{recipe.calories}</td>
+                            <td>{recipe.dietLabels || 'N/A'}</td>
+                            <td>
+                                {recipe.image ? (
+                                    <img
+                                        src={recipe.image}
+                                        alt={recipe.title}
+                                        style={{
+                                            width: '100px',
+                                            height: '100px',
+                                            objectFit: 'cover',
+                                            borderRadius: '8px',
+                                        }}
+                                    />
+                                ) : (
+                                    <p>No Image Available</p>
+                                )}
+                            </td>
+                            <td>
+                                <button
+                                    className="heart-button"
+                                    onClick={() => toggleRecipe(recipe)}
+                                >
+                                    {savedRecipes.some((r) => r.title === recipe.title) ? '❤️' : '🩷'}
+                                </button>
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        {recipes.map((recipe, index) => (
-                            <tr key={index}>
-                                <td>
-                                    <a
-                                        href={recipe.link}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        onMouseEnter={(e) => handleMouseEnter(recipe.link, e)}
-                                        onMouseLeave={handleMouseLeave}
-                                    >
-                                        {recipe.title}
-                                    </a>
-                                    {hoveredLink === recipe.link && (
-                                        <div
-                                            className="hover-preview"
-                                            style={{
-                                                position: 'fixed',
-                                                top: y,
-                                                left: x,
-                                                backgroundColor: 'white',
-                                                border: '1px solid #ccc',
-                                                padding: '10px',
-                                                boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
-                                            }}
-                                        >
-                                            <iframe
-                                                src={recipe.link}
-                                                title={recipe.title}
-                                                style={{ width: '500px', height: '500px', border: 'none' }}
-                                                sandbox="allow-same-origin allow-scripts"
-                                            ></iframe>
-                                        </div>
-                                    )}
-                                </td>
-                                <td>{recipe.calories}</td>
-                                <td>{recipe.dietLabels || 'N/A'}</td>
-                                <td>
-                                    <button
-                                        className="heart-button"
-                                        onClick={() => toggleRecipe(recipe)}
-                                    >
-                                        {savedRecipes.some((r) => r.title === recipe.title)
-                                            ? '❤️'
-                                            : '🩷'}
-                                    </button>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+                    ))}
+                </tbody>
+            </table>
+            
             ) : (
                 <p>No recipes available. Try generating some.</p>
             )}
