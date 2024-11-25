@@ -22,7 +22,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 
 # Expose the port that the Flask app runs on
-EXPOSE 5000
+EXPOSE 8080
 
 # Start the Flask application
-CMD ["sh", "-c", "python database/query_groceru.py && flask run --host=0.0.0.0"]
+CMD ["sh", "-c", "python database/query_groceru.py && flask run --host=0.0.0.0 --port=8080"]

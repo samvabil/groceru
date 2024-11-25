@@ -1,4 +1,4 @@
-const BACK_URL = 'http://localhost:5001/';
+const BACK_URL = 'http://localhost:8080/';
 const FRONT_URL = 'http://localhost:3000/';
 
 // Fetch groceries from inventory (GET request)
