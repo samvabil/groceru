@@ -67,6 +67,7 @@ const RecipeBot = () => {
         }
     };
 
+    
     const handleSaveClick = async (index) => {
         if (!recipes[index]) {
             console.error('Recipe not found at index:', index);
@@ -75,7 +76,7 @@ const RecipeBot = () => {
 
         const result = await toggleSaveRecipe(index, recipes);
         if (result.success) {
-            setSavedRecipes((prev) => ({ ...prev, [index]: true }));
+            setFavoriteRecipes((prev) => ({ ...prev, [index]: true }));
             setResponseMessage(result.message || 'Recipe saved successfully!');
         } else {
             setResponseMessage(result.message || 'Failed to save the recipe.');
