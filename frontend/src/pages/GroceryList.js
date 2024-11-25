@@ -94,6 +94,23 @@ const GroceryList = () => {
         setIsModalOpen(!isModalOpen);
     };
 
+    const handleEditItem = (item_id) => {
+        setEditingItemId(item_id);
+        const itemToEdit = groceryItems.find(item => item.item_id === item_id);
+        if (itemToEdit) {
+          setEditedItem({
+            item_name: itemToEdit.item_name,
+            category: itemToEdit.category,
+            quantity: itemToEdit.quantity,
+            item_state: itemToEdit.item_state,
+            location: itemToEdit.location
+          });
+        } else {
+          console.error('Error: Item not found');
+          setErrorWithTimer('❌ Error: Item not found. ❌');
+        }
+    };
+    
     const handleSaveEditedItem = async () => {
         const { item_name, category, quantity, location } = editedItem;
     
@@ -151,11 +168,6 @@ const GroceryList = () => {
           [field]: field === 'quantity' ? (value < 0 ? 0 : parseInt(value, 10)) : value
         }));
     };
-
-    const toggleModal = () => {
-        setIsModalOpen(!isModalOpen);
-    };
-
 
     const handleCheckboxChange = (item_id) => {
         setGroceryItems(prevItems =>
@@ -427,13 +439,6 @@ const GroceryList = () => {
                     </button>
                 </div>
             )}
-
-            {isFormVisible && <GroceryForm onSubmit={handleFormSubmit} />}
-
-            <button onClick={() => setIsFormVisible(!isFormVisible)} className="button">
-                {isFormVisible ? 'Hide Form' : 'Add Item'}
-                <img src="/images/plussign.png" alt="Add Icon" className="add-icon" />
-            </button>
         </div>
     );
 };
