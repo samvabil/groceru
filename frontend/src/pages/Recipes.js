@@ -224,7 +224,6 @@ const Recipes = () => {
                 const missing = calculateMissingIngredients(recipeIngredients, inventoryItems); // Get missing ingredients
                 setMissingIngredients(missing);
                 setShowMissingIngredientsForm(true);
-
                 // Display missing ingredients
                 if (missing.length > 0) {
                     alert(
@@ -238,12 +237,9 @@ const Recipes = () => {
             }
         };
 
-        const handleAddToGroceryList = (ingredients) => {
-            ingredients.forEach((ingredient) => {
-                addToGroceryList({ name: ingredient.name, quantity: ingredient.quantity });
-            });
-            setShowMissingIngredientsForm(false); // Close the form after adding ingredients
-            alert('Ingredients added to grocery list!');
+        const handleAddToGroceryList = (updatedIngredients) => {
+            console.log("Added ingredients to grocery list:", updatedIngredients);
+            setShowMissingIngredientsForm(false); // Close the form after submission
         };
 
         return (
@@ -269,11 +265,11 @@ const Recipes = () => {
                     <p>No favorite recipes yet!</p>
                 )}
                 {showMissingIngredientsForm && (
-                <MissingIngredients // Conditionally render the MissingIngredients form
-                    missingIngredients={missingIngredients}
-                    onSubmit={handleAddToGroceryList} // Pass handler to submit the missing ingredients
-                />
-            )}
+                    <MissingIngredients
+                        missingIngredients={missingIngredients}
+                        onSubmit={handleAddToGroceryList}
+                    />
+                )}
             </div>
         );
     };
