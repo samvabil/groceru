@@ -8,6 +8,7 @@ import {
 } from '/src/api/recipe-API-calls';
 import {getInventoryItems} from  '/src/api/grocery-API-calls';
 import RecipeBot from './RecipeBot'; // Import RecipeBot component
+import MissingIngredients from './MissingIngredients';
 
 const Recipes = () => {
     const [firstName, setFirstName] = useState('');
@@ -17,6 +18,8 @@ const Recipes = () => {
     const [favoritedRecipes, setFavoritedRecipes] = useState([]);
     const [hoveredLink, setHoveredLink] = useState(null);
     const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+    const [missingIngredients, setMissingIngredients] = useState([]);
+    const [showMissingIngredientsForm, setShowMissingIngredientsForm] = useState(false); // Add state to control form visibility
     const BACK_URL = 'http://localhost:5001/';
 
     // Fetch user's first name
@@ -219,6 +222,8 @@ const Recipes = () => {
             try {
                 const recipeIngredients = await fetchIngredients(title); // Fetch ingredients for the recipe
                 const missing = calculateMissingIngredients(recipeIngredients, inventoryItems); // Get missing ingredients
+                setMissingIngredients(missing);
+                setShowMissingIngredientsForm(true);
 
                 // Display missing ingredients
                 if (missing.length > 0) {
@@ -231,6 +236,14 @@ const Recipes = () => {
             } catch (error) {
                 alert(`Error fetching ingredients for "${title}": ${error.message}`);
             }
+        };
+
+        const handleAddToGroceryList = (ingredients) => {
+            ingredients.forEach((ingredient) => {
+                addToGroceryList({ name: ingredient.name, quantity: ingredient.quantity });
+            });
+            setShowMissingIngredientsForm(false); // Close the form after adding ingredients
+            alert('Ingredients added to grocery list!');
         };
 
         return (
@@ -255,6 +268,12 @@ const Recipes = () => {
                 ) : (
                     <p>No favorite recipes yet!</p>
                 )}
+                {showMissingIngredientsForm && (
+                <MissingIngredients // Conditionally render the MissingIngredients form
+                    missingIngredients={missingIngredients}
+                    onSubmit={handleAddToGroceryList} // Pass handler to submit the missing ingredients
+                />
+            )}
             </div>
         );
     };
