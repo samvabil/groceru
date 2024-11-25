@@ -294,10 +294,90 @@ const Recipes = () => {
                     </tbody>
                 </table>
             ) : (
-                <p>No recipes available. Try generating some.</p>
+                <p>No recipes available. Try generating some ✨</p>
             )}
-            <SavedRecipesSidebar savedRecipes={savedRecipes} />
-            <FavoriteRecipesSidebar favoritedRecipes={favoritedRecipes} />
+
+<h2>Saved Recipes 🥘:</h2>
+            {savedRecipes.length > 0 ? (
+                <table className="fern-color-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Image</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {savedRecipes.map((recipe, index) => (
+                            <tr key={index}>
+                                <td>
+                                    <a href={recipe.link} target="_blank" rel="noopener noreferrer">
+                                        {recipe.title}
+                                    </a>
+                                </td>
+                                <td>
+                                    {recipe.image ? (
+                                        <img
+                                            src={recipe.image}
+                                            alt={recipe.title}
+                                            style={{
+                                                width: '100px',
+                                                height: '100px',
+                                                objectFit: 'cover',
+                                                borderRadius: '8px',
+                                            }}
+                                        />
+                                    ) : (
+                                        <p>No Image Available</p>
+                                    )}
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            ) : (
+                <p>No saved recipes yet!</p>
+            )}
+
+            <h2>Favorite Recipes ❤️:</h2>
+            {favoritedRecipes.length > 0 ? (
+                <table className="fern-color-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Image</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {favoritedRecipes.map((recipe, index) => (
+                            <tr key={index}>
+                                <td>
+                                    <a href={recipe.link} target="_blank" rel="noopener noreferrer">
+                                        {recipe.title}
+                                    </a>
+                                </td>
+                                <td>
+                                    {recipe.image ? (
+                                        <img
+                                            src={recipe.image}
+                                            alt={recipe.title}
+                                            style={{
+                                                width: '100px',
+                                                height: '100px',
+                                                objectFit: 'cover',
+                                                borderRadius: '8px',
+                                            }}
+                                        />
+                                    ) : (
+                                        <p>No Image Available</p>
+                                    )}
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            ) : (
+                <p>No favorite recipes yet!</p>
+            )}
         </div>
     );
 };
