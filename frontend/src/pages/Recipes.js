@@ -133,7 +133,7 @@ const Recipes = () => {
         }
     };
 
-    const toggleRecipe = async (recipe) => {
+        const toggleRecipe = async (recipe) => {
         try {
             if (savedRecipes.some((r) => r.title === recipe.title)) {
                 // Recipe is already saved, remove it
