@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     fetchRecipesFromBackend,
     toggleSaveRecipe,
     toggleFavoriteRecipe,
-    saveRecipe,
+    handleOptimisticSaveUpdate,
+    handleRevertSaveUpdate,
+    handleOptimisticFavoriteUpdate,
+    handleRevertFavoriteUpdate,
 } from '/src/api/recipe-API-calls';
 
 
@@ -93,34 +96,77 @@ const RecipeBot = () => {
         }
     };
 
-    
     const handleSaveClick = async (index) => {
-        if (!recipes[index]) {
-            console.error('Recipe not found at index:', index);
+        const recipe = recipes[index];
+
+        if (!recipe) {
+            console.error("Recipe not found at index:", index);
             return;
         }
 
-        const result = await toggleSaveRecipe(index, recipes);
-        if (result.success) {
-            setFavoriteRecipes((prev) => ({ ...prev, [index]: true }));
-            setResponseMessage(result.message || 'Recipe saved successfully!');
-        } else {
-            setResponseMessage(result.message || 'Failed to save the recipe.');
+        // Optimistically update the UI
+        setSavedRecipes((prev) => ({
+            ...prev,
+            [recipe.title]: { ...recipe, saved: true },
+        }));
+
+        // No need to wait for the API response to update the UI
+        try {
+            const response = await toggleSaveRecipe(index, recipes);
+            console.log("Recipe save response:", response);
+            if (!response.success) {
+                // Revert the optimistic update if API call fails
+                setSavedRecipes((prev) => {
+                    const updated = { ...prev };
+                    delete updated[recipe.title];
+                    return updated;
+                });
+            }
+        } catch (error) {
+            console.error("Error saving recipe:", error);
+            // Revert the optimistic update if an error occurs
+            setSavedRecipes((prev) => {
+                const updated = { ...prev };
+                delete updated[recipe.title];
+                return updated;
+            });
         }
     };
 
     const handleFavoriteClick = async (index) => {
-        if (!recipes[index]) {
-            console.error('Recipe not found at index:', index);
+        const recipe = recipes[index];
+
+        if (!recipe) {
+            console.error("Recipe not found at index:", index);
             return;
         }
 
-        const result = await toggleFavoriteRecipe(index, recipes);
-        if (result.success) {
-            setFavoriteRecipes((prev) => ({ ...prev, [index]: true }));
-            setResponseMessage(result.message || 'Recipe favorited successfully!');
-        } else {
-            setResponseMessage(result.message || 'Failed to favorite the recipe.');
+        // Optimistically update the UI
+        setFavoriteRecipes((prev) => ({
+            ...prev,
+            [recipe.title]: { ...recipe, favorited: true },
+        }));
+
+        // No need to wait for the API response to update the UI
+        try {
+            const response = await toggleFavoriteRecipe(index, recipes);
+            console.log("Recipe favorite response:", response);
+            if (!response.success) {
+                // Revert the optimistic update if API call fails
+                setFavoriteRecipes((prev) => {
+                    const updated = { ...prev };
+                    delete updated[recipe.title];
+                    return updated;
+                });
+            }
+        } catch (error) {
+            console.error("Error favoriting recipe:", error);
+            // Revert the optimistic update if an error occurs
+            setFavoriteRecipes((prev) => {
+                const updated = { ...prev };
+                delete updated[recipe.title];
+                return updated;
+            });
         }
     };
 
@@ -135,6 +181,11 @@ const RecipeBot = () => {
         display: 'inline-block',
         transition: 'background-color 0.3s',
     });
+
+    useEffect(() => {
+        console.log('Saved Recipes Updated:', savedRecipes);
+        console.log('Favorite Recipes Updated:', favoriteRecipes);
+    }, [savedRecipes, favoriteRecipes]);
 
     return (
         <div className="chatbot-container">
@@ -264,6 +315,38 @@ const RecipeBot = () => {
                             </ul>
                         </>
                     )}
+                </div>
+            )}
+
+            {chatStep === 4 && <p>See you soon!</p>}
+
+            <h3>Response:</h3>
+            <p>{responseMessage}</p>
+
+            {recipes.length > 0 && (
+                <div>
+                    <h3>Recipes:</h3>
+                    <ul>
+                        {recipes.map((recipe, index) => (
+                            <li key={index}>
+                                <a href={recipe.link} target="_blank" rel="noopener noreferrer">
+                                    {recipe.title} - {Math.round(recipe.calories)} calories
+                                </a>
+                                <span
+                                    style={{ marginLeft: '10px', cursor: 'pointer' }}
+                                    onClick={() => handleSaveClick(index)}
+                                >
+                                    {savedRecipes[recipe.title] ? 'Saved' : 'Save'}
+                                </span>
+                                <span
+                                    style={{ marginLeft: '10px', cursor: 'pointer' }}
+                                    onClick={() => handleFavoriteClick(index)}
+                                >
+                                    {favoriteRecipes[recipe.title] ? 'Favorited' : 'Favorite'}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
                 </div>
             )}
         </div>

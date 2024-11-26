@@ -358,6 +358,7 @@ const Recipes = () => {
             <SavedRecipesSidebar savedRecipes={savedRecipes} />
             <FavoriteRecipesSidebar favoritedRecipes={favoritedRecipes} />
         </div>
+        
     );
 };
 

@@ -177,83 +177,128 @@ export const handleDeleteRecipe = async (title) => {
 };
 
 
-export const toggleSaveRecipe = async (index, recipes) => {
+export const toggleSaveRecipe = async (index, recipes, onOptimisticUpdate, onRevertUpdate) => {
     const recipe = recipes[index]; // Get the recipe to save/un-save
 
+    // Validate the recipe data
     if (!recipe || !recipe.title || !recipe.link) {
         console.error("Invalid recipe data for saving.");
         return { success: false, message: "Invalid recipe data." };
     }
 
+    console.debug("Starting toggleSaveRecipe for:", recipe);
+
+    // Perform an optimistic UI update
+    if (onOptimisticUpdate) {
+        console.debug("Triggering optimistic update for recipe:", recipe);
+        onOptimisticUpdate(recipe);
+    } else {
+        console.warn("No onOptimisticUpdate provided. Skipping optimistic UI update.");
+    }
+
     try {
-        // Call saveRecipe to save the recipe
+        console.debug("Sending recipe to saveRecipe API:", recipe);
+
+        // Call the API to save the recipe
         const response = await saveRecipe(recipe);
 
         if (response) {
-            console.log("Recipe saved successfully:", response);
+            console.debug("Recipe saved successfully:", response);
             return { success: true, message: "Recipe saved successfully.", data: response };
         } else {
-            console.error("Failed to save the recipe.");
+            console.warn("API save failed. Reverting optimistic update.");
+
+            // Revert the optimistic update
+            if (onRevertUpdate) {
+                onRevertUpdate(recipe);
+            } else {
+                console.warn("No onRevertUpdate provided. Cannot revert UI update.");
+            }
+
             return { success: false, message: "Failed to save the recipe." };
         }
     } catch (error) {
-        console.error("Error in toggleSaveRecipe:", error);
+        console.error("Error occurred during toggleSaveRecipe operation:", error);
+
+        // Revert the optimistic update on error
+        if (onRevertUpdate) {
+            onRevertUpdate(recipe);
+        } else {
+            console.warn("No onRevertUpdate provided. Cannot revert UI update.");
+        }
+
         return { success: false, message: "An error occurred while saving the recipe." };
     }
 };
 
-export const toggleFavoriteRecipe = async (index, recipes) => {
-    const recipe = recipes[index]; // Get the recipe to save/un-save
 
+
+export const toggleFavoriteRecipe = async (index, recipes, onOptimisticUpdate, onRevertUpdate) => {
+    const recipe = recipes[index]; // Get the recipe to favorite/unfavorite
+
+    // Validate the recipe data
     if (!recipe || !recipe.title || !recipe.link) {
-        console.error("Invalid recipe data for saving.");
+        console.error("Invalid recipe data for favoriting.");
         return { success: false, message: "Invalid recipe data." };
     }
 
-    // Add or update the Flag property
+    console.debug("Starting toggleFavoriteRecipe for:", recipe);
+
+    // Add or update the Flag property for favorites
     const updatedRecipe = {
         ...recipe,
         Flag: 1, // Set Flag to 1 for favorite recipes
     };
 
+    // Perform an optimistic UI update
+    if (onOptimisticUpdate) {
+        console.debug("Triggering optimistic update for favorite:", updatedRecipe);
+        onOptimisticUpdate(updatedRecipe);
+    } else {
+        console.warn("No onOptimisticUpdate provided. Skipping optimistic UI update.");
+    }
+
     try {
-        // Call saveRecipe to save the recipe
+        console.debug("Sending recipe to saveRecipe API for favorite:", updatedRecipe);
+
+        // Call the API to save the recipe as a favorite
         const response = await saveRecipe(updatedRecipe);
 
         if (response) {
-            console.log("Recipe favorited successfully:", response);
+            console.debug("Recipe favorited successfully:", response);
             return { success: true, message: "Recipe favorited successfully.", data: response };
         } else {
-            console.error("Failed to favorite the recipe.");
+            console.warn("API favorite failed. Reverting optimistic update.");
+
+            // Revert the optimistic update
+            if (onRevertUpdate) {
+                onRevertUpdate(recipe);
+            } else {
+                console.warn("No onRevertUpdate provided. Cannot revert UI update.");
+            }
+
             return { success: false, message: "Failed to favorite the recipe." };
         }
     } catch (error) {
         console.error("Error in toggleFavoriteRecipe:", error);
+
+        // Revert the optimistic update on error
+        if (onRevertUpdate) {
+            onRevertUpdate(recipe);
+        } else {
+            console.warn("No onRevertUpdate provided. Cannot revert UI update.");
+        }
+
         return { success: false, message: "An error occurred while favoriting the recipe." };
     }
 };
 
 
-const fetchFavoritedRecipes = async () => {
-    const token = localStorage.getItem('token');
-    try {
-        const response = await fetch(`${BACK_URL}recipe_items1`, {
-            method: 'GET',
-            credentials: 'include',
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json',
-            },
-        });
 
-        if (!response.ok) throw new Error('Failed to fetch favorited recipes');
 
-        const data = await response.json();
-        setFavoritedRecipes(data || []);
-    } catch (error) {
-        console.error('Error fetching favorited recipes:', error);
-    }
-};
+
+
+
 export const fetchIngredients = async (title) => {
     try {
       // Call the backend's /fetch_ingredients endpoint
@@ -319,4 +364,38 @@ export const missingIngredients = (recipeIngredients, inventoryItems) => {
     );
 
     return missing;
+};
+
+
+
+
+export const handleOptimisticSaveUpdate = (recipe) => {
+    setSavedRecipes((prev) => ({
+        ...prev,
+        [recipe.title]: recipe, // Optimistically add recipe to saved
+    }));
+};
+
+export const handleRevertSaveUpdate = (recipe) => {
+    setSavedRecipes((prev) => {
+        const updated = { ...prev };
+        delete updated[recipe.title]; // Remove recipe on failure
+        return updated;
+    });
+};
+
+
+export const handleOptimisticFavoriteUpdate = (recipe) => {
+    setFavoriteRecipes((prev) => ({
+        ...prev,
+        [recipe.title]: recipe, // Optimistically add recipe to favorites
+    }));
+};
+
+export const handleRevertFavoriteUpdate = (recipe) => {
+    setFavoriteRecipes((prev) => {
+        const updated = { ...prev };
+        delete updated[recipe.title]; // Remove recipe on failure
+        return updated;
+    });
 };
