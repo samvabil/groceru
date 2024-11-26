@@ -3,7 +3,7 @@ import {
     sendMealsToBackend,
     fetchSavedRecipesData,
     deleteRecipeItem,
-    getIngredientsByTitle,
+    getIngredientsByTitle, // Ensure this remains included
     fetchIngredients,
 } from '/src/api/recipe-API-calls';
 import { getInventoryItems } from '/src/api/grocery-API-calls';
@@ -77,23 +77,19 @@ const Recipes = () => {
             console.error('Error fetching inventory items:', error);
         }
     };
-    
+
     const calculateMissingIngredients = (recipeIngredients, inventoryItems) => {
-        // Ensure all inventory items are strings
         const sanitizedInventoryItems = inventoryItems
-            .filter(item => typeof item === 'string') // Filter out non-string items
-            .map(item => item.toLowerCase().trim());  // Convert to lowercase and trim spaces
-    
+            .filter(item => typeof item === 'string')
+            .map(item => item.toLowerCase().trim());
         const inventorySet = new Set(sanitizedInventoryItems);
-    
         return recipeIngredients.filter(
             ingredient =>
-                typeof ingredient === 'string' && // Ensure the ingredient is a string
+                typeof ingredient === 'string' &&
                 !inventorySet.has(ingredient.toLowerCase().trim())
         );
     };
-    
-    // Generate recipes
+
     const handleGenerateRecipes = async () => {
         if (!Array.isArray(inventoryItems) || inventoryItems.length === 0) {
             console.error('Inventory items are empty or not an array.');
@@ -102,12 +98,12 @@ const Recipes = () => {
         try {
             const backendResponse = await sendMealsToBackend(inventoryItems);
             if (backendResponse.recipes) {
-                const formattedRecipes = backendResponse.recipes.map((recipe) => ({
+                const formattedRecipes = backendResponse.recipes.map(recipe => ({
                     title: recipe.title,
                     link: recipe.link,
                     calories: recipe.calories,
                     dietLabels: recipe.dietLabels?.join(', ') || null,
-                    image: recipe.image, // Include the image
+                    image: recipe.image,
                 }));
                 setRecipes(formattedRecipes);
             }
@@ -116,13 +112,25 @@ const Recipes = () => {
         }
     };
 
-    const toggleRecipe = async (recipe) => {
+
+    const handleCookNow = async title => {
         try {
-            if (savedRecipes.some((r) => r.title === recipe.title)) {
-                // Recipe is already saved, remove it
+            const recipeIngredients = await fetchIngredients(title);
+            const missing = calculateMissingIngredients(recipeIngredients, inventoryItems);
+            if (missing.length > 0) {
+                alert(`Missing Ingredients for "${title}":\n${missing.join('\n')}`);
+            } else {
+                alert(`You have all the ingredients for "${title}"! 🎉`);
+            }
+        } catch (error) {
+            alert(`Error fetching ingredients for "${title}": ${error.message}`);
+        }
+    };
+    const toggleRecipe = async recipe => {
+        try {
+            if (savedRecipes.some(r => r.title === recipe.title)) {
                 await deleteRecipe(recipe.title);
             } else {
-                // Recipe is not saved, add it
                 await handleSaveRecipe(recipe);
             }
         } catch (error) {
@@ -130,8 +138,7 @@ const Recipes = () => {
         }
     };
 
-    const handleSaveRecipe = async (recipe) => {
-        console.log('Saving recipe:', recipe);
+    const handleSaveRecipe = async recipe => {
         try {
             const response = await fetch(`${BACK_URL}recipe_items`, {
                 method: 'POST',
@@ -144,13 +151,13 @@ const Recipes = () => {
             });
             if (!response.ok) throw new Error('Failed to save recipe');
             const savedRecipe = await response.json();
-            setSavedRecipes((prev) => [...prev, savedRecipe]);
+            setSavedRecipes(prev => [...prev, savedRecipe]);
         } catch (error) {
             console.error('Error saving recipe:', error);
         }
     };
 
-    const deleteRecipe = async (recipeTitle) => {
+    const deleteRecipe = async recipeTitle => {
         try {
             const response = await fetch(`${BACK_URL}recipe_items`, {
                 method: 'DELETE',
@@ -162,74 +169,10 @@ const Recipes = () => {
                 body: JSON.stringify({ title: recipeTitle }),
             });
             if (!response.ok) throw new Error('Failed to delete recipe');
-            setSavedRecipes((prev) => prev.filter((recipe) => recipe.title !== recipeTitle));
+            setSavedRecipes(prev => prev.filter(recipe => recipe.title !== recipeTitle));
         } catch (error) {
             console.error('Error deleting recipe:', error);
         }
-    };
-
-    const SavedRecipesSidebar = ({ savedRecipes }) => (
-        <div className="saved-recipes-sidebar">
-            <h2>Saved Recipes 🥘</h2>
-            {savedRecipes.length > 0 ? (
-                <ul>
-                    {savedRecipes.map((recipe, index) => (
-                        <li key={index}>
-                            <a href={recipe.link} target="_blank" rel="noopener noreferrer">
-                                {recipe.title}
-                            </a>
-                        </li>
-                    ))}
-                </ul>
-            ) : (
-                <p>No saved recipes yet!</p>
-            )}
-        </div>
-    );
-
-    const FavoriteRecipesSidebar = ({ favoritedRecipes }) => {
-        const handleCookNow = async (title) => {
-            try {
-                const recipeIngredients = await fetchIngredients(title); // Fetch ingredients for the recipe
-                const missing = calculateMissingIngredients(recipeIngredients, inventoryItems); // Get missing ingredients
-
-                // Display missing ingredients
-                if (missing.length > 0) {
-                    alert(
-                        `Missing Ingredients for "${title}":\n${missing.join('\n')}`
-                    );
-                } else {
-                    alert(`You have all the ingredients for "${title}"! 🎉`);
-                }
-            } catch (error) {
-                alert(`Error fetching ingredients for "${title}": ${error.message}`);
-            }
-        };
-
-        return (
-            <div className="favorite-recipes-sidebar">
-                <h2>Favorite Recipes ❤️</h2>
-                {favoritedRecipes.length > 0 ? (
-                    <ul>
-                        {favoritedRecipes.map((recipe, index) => (
-                            <li key={index}>
-                                <a href={recipe.link} target="_blank" rel="noopener noreferrer">
-                                    {recipe.title}
-                                </a>
-                                <button
-                                    className="cook-now-button"
-                                    onClick={() => handleCookNow(recipe.title)}
-                                >
-                                    Cook Now
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
-                ) : (
-                    <p>No favorite recipes yet!</p>
-                )}
-            </div>
-        );
     };
 
     return (
@@ -239,6 +182,7 @@ const Recipes = () => {
             <button className="fern-color-button" onClick={handleGenerateRecipes}>
                 Generate Recipes
             </button>
+
             <h2>Recipes:</h2>
             {recipes.length > 0 ? (
                 <table className="fern-color-table">
@@ -255,11 +199,7 @@ const Recipes = () => {
                         {recipes.map((recipe, index) => (
                             <tr key={index}>
                                 <td>
-                                    <a
-                                        href={recipe.link}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
+                                    <a href={recipe.link} target="_blank" rel="noopener noreferrer">
                                         {recipe.title}
                                     </a>
                                 </td>
@@ -286,7 +226,9 @@ const Recipes = () => {
                                         className="heart-button"
                                         onClick={() => toggleRecipe(recipe)}
                                     >
-                                        {savedRecipes.some((r) => r.title === recipe.title) ? '❤️' : '🩷'}
+                                        {savedRecipes.some(r => r.title === recipe.title)
+                                            ? '❤️'
+                                            : '🩷'}
                                     </button>
                                 </td>
                             </tr>
@@ -297,7 +239,7 @@ const Recipes = () => {
                 <p>No recipes available. Try generating some ✨</p>
             )}
 
-<h2>Saved Recipes 🥘:</h2>
+            <h2>Saved Recipes 🥘:</h2>
             {savedRecipes.length > 0 ? (
                 <table className="fern-color-table">
                     <thead>
@@ -345,6 +287,7 @@ const Recipes = () => {
                         <tr>
                             <th>Title</th>
                             <th>Image</th>
+                            <th>Cook Now</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -370,6 +313,14 @@ const Recipes = () => {
                                     ) : (
                                         <p>No Image Available</p>
                                     )}
+                                </td>
+                                <td>
+                                    <button
+                                        className="cook-now-button"
+                                        onClick={() => handleCookNow(recipe.title)}
+                                    >
+                                        Cook Now 👩‍🍳
+                                    </button>
                                 </td>
                             </tr>
                         ))}
