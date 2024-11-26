@@ -603,3 +603,32 @@ table tbody tr:hover {
 .grocery-form { 
     max-width: 60%;
 }
+/****************************** Recipe Bot Styling *******************************/
+
+.chatbot-container {
+    position: fixed;
+    top: 80px; /* Adjust this value to move the chatbot lower */
+    right: 20px; /* Keep it on the far right */
+    z-index: 1000; /* Ensure it appears on top of other elements */
+    width: 300px; /* Set a fixed width for consistency */
+    background-color: #fff; /* Optional: Give it a background */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Optional: Add shadow for better visibility */
+    border-radius: 8px; /* Optional: Rounded corners */
+    overflow: hidden; /* Ensure content stays inside */
+}
+
+.button-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+}
+
+/* Style for the scrollable modal inside the chatbot */
+.chatbot-container .scrollable-modal {
+    max-height: 500px; /* Limit height */
+    overflow-y: auto; /* Enable scrolling for content */
+    padding: 10px; /* Add padding for better spacing */
+}
+
+/*********************************************************************************/
