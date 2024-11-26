@@ -97,6 +97,19 @@ def receive_meals():
     except requests.exceptions.RequestException as e:
         logger.error("Error fetching recipes from Edamam API: %s", e)
         return create_error_response(500, "Error fetching recipes from Edamam API.")
+    
+# Save a recipe TO the database
+@recipes_bp.route('/recipes', methods=['POST'])
+@login_required
+def save_recipe():
+    user_id = session.get('user_id')
+    if not user_id:
+        return create_error_response(401, "Unauthorized access. User ID is missing!")
+    data = request.json
+    title = data.get('title')
+    link = data.get('link')
+    calories = data.get('calories',0)
+    diet_labels = ','.join(data.get('dietLabels',[]))
 
 @recipes_bp.route('/recipe_search', methods=['POST'])
 @login_required

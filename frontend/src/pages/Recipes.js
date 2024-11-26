@@ -119,6 +119,32 @@ const Recipes = () => {
             console.error('Error generating recipes:', error);
         }
     };
+    //save recipe to backend & update list 
+    const savedRecipe = async (recipe) => {
+        try {
+            await addRecipe(recipe);
+            setSavedRecipes([...savedRecipes, recipe]);
+        } catch (error) {
+            console.error('Error saving recipe:', error);
+        }
+    }
+    //verifying the recipe is saved
+    const isRecipeSaved = (recipeTitle) => {
+        return savedRecipes.some(savedRecipe => savedRecipe.title = recipeTitle);
+    }
+    //toggle saving a recipe
+    const toggleSaveRecipe = (recipe) => {
+        // Check if the recipe is already favorited
+        setFavoritedRecipes((prevFavorites) => {
+            if (prevFavorites.find(fav => fav.title === recipe.title)) {
+                // If it is, remove it from favorites
+                return prevFavorites.filter(fav => fav.title !== recipe.title);
+            } else {
+                // If it is not, add it to favorites
+                return [...prevFavorites, recipe];
+            }
+        });
+    }
 
     const toggleRecipe = async (recipe) => {
         try {
