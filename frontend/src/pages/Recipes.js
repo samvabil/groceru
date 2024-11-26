@@ -226,9 +226,7 @@ const Recipes = () => {
                 setShowMissingIngredientsForm(true);
                 // Display missing ingredients
                 if (missing.length > 0) {
-                    alert(
-                        `Missing Ingredients for "${title}":\n${missing.join('\n')}`
-                    );
+                    setShowMissingIngredientsForm(true); 
                 } else {
                     alert(`You have all the ingredients for "${title}"! 🎉`);
                 }

@@ -9,6 +9,7 @@ const MissingIngredient = ({ missingIngredients, onSubmit }) => {
             quantity: '',
             category: '', // Placeholder 
             location: '', // Placeholder 
+            selected: false, // Track whether the ingredient is selected
         }))
     );
 
@@ -18,6 +19,14 @@ const MissingIngredient = ({ missingIngredients, onSubmit }) => {
         setIngredientsWithQuantities(updatedIngredients);
     
         console.log("Updated Ingredients with Quantities after change:", updatedIngredients);
+    };
+
+    const handleCheckboxChange = (index) => {
+        const updatedIngredients = [...ingredientsWithQuantities];
+        updatedIngredients[index].selected = !updatedIngredients[index].selected;
+        setIngredientsWithQuantities(updatedIngredients);
+
+        console.log("Updated Ingredients with Checkbox Change:", updatedIngredients);
     };
 
     const handleSubmit = async (e) => {
@@ -83,11 +92,17 @@ const MissingIngredient = ({ missingIngredients, onSubmit }) => {
 
     return (
         <div className="missing-ingredient-form">
-            <h3>Missing Ingredients:</h3>
+            <h3>Looks like you're missing ingredients!:</h3>
+            <p className="subtext">Select the ingredients you need and we'll add them to your grocery list.</p> {/* Smaller text */}
             <form onSubmit={handleSubmit}>
                 {ingredientsWithQuantities.map((ingredient, index) => (
                     <div key={index} className="ingredient-row">
                         <label>
+                        <input
+                                type="checkbox"
+                                checked={ingredient.selected}
+                                onChange={() => handleCheckboxChange(index)}
+                        />
                             {ingredient.name}:
                             <input
                                 type="number"
@@ -98,6 +113,7 @@ const MissingIngredient = ({ missingIngredients, onSubmit }) => {
                                     handleQuantityChange(index, e.target.value);
                                 }}
                                 placeholder="Quantity"
+                                disabled={!ingredient.selected} // Disable quantity input if not selected
                             />
                         </label>
                     </div>
