@@ -6,7 +6,7 @@ services:
       dockerfile: Dockerfile
     platform: linux/amd64
     ports:
-      - "3000:80"  
+      - "8080:80"  
     networks:
       - app-network
     depends_on:
@@ -21,7 +21,7 @@ services:
       dockerfile: Dockerfile
     platform: linux/amd64
     ports:
-      - "8080:8080"  
+      - "3000:3080"  
     networks:
       - app-network
     environment:
