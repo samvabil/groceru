@@ -96,6 +96,7 @@ const RecipeBot = () => {
         }
     };
 
+    
     const handleSaveClick = async (index) => {
         const recipe = recipes[index];
 
