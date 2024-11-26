@@ -1,33 +1,49 @@
 const path = require('path');
-const HtmlWebpackPlugin = require('html-webpack-plugin'); // Ensure you have this if generating index.html
+const CopyWebpackPlugin = require('copy-webpack-plugin');
 
 module.exports = {
   entry: './src/index.js',
   output: {
-    path: path.resolve(__dirname, 'build'), // Ensure this path is correct
+    path: path.resolve(__dirname, 'build'),
     filename: 'bundle.js',
-    publicPath: '/', // Required for routing in React
+    publicPath: '/',
   },
-  mode: 'production',
   module: {
     rules: [
       {
-        test: /\.(js|jsx)$/, // Process JavaScript and JSX files
+        test: /\.js$/,
         exclude: /node_modules/,
-        use: 'babel-loader',
+        use: {
+          loader: 'babel-loader',
+        },
       },
       {
-        test: /\.(png|jpe?g|gif|svg|ico)$/, // Handle image files
+        test: /\.css$/,
+        use: ['style-loader', 'css-loader'],
+      },
+      {
+        test: /\.(png|jpg|jpeg|gif|svg)$/,
         type: 'asset/resource',
+        generator: {
+          filename: 'images/[name][ext]',
+        },
       },
     ],
   },
-  resolve: {
-    extensions: ['.js', '.jsx'], // Automatically resolve these extensions
-  },
   plugins: [
-    new HtmlWebpackPlugin({
-      template: './public/index.html', // Template for generating index.html
+    new CopyWebpackPlugin({
+      patterns: [
+        { from: 'public/index.html', to: 'index.html' },
+        { from: 'public/styles.css', to: 'styles.css' },
+        { from: 'public/images', to: 'images' },
+      ],
     }),
   ],
+  devServer: {
+    static: {
+      directory: path.join(__dirname, 'public'),
+    },
+    historyApiFallback: true,
+    port: 3000,
+  },
 };
