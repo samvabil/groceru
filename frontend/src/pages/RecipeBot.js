@@ -12,6 +12,7 @@ import {
 
 const RecipeBot = () => {
     const [diet, setDiet] = useState('');
+    const [chatStep, setChatStep] = useState(0); // Initialize chatStep
     const [allergies, setAllergies] = useState([]);
     const [calorieRange, setCalorieRange] = useState('');
     const [cuisineType, setCuisineType] = useState('');
