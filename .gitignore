@@ -4,7 +4,13 @@
 #     https://www.atlassian.com/git/tutorials/saving-changes/gitignore
 
 # new_groceru.db  
-.db
+*.db
+
+#environment variables
+.env
+
+new_groceru.db
+
 
 new_groceru.db
 
@@ -53,4 +59,3 @@ Thumbs.db
 *.flv
 *.mov
 *.wmv
-
