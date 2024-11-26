@@ -52,7 +52,7 @@ def receive_meals():
     item_query = ','.join(item['item_name'].strip() for item in items)
     logger.info("Constructed item query: %s", item_query)
 
-    # Construct the recipe URL without dietary restrictions
+    # Construct the recipe URL
     recipe_url = (
         f"https://api.edamam.com/search?q={item_query}"
         f"&app_id={EDAMAM_APP_ID}&app_key={EDAMAM_APP_KEY}"
@@ -72,16 +72,17 @@ def receive_meals():
             logger.info("No recipes found for the given criteria.")
             return create_error_response(404, "No recipes found with the specified criteria.")
 
-        # Format recipes for response, including calories and diet labels
+        # Format recipes for response, including images
         recipe_links = [
             {
                 "title": recipe['recipe']['label'],
                 "link": recipe['recipe']['url'],
                 "calories": recipe['recipe']['calories'],
-                "dietLabels": recipe['recipe']['dietLabels'] if recipe['recipe']['dietLabels'] else None  # Only include if not empty
-            } for recipe in recipes
+                "dietLabels": recipe['recipe']['dietLabels'] if recipe['recipe']['dietLabels'] else None,
+                "image": recipe['recipe']['image']  # Include image URL
+            }
+            for recipe in recipes
         ]
-
         # Remove dietLabels from response if None
         for recipe in recipe_links:
             if recipe['dietLabels'] is None:

@@ -4,10 +4,10 @@ import {
     fetchSavedRecipesData,
     deleteRecipeItem,
     getIngredientsByTitle,
-    fetchIngredients,  // Fetch ingredients by recipe title
+    fetchIngredients,
 } from '/src/api/recipe-API-calls';
-import {getInventoryItems} from  '/src/api/grocery-API-calls';
-import RecipeBot from './RecipeBot'; // Import RecipeBot component
+import { getInventoryItems } from '/src/api/grocery-API-calls';
+import RecipeBot from './RecipeBot';
 
 const Recipes = () => {
     const [firstName, setFirstName] = useState('');
@@ -15,8 +15,6 @@ const Recipes = () => {
     const [recipes, setRecipes] = useState([]);
     const [savedRecipes, setSavedRecipes] = useState([]);
     const [favoritedRecipes, setFavoritedRecipes] = useState([]);
-    const [hoveredLink, setHoveredLink] = useState(null);
-    const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
     const BACK_URL = 'http://localhost:5001/';
 
     // Fetch user's first name
@@ -79,7 +77,7 @@ const Recipes = () => {
             console.error('Error fetching inventory items:', error);
         }
     };
-
+    
     const calculateMissingIngredients = (recipeIngredients, inventoryItems) => {
         // Ensure all inventory items are strings
         const sanitizedInventoryItems = inventoryItems
@@ -109,6 +107,7 @@ const Recipes = () => {
                     link: recipe.link,
                     calories: recipe.calories,
                     dietLabels: recipe.dietLabels?.join(', ') || null,
+                    image: recipe.image, // Include the image
                 }));
                 setRecipes(formattedRecipes);
             }
@@ -168,32 +167,6 @@ const Recipes = () => {
             console.error('Error deleting recipe:', error);
         }
     };
-
-    const handleMouseEnter = (link, event) => {
-        setHoveredLink(link);
-        setMousePosition({ x: event.clientX, y: event.clientY });
-    };
-
-    const handleMouseLeave = () => {
-        setHoveredLink(null);
-    };
-
-    const getAdjustedPosition = () => {
-        const previewWidth = 500;
-        const previewHeight = 400;
-        const offset = 10;
-        let x = mousePosition.x + offset;
-        let y = mousePosition.y + offset;
-        if (x + previewWidth > window.innerWidth) {
-            x = window.innerWidth - previewWidth - offset;
-        }
-        if (y + previewHeight > window.innerHeight) {
-            y = window.innerHeight - previewHeight - offset;
-        }
-        return { x, y };
-    };
-
-    const { x, y } = getAdjustedPosition();
 
     const SavedRecipesSidebar = ({ savedRecipes }) => (
         <div className="saved-recipes-sidebar">
@@ -274,6 +247,7 @@ const Recipes = () => {
                             <th>Title</th>
                             <th>Calories</th>
                             <th>Diet Labels</th>
+                            <th>Image</th>
                             <th>Favorite Recipe</th>
                         </tr>
                     </thead>
@@ -285,43 +259,34 @@ const Recipes = () => {
                                         href={recipe.link}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        onMouseEnter={(e) => handleMouseEnter(recipe.link, e)}
-                                        onMouseLeave={handleMouseLeave}
                                     >
                                         {recipe.title}
                                     </a>
-                                    {hoveredLink === recipe.link && (
-                                        <div
-                                            className="hover-preview"
-                                            style={{
-                                                position: 'fixed',
-                                                top: y,
-                                                left: x,
-                                                backgroundColor: 'white',
-                                                border: '1px solid #ccc',
-                                                padding: '10px',
-                                                boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
-                                            }}
-                                        >
-                                            <iframe
-                                                src={recipe.link}
-                                                title={recipe.title}
-                                                style={{ width: '500px', height: '500px', border: 'none' }}
-                                                sandbox="allow-same-origin allow-scripts"
-                                            ></iframe>
-                                        </div>
-                                    )}
                                 </td>
                                 <td>{recipe.calories}</td>
                                 <td>{recipe.dietLabels || 'N/A'}</td>
+                                <td>
+                                    {recipe.image ? (
+                                        <img
+                                            src={recipe.image}
+                                            alt={recipe.title}
+                                            style={{
+                                                width: '100px',
+                                                height: '100px',
+                                                objectFit: 'cover',
+                                                borderRadius: '8px',
+                                            }}
+                                        />
+                                    ) : (
+                                        <p>No Image Available</p>
+                                    )}
+                                </td>
                                 <td>
                                     <button
                                         className="heart-button"
                                         onClick={() => toggleRecipe(recipe)}
                                     >
-                                        {savedRecipes.some((r) => r.title === recipe.title)
-                                            ? '❤️'
-                                            : '🩷'}
+                                        {savedRecipes.some((r) => r.title === recipe.title) ? '❤️' : '🩷'}
                                     </button>
                                 </td>
                             </tr>
@@ -329,10 +294,90 @@ const Recipes = () => {
                     </tbody>
                 </table>
             ) : (
-                <p>No recipes available. Try generating some.</p>
+                <p>No recipes available. Try generating some ✨</p>
             )}
-            <SavedRecipesSidebar savedRecipes={savedRecipes} />
-            <FavoriteRecipesSidebar favoritedRecipes={favoritedRecipes} />
+
+<h2>Saved Recipes 🥘:</h2>
+            {savedRecipes.length > 0 ? (
+                <table className="fern-color-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Image</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {savedRecipes.map((recipe, index) => (
+                            <tr key={index}>
+                                <td>
+                                    <a href={recipe.link} target="_blank" rel="noopener noreferrer">
+                                        {recipe.title}
+                                    </a>
+                                </td>
+                                <td>
+                                    {recipe.image ? (
+                                        <img
+                                            src={recipe.image}
+                                            alt={recipe.title}
+                                            style={{
+                                                width: '100px',
+                                                height: '100px',
+                                                objectFit: 'cover',
+                                                borderRadius: '8px',
+                                            }}
+                                        />
+                                    ) : (
+                                        <p>No Image Available</p>
+                                    )}
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            ) : (
+                <p>No saved recipes yet!</p>
+            )}
+
+            <h2>Favorite Recipes ❤️:</h2>
+            {favoritedRecipes.length > 0 ? (
+                <table className="fern-color-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Image</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {favoritedRecipes.map((recipe, index) => (
+                            <tr key={index}>
+                                <td>
+                                    <a href={recipe.link} target="_blank" rel="noopener noreferrer">
+                                        {recipe.title}
+                                    </a>
+                                </td>
+                                <td>
+                                    {recipe.image ? (
+                                        <img
+                                            src={recipe.image}
+                                            alt={recipe.title}
+                                            style={{
+                                                width: '100px',
+                                                height: '100px',
+                                                objectFit: 'cover',
+                                                borderRadius: '8px',
+                                            }}
+                                        />
+                                    ) : (
+                                        <p>No Image Available</p>
+                                    )}
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            ) : (
+                <p>No favorite recipes yet!</p>
+            )}
         </div>
     );
 };
