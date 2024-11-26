@@ -94,66 +94,76 @@ const setErrorWithTimer = (message, duration = 3000) => {
   
   const handleAddItem = async () => {
     const { item_name, quantity, location } = newItem;
-  
-    // Validate required fields
+
+    // Specific validation for required fields
     if (!item_name) {
-      setErrorWithTimer('❌ Item Name is required.');
-      return;
+        setErrorWithTimer('❌ Item Name is required.');
+        return;
     }
-    if (quantity === '' || quantity <= 0) {
-      setErrorWithTimer('❌ Quantity must be a non-negative number and over 0.');
-      return;
+
+    if (quantity === '') {
+        setErrorWithTimer('❌ Quantity is required.');
+        return;
     }
-    if (!location) {
-      setErrorWithTimer('❌ Location is required.');
-      return;
+
+    if (quantity <= 0) {
+        setErrorWithTimer('❌ Quantity must be a non-negative number and over 0.');
+        return;
     }
-  
-    try {
-      // Handle updated location logic if needed
-      const resolvedLocation = await locateItem(item_name);
-  
-      // Check if the item already exists in the inventory
-      const existingItem = groceryItems.find(
+
+    // Check if the item already exists in the inventory
+    const existingItem = groceryItems.find(
         (item) =>
-          item.item_name.toLowerCase() === item_name.toLowerCase() &&
-          item.location.toLowerCase() === resolvedLocation.toLowerCase()
-      );
-  
-      if (existingItem) {
+            item.item_name.toLowerCase() === item_name.toLowerCase() &&
+            item.location === location
+    );
+
+    if (existingItem) {
         // Increment the quantity of the existing item
         const updatedQuantity = parseInt(existingItem.quantity, 10) + parseInt(quantity, 10);
         const updatedItem = { ...existingItem, quantity: updatedQuantity };
-  
-        // Update the item in the backend and local state
-        await updateGroceryItem(existingItem.item_id, updatedItem);
-        setGroceryItems((prevItems) =>
-          prevItems.map((item) =>
-            item.item_id === existingItem.item_id ? updatedItem : item
-          )
-        );
-  
-        setNewItem({ item_name: '', category: '', quantity: '', item_state: 'High', location: 'Pantry' });
-        setShowAddRow(false);
-        setErrorWithTimer('✅ Quantity updated successfully! ✅');
+
+        try {
+            // Update the existing item in the backend
+            await updateGroceryItem(existingItem.item_id, updatedItem);
+
+            // Update the item in the local state
+            setGroceryItems((prevItems) =>
+                prevItems.map((item) =>
+                    item.item_id === existingItem.item_id ? updatedItem : item
+                )
+            );
+
+            // Reset the new item input fields
+            setNewItem({ item_name: '', category: '', quantity: '', item_state: 'High', location: 'Pantry' });
+            setErrorWithTimer('✅ Quantity updated successfully! ✅');
+        } catch (error) {
+            console.error('Error updating item quantity:', error);
+            setErrorWithTimer('❌ Oops! Something went wrong while updating the item. ❌');
+        }
         return;
-      }
-  
-      // Add new item
-      const category = await categorizeItem(item_name);
-      const newItemWithCategoryAndLocation = { ...newItem, category, location: resolvedLocation };
-      const addedItem = await addGroceryItem(newItemWithCategoryAndLocation, false);
-  
-      setGroceryItems([...groceryItems, addedItem]);
-      setNewItem({ item_name: '', category: '', quantity: '', item_state: 'High', location: 'Pantry' });
-      setShowAddRow(false);
-      setErrorWithTimer('✅ Item added successfully! ✅');
-    } catch (error) {
-      console.error('Error adding item:', error);
-      setErrorWithTimer('❌ Oops! Something went wrong while adding the item. ❌');
     }
-  };
-  
+
+    try {
+        // Categorize and locate the item
+        const category = await categorizeItem(item_name);
+        const location = await locateItem(item_name);
+
+        // Add the new item to the inventory
+        const newItemWithCategoryandLocation = { ...newItem, category, location };
+        const addedItem = await addGroceryItem(newItemWithCategoryandLocation, false);
+
+        // Update the state to include the newly added item
+        setGroceryItems([...groceryItems, addedItem]);
+
+        // Reset the new item input fields
+        setNewItem({ item_name: '', category: '', quantity: '', item_state: 'High', location: '' });
+        setErrorWithTimer('✅ Item added successfully! ✅');
+    } catch (error) {
+        console.error('Error adding item:', error);
+        setErrorWithTimer('❌ Oops! Something went wrong while adding the item. ❌');
+    }
+};
 
   const handleEditItem = (item_id) => {
     setEditingItemId(item_id);
@@ -332,13 +342,13 @@ const setErrorWithTimer = (message, duration = 3000) => {
                 </select>
               </div>
               <div>
-              <label htmlFor="location-select">Location</label>
-            <select id="location-select" value={selectedLocation} onChange={handleLocationChange}>
-              <option value="All">All</option>
-              <option value="Pantry">Pantry</option>
-              <option value="Fridge">Fridge</option>
-              <option value="Freezer">Freezer</option>
-            </select>
+                <label htmlFor="location-select">Location</label>
+                <select id="location-select" value={selectedLocation} onChange={handleLocationChange}>
+                  <option value="All">All</option>
+                  <option value="Pantry">Pantry</option>
+                  <option value="Fridge">Fridge</option>
+                  <option value="Freezer">Freezer</option>
+                </select>
               </div>
             </div>
           </div>
@@ -355,6 +365,7 @@ const setErrorWithTimer = (message, duration = 3000) => {
                 <th>Stock</th>
                 <th>Location</th>
                 <th>Info</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -371,11 +382,18 @@ const setErrorWithTimer = (message, duration = 3000) => {
                           />
                         </td>
                         <td>
-                          <input
-                            type="text"
+                        <select
                             value={editedItem.category}
                             onChange={(e) => handleEditedItemChange(e, 'category')}
-                          />
+                          >
+                            <option value="Fresh Produce">Fresh Produce</option>
+                            <option value="Dairy">Dairy</option>
+                            <option value="Pantry Staples">Pantry Staples</option>
+                            <option value="Meat, Seafood, and Alternatives">Meat, Seafood, and Alternatives</option>
+                            <option value="Frozen Foods">Frozen Foods</option>
+                            <option value="Snacks and Beverages">Snacks and Beverages</option>
+                            <option value="Household and Miscellaneous">Household and Miscellaneous</option>
+                          </select>
                         </td>
                         <td>
                           <input
@@ -491,20 +509,7 @@ const setErrorWithTimer = (message, duration = 3000) => {
                     />
                   </td>
                   <td>
-                    {/* Category dropdown
-                    <select
-                      value={newItem.category}
-                      onChange={(e)=> handleNewItemChange(e, 'category')}
-                    >
-                      <option value="">Select Category</option>
-                      <option value="Fresh Produce">Fresh Produce</option>
-                      <option value="Dairy and Eggs">Dairy and Eggs</option>
-                      <option value="Pantry Staples">Pantry Staples</option>
-                      <option value="Meat, Seafood, and Alternatives">Meat, Seafood, and Alternatives</option>
-                      <option value="Frozen Foods">Frozen Foods</option>
-                      <option value="Snacks and Beverages">Snacks and Beverages</option>
-                      <option value="Household and Miscellaneous">Household and Miscellaneous</option>
-                    </select> */}
+                    {/*Where category would be*/}
                   </td>
                   <td>
                     <input
@@ -525,23 +530,13 @@ const setErrorWithTimer = (message, duration = 3000) => {
                     </select>
                   </td>
                   <td>
-                    {/* <select
-                      value={newItem.location}
-                      onChange={(e) => handleNewItemChange(e, 'location')}
-                    >
-                      <option value="Pantry">Pantry</option>
-                      <option value="Fridge">Fridge</option>
-                      <option value="Freezer">Freezer</option>
-                    </select> */}
+                    {/* Where pantry would be */}
                   </td>
                   <td>
-                    {/* <div className="inventory-edit-buttons"> */}
                       <button onClick={handleAddItem}>Add Item</button>
                   </td>
                   <td>
-                      {/* Close Add item Button */}
                       <button onClick={() => setShowAddRow(false)} className="close-button">X</button>
-                    {/* </div> */}
                   </td>
               </tr>
             ) : (
