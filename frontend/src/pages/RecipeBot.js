@@ -19,6 +19,7 @@ const RecipeBot = () => {
     const [favoriteRecipes, setFavoriteRecipes] = useState({});
     const [showModal, setShowModal] = useState(false);
     const [farewellMessage, setFarewellMessage] = useState('');
+    const [hoveredRecipe, setHoveredRecipe] = useState(null);
 
     const resetSession = () => {
         setDiet('');
@@ -110,6 +111,14 @@ const RecipeBot = () => {
         } else {
             setResponseMessage(result.message || 'Failed to favorite the recipe.');
         }
+    };
+
+    const handleMouseEnter = (index) => {
+        setHoveredRecipe(index);
+    };
+
+    const handleMouseLeave = () => {
+        setHoveredRecipe(null);
     };
 
     const boxStyle = (isSelected) => ({
@@ -206,30 +215,56 @@ const RecipeBot = () => {
                     <p>{responseMessage}</p>
 
                     {recipes.length > 0 && (
-                        <>
-                            <h3>Generated Recipes:</h3>
-                            <ul>
-                                {recipes.map((recipe, index) => (
-                                    <li key={index}>
-                                        <a href={recipe.link} target="_blank" rel="noopener noreferrer">
-                                            {recipe.title}
-                                        </a>
-                                        <span
-                                            style={{ marginLeft: '10px', cursor: 'pointer' }}
-                                            onClick={() => handleSaveClick(index)}
+                        <ul>
+                            {recipes.map((recipe, index) => (
+                                <li
+                                    key={index}
+                                    onMouseEnter={() => handleMouseEnter(index)}
+                                    onMouseLeave={handleMouseLeave}
+                                    style={{ position: 'relative' }}
+                                >
+                                    <a href={recipe.link} target="_blank" rel="noopener noreferrer">
+                                        {recipe.title}
+                                    </a>
+                                    <span
+                                        style={{ marginLeft: '10px', cursor: 'pointer' }}
+                                        onClick={() => handleSaveClick(index)}
+                                    >
+                                        {savedRecipes[index] ? '💾 Saved' : '💾 Save'}
+                                    </span>
+                                    <span
+                                        style={{ marginLeft: '10px', cursor: 'pointer' }}
+                                        onClick={() => handleFavoriteClick(index)}
+                                    >
+                                        {favoriteRecipes[index] ? '❤️ Favorited' : '❤️ Favorite'}
+                                    </span>
+                                    {hoveredRecipe === index && (
+                                        <div
+                                            style={{
+                                                position: 'absolute',
+                                                backgroundColor: '#f9f9f9',
+                                                border: '1px solid #ccc',
+                                                padding: '10px',
+                                                zIndex: 1000,
+                                                top: '20px',
+                                                left: '5px',
+                                                width: '100px',
+                                                height: '200px',
+                                            }}
                                         >
-                                            {savedRecipes[index] ? '💾 Saved' : '💾 Save'}
-                                        </span>
-                                        <span
-                                            style={{ marginLeft: '10px', cursor: 'pointer' }}
-                                            onClick={() => handleFavoriteClick(index)}
-                                        >
-                                            {favoriteRecipes[index] ? '❤️ Favorited' : '❤️ Favorite'}
-                                        </span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </>
+                                            <strong>{recipe.title}</strong>
+                                            {recipe.image && (
+                                                <img
+                                                    src={recipe.image}
+                                                    alt={recipe.title}
+                                                    style={{ width: '100px', height: '100px', borderRadius: '8px' }}
+                                                />
+                                            )}
+                                        </div>
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
                     )}
                 </div>
             )}

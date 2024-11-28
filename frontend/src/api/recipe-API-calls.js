@@ -67,6 +67,15 @@ export const fetchRecipesFromBackend = async ( cuisineType, diet, allergies) => 
 
         const data = await response.json();
         console.log("Backend response data with recipes:", data); // Log the response for debugging
+        
+        if (data.recipes) {
+            data.recipes.forEach((recipe, index) => {
+                if (!recipe.image) {
+                    console.warn(`Recipe at index ${index} is missing an image:`, recipe);
+                }
+            });
+        }
+        
         return data;
     } catch (error) {
         console.error('Error fetching recipes from backend:', error);

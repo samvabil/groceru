@@ -116,13 +116,11 @@ def search_recipes():
     cuisine_type = payload.get('cuisineType', '')
     health = payload.get('diet', '') if payload.get('diet') != 'None' else ''
     allergies = payload.get('allergies', [])
- 
 
     logger.info(f"Extracted values - cuisineType: {cuisine_type}, diet: {health}, allergies: {allergies}")
 
     allergies_params = ''.join(f"&allergies={item}" for item in allergies if item and item != 'None')
     recipe_url = f"https://api.edamam.com/search?q={cuisine_type}"
-    
 
     if health:
         recipe_url += f"&health={health}"
@@ -180,8 +178,8 @@ def search_recipes():
             {
                 "title": recipe['recipe']['label'],
                 "link": recipe['recipe']['url'],
-            
-                "dietLabels": recipe['recipe'].get('dietLabels', [])
+                "dietLabels": recipe['recipe'].get('dietLabels', []),
+                "image": recipe['recipe']['image']  # Include image URL
             } for recipe in recipes
         ]
 
