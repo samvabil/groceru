@@ -2,8 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
     sendMealsToBackend,
     fetchSavedRecipesData,
-    deleteRecipeItem,
-    getIngredientsByTitle, // Ensure this remains included
+    getIngredientsByTitle,
     fetchIngredients,
 } from '/src/api/recipe-API-calls';
 import { getInventoryItems } from '/src/api/grocery-API-calls';
@@ -101,7 +100,6 @@ const Recipes = () => {
                 const formattedRecipes = backendResponse.recipes.map(recipe => ({
                     title: recipe.title,
                     link: recipe.link,
-                    calories: recipe.calories,
                     dietLabels: recipe.dietLabels?.join(', ') || null,
                     image: recipe.image,
                 }));
@@ -111,7 +109,6 @@ const Recipes = () => {
             console.error('Error generating recipes:', error);
         }
     };
-
 
     const handleCookNow = async title => {
         try {
@@ -126,6 +123,7 @@ const Recipes = () => {
             alert(`Error fetching ingredients for "${title}": ${error.message}`);
         }
     };
+
     const toggleRecipe = async recipe => {
         try {
             if (savedRecipes.some(r => r.title === recipe.title)) {
@@ -157,23 +155,32 @@ const Recipes = () => {
         }
     };
 
-    const deleteRecipe = async recipeTitle => {
+    const deleteRecipe = async (recipeTitle) => {
         try {
+            // Send DELETE request to backend with the recipe title in the body
             const response = await fetch(`${BACK_URL}recipe_items`, {
                 method: 'DELETE',
                 credentials: 'include',
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${localStorage.getItem('token')}`,
+                    Authorization: `Bearer ${localStorage.getItem('token')}`, // Retrieve token from localStorage
                 },
-                body: JSON.stringify({ title: recipeTitle }),
+                body: JSON.stringify({ title: recipeTitle }), // Send the title in the body as JSON
             });
+    
+            // Check if the response is successful
             if (!response.ok) throw new Error('Failed to delete recipe');
-            setSavedRecipes(prev => prev.filter(recipe => recipe.title !== recipeTitle));
+    
+            // Update the UI by filtering out the deleted recipe from the state
+            setSavedRecipes((prev) => prev.filter((recipe) => recipe.title !== recipeTitle));
+            
         } catch (error) {
+            // Log the error if something goes wrong
             console.error('Error deleting recipe:', error);
         }
     };
+    
+    
 
     return (
         <div className="grocery-container">
@@ -183,7 +190,7 @@ const Recipes = () => {
                 Generate Recipes
             </button>
 
-            <h2>Recipes:</h2>
+           
             {recipes.length > 0 ? (
                 <table className="fern-color-table">
                     <thead>
@@ -203,7 +210,7 @@ const Recipes = () => {
                                         {recipe.title}
                                     </a>
                                 </td>
-                                <td>{recipe.calories}</td>
+                            
                                 <td>{recipe.dietLabels || 'N/A'}</td>
                                 <td>
                                     {recipe.image ? (
@@ -236,7 +243,7 @@ const Recipes = () => {
                     </tbody>
                 </table>
             ) : (
-                <p>No recipes available. Try generating some ✨</p>
+                <p></p>
             )}
 
             <h2>Saved Recipes 🥘:</h2>
@@ -246,6 +253,7 @@ const Recipes = () => {
                         <tr>
                             <th>Title</th>
                             <th>Image</th>
+                            <th>Delete</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -271,6 +279,21 @@ const Recipes = () => {
                                     ) : (
                                         <p>No Image Available</p>
                                     )}
+                                </td>
+                                <td>
+                                <button
+    className="transparent-button"
+    onClick={() => deleteRecipe(recipe.title)}
+    style={{
+        background: 'transparent',
+        border: 'solid',
+        fontSize: '20px',
+        cursor: 'pointer',
+    }}
+>
+    🗑️
+</button>
+
                                 </td>
                             </tr>
                         ))}

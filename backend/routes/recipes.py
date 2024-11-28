@@ -77,7 +77,7 @@ def receive_meals():
             {
                 "title": recipe['recipe']['label'],
                 "link": recipe['recipe']['url'],
-                "calories": recipe['recipe']['calories'],
+    
                 "dietLabels": recipe['recipe']['dietLabels'] if recipe['recipe']['dietLabels'] else None,
                 "image": recipe['recipe']['image']  # Include image URL
             }
@@ -116,15 +116,14 @@ def search_recipes():
     cuisine_type = payload.get('cuisineType', '')
     health = payload.get('diet', '') if payload.get('diet') != 'None' else ''
     allergies = payload.get('allergies', [])
-    calories = payload.get('calorieRange', '')
+ 
 
-    logger.info(f"Extracted values - cuisineType: {cuisine_type}, diet: {health}, allergies: {allergies}, calorieRange: {calories}")
+    logger.info(f"Extracted values - cuisineType: {cuisine_type}, diet: {health}, allergies: {allergies}")
 
     allergies_params = ''.join(f"&allergies={item}" for item in allergies if item and item != 'None')
     recipe_url = f"https://api.edamam.com/search?q={cuisine_type}"
     
-    if calories:
-        recipe_url += f"&calories={calories}"
+
     if health:
         recipe_url += f"&health={health}"
     if allergies_params:
@@ -181,7 +180,7 @@ def search_recipes():
             {
                 "title": recipe['recipe']['label'],
                 "link": recipe['recipe']['url'],
-                "calories": recipe['recipe']['calories'],
+            
                 "dietLabels": recipe['recipe'].get('dietLabels', [])
             } for recipe in recipes
         ]
@@ -233,8 +232,8 @@ def add_recipe_item():
         # Insert into the database
         conn = get_db_connection()
         conn.execute(
-            'INSERT INTO SavedRecipes (title, link, calories, diet_labels, user_id, Flag) VALUES (?, ?, ?, ?, ?, ?)',
-            (new_recipe['title'], new_recipe['link'], new_recipe['calories'], new_recipe['dietLabels'], new_recipe['user_id'], flag_value)
+            'INSERT INTO SavedRecipes (title, link, diet_labels, user_id, Flag) VALUES (?, ?, ?, ?, ?)',
+            (new_recipe['title'], new_recipe['link'], new_recipe['dietLabels'], new_recipe['user_id'], flag_value)
         )
         conn.commit()
         conn.close()
@@ -269,7 +268,7 @@ def fetch_favorite_recipes():
             {
                 "title": row["title"],
                 "link": row["link"],
-                "calories": row["calories"],
+        
                 "diet_labels": row["diet_labels"],
                 "user_id": row["user_id"],
                 "Flag": row["Flag"]
@@ -305,7 +304,7 @@ def fetch_saved_recipes():
             {
                 "title": row["title"],
                 "link": row["link"],
-                "calories": row["calories"],
+        
                 "diet_labels": row["diet_labels"],
                 "user_id": row["user_id"],
                 "Flag": row["Flag"]
@@ -365,3 +364,37 @@ def fetch_ingredients():
     except requests.exceptions.RequestException as e:
         logger.error("Error fetching recipes from Edamam API: %s", e)
         return create_error_response(500, "Error fetching recipes from Edamam API.")
+
+
+@recipes_bp.route('/recipe_items', methods=['DELETE'])
+@login_required
+def delete_recipe():
+    try:
+        # Get the user_id from the session
+        user_id = session['user_id']
+        if not user_id:
+            return jsonify({"error": "User not logged in"}), 401
+
+        # Get the recipe title from the request body
+        data = request.get_json()
+        recipe_title = data.get('title')
+        if not recipe_title:
+            return jsonify({"error": "Title is required"}), 400
+
+        # Connect to the database
+        conn = get_db_connection()
+
+        # Delete the recipe from the database where the user_id and title match
+        conn.execute(
+            'DELETE FROM SavedRecipes WHERE user_id = ? AND title = ?',
+            (user_id, recipe_title)
+        )
+        conn.commit()
+        conn.close()
+
+        # Return success message
+        return jsonify({"message": "Recipe deleted successfully"}), 200
+
+    except Exception as e:
+        logging.error("Error deleting recipe: %s", str(e))
+        return jsonify({"error": str(e)}), 500

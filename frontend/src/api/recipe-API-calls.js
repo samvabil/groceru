@@ -1,11 +1,5 @@
 const BACK_URL = 'http://localhost:5001/';
 const EDAMAM_API_URL = 'https://api.edamam.com/search';
-
-/**
- * Sends selected meal details to the backend for further processing.
- * @param {Array} items - List of inventory items.
- * @returns {Promise<Object>} - Backend response data.
- */
 /**
  * Sends selected meal details to the backend for further processing.
  * @param {Array} items - List of inventory items.
@@ -48,12 +42,11 @@ export const sendMealsToBackend = async (items) => {
  * @param {string} cuisineType - Selected cuisine type (e.g., Italian).
  * @param {string} diet - Selected diet preference (e.g., Balanced).
  * @param {Array<string>} allergies - List of selected allergies (e.g., Dairy-Free).
- * @param {string} calorieRange - Calorie range input by the user.
  * @returns {Promise<Object>} - Edamam API response data.
  */
-export const fetchRecipesFromBackend = async ( cuisineType, diet, allergies, calorieRange) => {
+export const fetchRecipesFromBackend = async ( cuisineType, diet, allergies) => {
     const token = localStorage.getItem('token'); // Authorization token if needed
-    const payload = { cuisineType, diet, allergies, calorieRange }; // Construct request payload
+    const payload = { cuisineType, diet, allergies}; // Construct request payload
 
     try {
         // Send preferences to backend via POST request
@@ -136,7 +129,6 @@ export const saveRecipe = async (recipe) => {
             body: JSON.stringify({
                 title: recipe.title,           // Recipe title
                 link: recipe.link,             // Recipe link (URL)
-                calories: recipe.calories || 0, // Default to 0 if not provided
                 dietLabels: recipe.dietLabels || "", // Default to empty string
                 Flag: recipe.Flag || 0,        // Include Flag (default to 0 if not provided)
             }),
@@ -153,28 +145,6 @@ export const saveRecipe = async (recipe) => {
 
 
 
-/**
- * Deletes a recipe from the backend based on its title.
- * @param {string} title - The title of the recipe to delete.
- * @returns {Promise<void>} - Resolves if the deletion is successful.
- */
-export const deleteRecipeItem = async (title) => {
-    try {
-        const response = await fetch(`${BACK_URL}recipe_items/${title}`, {
-            method: 'DELETE',
-            credentials: 'include',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-        });
-
-        if (!response.ok) {
-            throw new Error('Failed to delete recipe');
-        }
-    } catch (error) {
-        console.error('Error deleting recipe:', error);
-    }
-};
 
 
 export const toggleSaveRecipe = async (index, recipes) => {
