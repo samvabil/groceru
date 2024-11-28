@@ -1,8 +1,8 @@
-const BACK_URL = 'http://localhost:5001/';
+const BACK_URL = process.env.REACT_APP_BACKEND_URL;
 
 export const categorizeItem = async (itemName) => {
     try {
-        const response = await fetch(`${BACK_URL}categorize_item`, { 
+        const response = await fetch(`${BACK_URL}/categorize_item`, { 
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -21,7 +21,7 @@ export const categorizeItem = async (itemName) => {
 
 export const cleanIngredients = async (ingredientsList) => {
     try {
-        const response = await fetch(`${BACK_URL}clean_ingredients`, { 
+        const response = await fetch(`${BACK_URL}/clean_ingredients`, { 
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

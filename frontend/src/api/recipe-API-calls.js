@@ -1,4 +1,4 @@
-const BACK_URL = 'http://localhost:5001/';
+const BACK_URL = process.env.REACT_APP_BACKEND_URL;
 const EDAMAM_API_URL = 'https://api.edamam.com/search';
 
 /**
@@ -19,7 +19,7 @@ export const sendMealsToBackend = async (items) => {
     console.log("Sending payload to backend:", payload);
 
     try {
-        const response = await fetch(`${BACK_URL}meals_generated`, {
+        const response = await fetch(`${BACK_URL}/meals_generated`, {
             method: 'POST',
             credentials: "include",
             headers: {
@@ -57,7 +57,7 @@ export const fetchRecipesFromBackend = async ( cuisineType, diet, allergies, cal
 
     try {
         // Send preferences to backend via POST request
-        const response = await fetch(`${BACK_URL}recipe_search`, {
+        const response = await fetch(`${BACK_URL}/recipe_search`, {
             method: 'POST',
             credentials: 'include',
             headers: {
@@ -126,7 +126,7 @@ export const fetchRecipesWithFlag1 = async () => {
 export const saveRecipe = async (recipe) => {
     const token = localStorage.getItem('token');
     try {
-        const response = await fetch(`${BACK_URL}recipe_items`, {
+        const response = await fetch(`${BACK_URL}/recipe_items`, {
             method: 'POST',
             credentials: 'include',
             headers: {
@@ -160,7 +160,7 @@ export const saveRecipe = async (recipe) => {
  */
 export const deleteRecipeItem = async (title) => {
     try {
-        const response = await fetch(`${BACK_URL}recipe_items/${title}`, {
+        const response = await fetch(`${BACK_URL}/recipe_items/${title}`, {
             method: 'DELETE',
             credentials: 'include',
             headers: {
@@ -237,7 +237,7 @@ export const toggleFavoriteRecipe = async (index, recipes) => {
 const fetchFavoritedRecipes = async () => {
     const token = localStorage.getItem('token');
     try {
-        const response = await fetch(`${BACK_URL}recipe_items1`, {
+        const response = await fetch(`${BACK_URL}/recipe_items1`, {
             method: 'GET',
             credentials: 'include',
             headers: {
@@ -291,7 +291,7 @@ export const fetchIngredients = async (title) => {
   
  const cleanIngredients = async (ingredientsList) => {
     try {
-        const response = await fetch(`${BACK_URL}clean_ingredients`, { 
+        const response = await fetch(`${BACK_URL}/clean_ingredients`, { 
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

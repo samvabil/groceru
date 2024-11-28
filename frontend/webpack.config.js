@@ -1,5 +1,6 @@
 const path = require('path');
 const CopyWebpackPlugin = require('copy-webpack-plugin');
+const Dotenv = require('dotenv-webpack');
 
 module.exports = {
   entry: './src/index.js',
@@ -38,6 +39,7 @@ module.exports = {
         { from: 'public/images', to: 'images' },
       ],
     }),
+    new Dotenv(),
   ],
   devServer: {
     static: {
