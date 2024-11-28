@@ -58,6 +58,7 @@ const RecipeBot = () => {
         );
         setShowCuisineType(true);
     };
+   
 
     const handleCuisineTypeClick = (selectedCuisineType) => setCuisineType(selectedCuisineType);
 

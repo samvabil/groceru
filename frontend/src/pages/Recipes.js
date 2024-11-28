@@ -5,8 +5,9 @@ import {
     getIngredientsByTitle,
     fetchIngredients,
 } from '/src/api/recipe-API-calls';
-import { getInventoryItems } from '/src/api/grocery-API-calls';
+import {getitems} from '/src/api/grocery-API-calls';
 import RecipeBot from './RecipeBot';
+
 
 const Recipes = () => {
     const [firstName, setFirstName] = useState('');
@@ -70,24 +71,14 @@ const Recipes = () => {
     // Fetch inventory items
     const fetchInventory = async () => {
         try {
-            const items = await getInventoryItems();
+            const items = await getitems();
             setInventoryItems(items || []);
         } catch (error) {
             console.error('Error fetching inventory items:', error);
         }
     };
 
-    const calculateMissingIngredients = (recipeIngredients, inventoryItems) => {
-        const sanitizedInventoryItems = inventoryItems
-            .filter(item => typeof item === 'string')
-            .map(item => item.toLowerCase().trim());
-        const inventorySet = new Set(sanitizedInventoryItems);
-        return recipeIngredients.filter(
-            ingredient =>
-                typeof ingredient === 'string' &&
-                !inventorySet.has(ingredient.toLowerCase().trim())
-        );
-    };
+
 
     const handleGenerateRecipes = async () => {
         if (!Array.isArray(inventoryItems) || inventoryItems.length === 0) {
@@ -109,20 +100,81 @@ const Recipes = () => {
             console.error('Error generating recipes:', error);
         }
     };
+   
 
-    const handleCookNow = async title => {
-        try {
-            const recipeIngredients = await fetchIngredients(title);
-            const missing = calculateMissingIngredients(recipeIngredients, inventoryItems);
-            if (missing.length > 0) {
-                alert(`Missing Ingredients for "${title}":\n${missing.join('\n')}`);
-            } else {
-                alert(`You have all the ingredients for "${title}"! 🎉`);
-            }
-        } catch (error) {
-            alert(`Error fetching ingredients for "${title}": ${error.message}`);
+// New function to compare missing ingredients with inventory
+const getMissingIngredientsForRecipe = async (recipeTitle) => {
+    try {
+        // Step 1: Fetch the recipe ingredients using the title
+        const recipeIngredients = await fetchIngredients(recipeTitle); // Assuming fetchIngredients returns an array of ingredients
+        
+        // Step 2: Fetch inventory items from the database (inventory items list)
+        const inventoryItems = await getitems();
+
+        // Log the fetched inventory items and recipe ingredients for debugging
+        console.log('--- Recipe Ingredients (from API) ---');
+        console.log(recipeIngredients);
+
+        console.log('--- Inventory Items (from database) ---');
+        console.log(inventoryItems);
+
+        // Step 3: Calculate missing ingredients by comparing the recipe with the inventory
+        const missingIngredients = calculateMissingIngredients(recipeIngredients, inventoryItems);
+
+        // Log missing ingredients for debugging
+        console.log('--- Missing Ingredients (not in inventory) ---');
+        console.log(missingIngredients);
+
+        // Step 4: Return the missing ingredients
+        return missingIngredients;
+    } catch (error) {
+        // Handle any errors that occur during the process
+        console.error('Error fetching missing ingredients:', error);
+        return []; // Return an empty array if there's an error
+    }
+};
+
+const calculateMissingIngredients = (recipeIngredients, inventoryItems) => {
+    if (!Array.isArray(recipeIngredients) || recipeIngredients.length === 0) {
+        console.error("Invalid recipe ingredients:", recipeIngredients);
+        return []; // Return an empty array if the recipe ingredients are not valid
+    }
+
+    const sanitizedInventoryItems = inventoryItems
+        .filter(item => typeof item === 'string') // Ensure inventory items are strings
+        .map(item => item.toLowerCase().trim()); // Normalize inventory items to lowercase and trim spaces
+    
+    const inventorySet = new Set(sanitizedInventoryItems); // Use a Set for fast lookups
+
+    // Return the recipe ingredients that are missing in the inventory
+    return recipeIngredients.filter(
+        ingredient =>
+            typeof ingredient === 'string' && // Ensure ingredient is a string
+            !inventorySet.has(ingredient.toLowerCase().trim()) // Check if ingredient is not in the inventory
+    );
+};
+
+
+
+
+
+    // Correcting the handleCookNow function:
+const handleCookNow = async title => {
+    try {
+        const missing = await getMissingIngredientsForRecipe(title); // Pass only the recipe title
+
+        console.log('Missing Ingredients Length:', missing.length);
+
+        if (missing.length > 0) {
+            alert(`Missing Ingredients for "${title}":\n${missing.join('\n')}`);
+        } else {
+            alert(`You have all the ingredients for "${title}"! 🎉`);
         }
-    };
+    } catch (error) {
+        alert(`Error fetching ingredients for "${title}": ${error.message}`);
+    }
+};
+
 
     const toggleRecipe = async recipe => {
         try {
