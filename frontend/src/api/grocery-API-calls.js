@@ -17,6 +17,22 @@ export const getInventoryItems = async () => {
     console.error('Error fetching inventory items:', error);
   }
 };
+// Fetch groceries from inventory (GET request)
+export const getitems = async () => {
+  try {
+    const response = await fetch(`${BACK_URL}allitems`, {
+      method: 'GET',
+      credentials: 'include',
+    });
+    if (!response.ok) {
+      throw new Error('Failed to fetch inventory items');
+    }
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Error fetching inventory items:', error);
+  }
+};
 
 // Fetch groceries from grocery (GET request)
 export const getGroceryItems = async () => {

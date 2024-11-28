@@ -286,3 +286,22 @@ def transfer_to_inventory():
 
     finally:
         conn.close()
+
+
+
+# Get all inventory items (in_list = 0) and return only item names
+@items_bp.route('/allitems', methods=['GET'])
+@login_required
+def getitems():
+    user_id = session['user_id']
+    conn = get_db_connection()
+    
+    # Modify query to fetch only item names
+    items = conn.execute('SELECT item_name FROM Items WHERE user_id = ? AND in_list = 0', (user_id,)).fetchall()
+    conn.close()
+
+    if not items:
+        return create_error_response(404, "No inventory items found.")
+    
+    # Return only the item names in the response
+    return jsonify([item['item_name'] for item in items])
