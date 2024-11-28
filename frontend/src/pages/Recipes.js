@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import {
     sendMealsToBackend,
-    fetchIngredients, 
-    handleDeleteRecipe // Fetch ingredients by recipe title
+    fetchSavedRecipesData,
+    deleteRecipeItem,
+    getIngredientsByTitle, // Ensure this remains included
+    fetchIngredients,
 } from '/src/api/recipe-API-calls';
-import {getInventoryItems} from  '/src/api/grocery-API-calls';
-import RecipeBot from './RecipeBot'; // Import RecipeBot component
+import { getInventoryItems } from '/src/api/grocery-API-calls';
+import RecipeBot from './RecipeBot';
 
 const Recipes = () => {
     const [firstName, setFirstName] = useState('');
@@ -13,8 +15,6 @@ const Recipes = () => {
     const [recipes, setRecipes] = useState([]);
     const [savedRecipes, setSavedRecipes] = useState([]);
     const [favoritedRecipes, setFavoritedRecipes] = useState([]);
-    const [hoveredLink, setHoveredLink] = useState(null);
-    const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
     const BACK_URL = 'http://localhost:5001/';
 
     // Fetch user's first name
@@ -97,21 +97,17 @@ const Recipes = () => {
     
 
     const calculateMissingIngredients = (recipeIngredients, inventoryItems) => {
-        // Ensure all inventory items are strings
         const sanitizedInventoryItems = inventoryItems
-            .filter(item => typeof item === 'string') // Filter out non-string items
-            .map(item => item.toLowerCase().trim());  // Convert to lowercase and trim spaces
-    
+            .filter(item => typeof item === 'string')
+            .map(item => item.toLowerCase().trim());
         const inventorySet = new Set(sanitizedInventoryItems);
-    
         return recipeIngredients.filter(
             ingredient =>
-                typeof ingredient === 'string' && // Ensure the ingredient is a string
+                typeof ingredient === 'string' &&
                 !inventorySet.has(ingredient.toLowerCase().trim())
         );
     };
-    
-    // Generate recipes
+
     const handleGenerateRecipes = async () => {
         if (!Array.isArray(inventoryItems) || inventoryItems.length === 0) {
             console.error('Inventory items are empty or not an array.');
@@ -120,11 +116,12 @@ const Recipes = () => {
         try {
             const backendResponse = await sendMealsToBackend(inventoryItems);
             if (backendResponse.recipes) {
-                const formattedRecipes = backendResponse.recipes.map((recipe) => ({
+                const formattedRecipes = backendResponse.recipes.map(recipe => ({
                     title: recipe.title,
                     link: recipe.link,
                     calories: recipe.calories,
                     dietLabels: recipe.dietLabels?.join(', ') || null,
+                    image: recipe.image,
                 }));
                 setRecipes(formattedRecipes);
             }
@@ -158,8 +155,7 @@ const Recipes = () => {
     
     
 
-    const handleSaveRecipe = async (recipe) => {
-        console.log('Saving recipe:', recipe);
+    const handleSaveRecipe = async recipe => {
         try {
             const response = await fetch(`${BACK_URL}recipe_items`, {
                 method: 'POST',
@@ -172,12 +168,29 @@ const Recipes = () => {
             });
             if (!response.ok) throw new Error('Failed to save recipe');
             const savedRecipe = await response.json();
-            setSavedRecipes((prev) => [...prev, savedRecipe]);
+            setSavedRecipes(prev => [...prev, savedRecipe]);
         } catch (error) {
             console.error('Error saving recipe:', error);
         }
     };
 
+    const deleteRecipe = async recipeTitle => {
+        try {
+            const response = await fetch(`${BACK_URL}recipe_items`, {
+                method: 'DELETE',
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${localStorage.getItem('token')}`,
+                },
+                body: JSON.stringify({ title: recipeTitle }),
+            });
+            if (!response.ok) throw new Error('Failed to delete recipe');
+            setSavedRecipes(prev => prev.filter(recipe => recipe.title !== recipeTitle));
+        } catch (error) {
+            console.error('Error deleting recipe:', error);
+        }
+    };
 
 
     const handleMouseEnter = (link, event) => {
@@ -290,6 +303,7 @@ const Recipes = () => {
             <button className="fern-color-button" onClick={handleGenerateRecipes}>
                 Generate Recipes
             </button>
+
             <h2>Recipes:</h2>
             {recipes.length > 0 ? (
                 <table className="fern-color-table">
@@ -298,6 +312,7 @@ const Recipes = () => {
                             <th>Title</th>
                             <th>Calories</th>
                             <th>Diet Labels</th>
+                            <th>Image</th>
                             <th>Favorite Recipe</th>
                         </tr>
                     </thead>
@@ -305,45 +320,34 @@ const Recipes = () => {
                         {recipes.map((recipe, index) => (
                             <tr key={index}>
                                 <td>
-                                    <a
-                                        href={recipe.link}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        onMouseEnter={(e) => handleMouseEnter(recipe.link, e)}
-                                        onMouseLeave={handleMouseLeave}
-                                    >
+                                    <a href={recipe.link} target="_blank" rel="noopener noreferrer">
                                         {recipe.title}
                                     </a>
-                                    {hoveredLink === recipe.link && (
-                                        <div
-                                            className="hover-preview"
-                                            style={{
-                                                position: 'fixed',
-                                                top: y,
-                                                left: x,
-                                                backgroundColor: 'white',
-                                                border: '1px solid #ccc',
-                                                padding: '10px',
-                                                boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
-                                            }}
-                                        >
-                                            <iframe
-                                                src={recipe.link}
-                                                title={recipe.title}
-                                                style={{ width: '500px', height: '500px', border: 'none' }}
-                                                sandbox="allow-same-origin allow-scripts"
-                                            ></iframe>
-                                        </div>
-                                    )}
                                 </td>
                                 <td>{recipe.calories}</td>
                                 <td>{recipe.dietLabels || 'N/A'}</td>
+                                <td>
+                                    {recipe.image ? (
+                                        <img
+                                            src={recipe.image}
+                                            alt={recipe.title}
+                                            style={{
+                                                width: '100px',
+                                                height: '100px',
+                                                objectFit: 'cover',
+                                                borderRadius: '8px',
+                                            }}
+                                        />
+                                    ) : (
+                                        <p>No Image Available</p>
+                                    )}
+                                </td>
                                 <td>
                                     <button
                                         className="heart-button"
                                         onClick={() => toggleRecipe(recipe)}
                                     >
-                                        {savedRecipes.some((r) => r.title === recipe.title)
+                                        {savedRecipes.some(r => r.title === recipe.title)
                                             ? '❤️'
                                             : '🩷'}
                                     </button>
@@ -353,10 +357,99 @@ const Recipes = () => {
                     </tbody>
                 </table>
             ) : (
-                <p>No recipes available. Try generating some.</p>
+                <p>No recipes available. Try generating some ✨</p>
             )}
-            <SavedRecipesSidebar savedRecipes={savedRecipes} />
-            <FavoriteRecipesSidebar favoritedRecipes={favoritedRecipes} />
+
+            <h2>Saved Recipes 🥘:</h2>
+            {savedRecipes.length > 0 ? (
+                <table className="fern-color-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Image</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {savedRecipes.map((recipe, index) => (
+                            <tr key={index}>
+                                <td>
+                                    <a href={recipe.link} target="_blank" rel="noopener noreferrer">
+                                        {recipe.title}
+                                    </a>
+                                </td>
+                                <td>
+                                    {recipe.image ? (
+                                        <img
+                                            src={recipe.image}
+                                            alt={recipe.title}
+                                            style={{
+                                                width: '100px',
+                                                height: '100px',
+                                                objectFit: 'cover',
+                                                borderRadius: '8px',
+                                            }}
+                                        />
+                                    ) : (
+                                        <p>No Image Available</p>
+                                    )}
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            ) : (
+                <p>No saved recipes yet!</p>
+            )}
+
+            <h2>Favorite Recipes ❤️:</h2>
+            {favoritedRecipes.length > 0 ? (
+                <table className="fern-color-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Image</th>
+                            <th>Cook Now</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {favoritedRecipes.map((recipe, index) => (
+                            <tr key={index}>
+                                <td>
+                                    <a href={recipe.link} target="_blank" rel="noopener noreferrer">
+                                        {recipe.title}
+                                    </a>
+                                </td>
+                                <td>
+                                    {recipe.image ? (
+                                        <img
+                                            src={recipe.image}
+                                            alt={recipe.title}
+                                            style={{
+                                                width: '100px',
+                                                height: '100px',
+                                                objectFit: 'cover',
+                                                borderRadius: '8px',
+                                            }}
+                                        />
+                                    ) : (
+                                        <p>No Image Available</p>
+                                    )}
+                                </td>
+                                <td>
+                                    <button
+                                        className="cook-now-button"
+                                        onClick={() => handleCookNow(recipe.title)}
+                                    >
+                                        Cook Now 👩‍🍳
+                                    </button>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            ) : (
+                <p>No favorite recipes yet!</p>
+            )}
         </div>
         
     );
