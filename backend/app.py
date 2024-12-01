@@ -14,8 +14,7 @@ from routes.recipes import recipes_bp
 load_dotenv()
 
 app = Flask(__name__)
-#CORS(app, resources={r"/*": {"origins": os.getenv('FRONTEND_URL')}}, supports_credentials=True)
-CORS(app, resources={r"/*": {"origins": "*"}}, supports_credentials=True)
+CORS(app, supports_credentials=True, resources={r"/*": {"origins": os.getenv('FRONTEND_URL')}})
 
 # Set configuration from environment variables
 app.secret_key = os.getenv('SECRET_KEY')

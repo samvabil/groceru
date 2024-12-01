@@ -14,27 +14,23 @@ COPY . .
 
 RUN npm run build
 
-# Step 2: Serve the React build using Nginx
-# Using nginx:stable instead of nginx:alpine for a more complete image
-FROM nginx:stable
+# Step 2: Serve the React build using Nginx (using lightweight Alpine image)
+FROM nginx:alpine
 
-# Set the environment variable PORT, which Google Cloud Run will provide
+# Set the default environment variable for PORT
 ENV PORT 8080
 
 # Copy the build output to the Nginx HTML directory
 COPY --from=builder /app/build /usr/share/nginx/html
 
 # Copy custom Nginx configuration file
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY nginx.conf /etc/nginx/templates/default.conf.template
 
-# Set Nginx to use the correct port by explicitly editing the configuration
-RUN sed -i 's/\${PORT}/8080/g' /etc/nginx/conf.d/default.conf
+# Substitute the PORT variable in the Nginx configuration
+RUN envsubst '${PORT}' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf
 
-# Debugging step to verify the Nginx config file has the correct port
-RUN cat /etc/nginx/conf.d/default.conf
-
-# Expose the port Google Cloud Run will use
+# Expose the port
 EXPOSE 8080
 
-# Start Nginx
+# Start the Nginx server
 CMD ["nginx", "-g", "daemon off;"]
