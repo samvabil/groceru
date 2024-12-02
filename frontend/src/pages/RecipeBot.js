@@ -137,6 +137,7 @@ const RecipeBot = () => {
         <div className="chatbot-container">
             <div className="button-container">
                 <button
+                    className="welcome-button"
                     onClick={openChatbot}
                     style={{ padding: '10px 20px', cursor: 'pointer' }}
                 >
@@ -144,6 +145,7 @@ const RecipeBot = () => {
                 </button>
                 {showModal && (
                     <button
+                        className="close-button"
                         onClick={() => {
                             resetSession();
                             setShowModal(false);
@@ -158,7 +160,15 @@ const RecipeBot = () => {
             {farewellMessage && <p style={{ marginTop: '10px', color: '#ff6347' }}>{farewellMessage}</p>}
 
             {showModal && (
-                <div className="scrollable-modal">
+                <div className="scrollable-modal"style={{
+                    maxHeight: '600px', // Fixed scrollable height
+                    overflowY: 'auto', // Allow vertical scrolling
+                    overflowX: 'hidden',
+                    padding: '10px',
+                    position: 'relative', 
+                }}
+            >
+                    
                     <p>How are you feeling today?</p>
                     <button onClick={() => setShowDietOptions(true)}>Hungry 😋</button>
                     <button onClick={closeChatbotWithMessage}>Not Hungry 🚫</button>
@@ -215,57 +225,68 @@ const RecipeBot = () => {
                     <p>{responseMessage}</p>
 
                     {recipes.length > 0 && (
-                        <ul>
-                            {recipes.map((recipe, index) => (
-                                <li
-                                    key={index}
-                                    onMouseEnter={() => handleMouseEnter(index)}
-                                    onMouseLeave={handleMouseLeave}
-                                    style={{ position: 'relative' }}
-                                >
-                                    <a href={recipe.link} target="_blank" rel="noopener noreferrer">
-                                        {recipe.title}
-                                    </a>
-                                    <span
-                                        style={{ marginLeft: '10px', cursor: 'pointer' }}
-                                        onClick={() => handleSaveClick(index)}
-                                    >
-                                        {savedRecipes[index] ? '💾 Saved' : '💾 Save'}
-                                    </span>
-                                    <span
-                                        style={{ marginLeft: '10px', cursor: 'pointer' }}
-                                        onClick={() => handleFavoriteClick(index)}
-                                    >
-                                        {favoriteRecipes[index] ? '❤️ Favorited' : '❤️ Favorite'}
-                                    </span>
-                                    {hoveredRecipe === index && (
-                                        <div
-                                            style={{
-                                                position: 'absolute',
-                                                backgroundColor: '#f9f9f9',
-                                                border: '1px solid #ccc',
-                                                padding: '10px',
-                                                zIndex: 1000,
-                                                top: '20px',
-                                                left: '5px',
-                                                width: '100px',
-                                                height: '200px',
-                                            }}
-                                        >
-                                            <strong>{recipe.title}</strong>
-                                            {recipe.image && (
-                                                <img
-                                                    src={recipe.image}
-                                                    alt={recipe.title}
-                                                    style={{ width: '100px', height: '100px', borderRadius: '8px' }}
-                                                />
-                                            )}
-                                        </div>
-                                    )}
-                                </li>
-                            ))}
-                        </ul>
-                    )}
+    <ul>
+        {recipes.map((recipe, index) => (
+            <li key={index} style={{ position: 'relative', marginBottom: '30px' }}>
+                <a
+                    href={recipe.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onMouseEnter={() => handleMouseEnter(index)}
+                    onMouseLeave={handleMouseLeave}
+                >
+                    {recipe.title}
+                </a>
+                <span
+                    style={{ marginLeft: '10px', cursor: 'pointer' }}
+                    onClick={() => handleSaveClick(index)}
+                >
+                    {savedRecipes[index] ? '💾 Saved' : '💾 Save'}
+                </span>
+                <span
+                    style={{ marginLeft: '10px', cursor: 'pointer' }}
+                    onClick={() => handleFavoriteClick(index)}
+                >
+                    {favoriteRecipes[index] ? '❤️ Favorited' : '❤️ Favorite'}
+                </span>
+                {hoveredRecipe === index && (
+                    <div
+                        style={{
+                            position: 'absolute',
+                            backgroundColor: '#f9f9f9',
+                            top: '100%', // Position below the link
+                            left: '0',
+                            border: '1px solid #ccc',
+                            zIndex: 10,
+                            width: '50%',
+                            maxHeight: '160px', // Limit preview height
+                            overflow: 'auto', // Make preview scrollable if needed
+                            boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
+                            borderRadius: '8px',
+                            top:
+                            index === recipes.length - 1 // For the last link
+                            ? '-180px'
+                            : index === recipes.length - 2 // For the second-to-last link
+                            ? '-150px'
+                            : '30px', // For all other links
+                            left: '0',
+                        }}
+                    >
+                        <strong>{recipe.title}</strong>
+                        {recipe.image && (
+                            <img
+                                src={recipe.image}
+                                alt={recipe.title}
+                                style={{ width: '100px', height: '60px', borderRadius: '8px' }}
+                            />
+                        )}
+                    </div>
+                )}
+            </li>
+        ))}
+    </ul>
+)}
+
                 </div>
             )}
         </div>
