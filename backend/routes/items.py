@@ -217,4 +217,91 @@ def updateItemInList():
     conn.close()
 
     return jsonify({"message": "Items updated successfully", "updated_item_ids": item_ids})
+@items_bp.route('/transfer_to_inventory', methods=['POST'])
+@login_required
+def transfer_to_inventory():
+    data = request.json
+    user_id = session['user_id']
+    item_ids = data.get('item_ids', [])  # List of item IDs to transfer
 
+    if not item_ids:
+        return create_error_response(400, "Invalid request. No item IDs provided.")
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    try:
+        # Fetch grocery items to be transferred
+        grocery_items = conn.execute(
+            'SELECT * FROM Items WHERE user_id = ? AND item_id IN ({}) AND in_list = 1'.format(
+                ','.join(['?'] * len(item_ids))
+            ),
+            [user_id] + item_ids
+        ).fetchall()
+
+        if not grocery_items:
+            return create_error_response(404, "No matching grocery items found.")
+
+        for grocery_item in grocery_items:
+            item_name = grocery_item["item_name"]
+            location = grocery_item["location"]
+            quantity = grocery_item["quantity"]
+
+            # Check if the item already exists in the inventory
+            existing_item = conn.execute(
+                'SELECT * FROM Items WHERE user_id = ? AND item_name = ? AND location = ? AND in_list = 0',
+                (user_id, item_name, location)
+            ).fetchone()
+
+            if existing_item:
+                # Increment the quantity of the existing inventory item
+                new_quantity = existing_item["quantity"] + quantity
+                conn.execute(
+                    'UPDATE Items SET quantity = ? WHERE item_id = ?',
+                    (new_quantity, existing_item["item_id"])
+                )
+                # Delete the grocery item after it has been transferred
+                conn.execute(
+                    'DELETE FROM Items WHERE item_id = ?',
+                    (grocery_item["item_id"],)
+                )
+            else:
+                # Add the grocery item to the inventory and remove it from the grocery list
+                conn.execute(
+                    'UPDATE Items SET in_list = 0, item_state = ? WHERE item_id = ?',
+                    ('High', grocery_item["item_id"])
+                )
+
+        conn.commit()
+
+        return jsonify({
+            "message": "Items successfully transferred to inventory",
+            "transferred_item_ids": item_ids
+        }), 200
+
+    except Exception as e:
+        conn.rollback()
+        logger.error(f"Error transferring items to inventory: {e}")
+        return create_error_response(500, "Failed to transfer items to inventory.")
+
+    finally:
+        conn.close()
+
+
+
+# Get all inventory items (in_list = 0) and return only item names
+@items_bp.route('/allitems', methods=['GET'])
+@login_required
+def getitems():
+    user_id = session['user_id']
+    conn = get_db_connection()
+    
+    # Modify query to fetch only item names
+    items = conn.execute('SELECT item_name FROM Items WHERE user_id = ? AND in_list = 0', (user_id,)).fetchall()
+    conn.close()
+
+    if not items:
+        return create_error_response(404, "No inventory items found.")
+    
+    # Return only the item names in the response
+    return jsonify([item['item_name'] for item in items])

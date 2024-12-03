@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getInventoryItems, addGroceryItem, deleteInventoryItem, updateGroceryItem, checkLoginStatus, updateItemInList, fetchShelfLife} from '/src/api/grocery-API-calls';
-import { categorizeItem } from '/src/api/openai-api-calls.js';
+import { categorizeItem, locateItem } from '/src/api/openai-api-calls.js';
 
 const Inventory = () => {
   const [groceryItems, setGroceryItems] = useState([]);
@@ -34,18 +34,22 @@ const Inventory = () => {
 
   const fetchItems = async () => {
     try {
-      const data = await getInventoryItems(); 
-      if (Array.isArray(data)) {
-        setGroceryItems(data); 
-      } else {
-        setGroceryItems([]);
-        console.error('Unexpected data format:', data);
-      }
+        const data = await getInventoryItems(); 
+        if (Array.isArray(data)) {
+            const updatedData = data.map(item => ({
+                ...item,
+                item_state: item.item_state || 'High', // Default to 'High' if not set
+            }));
+            setGroceryItems(updatedData); 
+        } else {
+            setGroceryItems([]);
+            console.error('Unexpected data format:', data);
+        }
     } catch (error) {
-      console.error('Error fetching items:', error);
-      setGroceryItems([]);
+        console.error('Error fetching items:', error);
+        setGroceryItems([]);
     }
-  };
+};
 
   const handleCheckboxChange = (item_id) => {
     setSelectedItems((prevSelectedItems) => {
@@ -107,11 +111,6 @@ const setErrorWithTimer = (message, duration = 3000) => {
         return;
     }
 
-    if (!location) {
-        setErrorWithTimer('❌ Location is required.');
-        return;
-    }
-
     // Check if the item already exists in the inventory
     const existingItem = groceryItems.find(
         (item) =>
@@ -137,7 +136,6 @@ const setErrorWithTimer = (message, duration = 3000) => {
 
             // Reset the new item input fields
             setNewItem({ item_name: '', category: '', quantity: '', item_state: 'High', location: 'Pantry' });
-            setShowAddRow(false);
             setErrorWithTimer('✅ Quantity updated successfully! ✅');
         } catch (error) {
             console.error('Error updating item quantity:', error);
@@ -147,19 +145,19 @@ const setErrorWithTimer = (message, duration = 3000) => {
     }
 
     try {
-        // Categorize the item using the categorizeItem API call
+        // Categorize and locate the item
         const category = await categorizeItem(item_name);
+        const location = await locateItem(item_name);
 
         // Add the new item to the inventory
-        const newItemWithCategory = { ...newItem, category };
-        const addedItem = await addGroceryItem(newItemWithCategory, false);
+        const newItemWithCategoryandLocation = { ...newItem, category, location };
+        const addedItem = await addGroceryItem(newItemWithCategoryandLocation, false);
 
         // Update the state to include the newly added item
         setGroceryItems([...groceryItems, addedItem]);
 
         // Reset the new item input fields
-        setNewItem({ item_name: '', category: '', quantity: '', item_state: 'High', location: 'Pantry' });
-        setShowAddRow(false);
+        setNewItem({ item_name: '', category: '', quantity: '', item_state: 'High', location: '' });
         setErrorWithTimer('✅ Item added successfully! ✅');
     } catch (error) {
         console.error('Error adding item:', error);
@@ -344,13 +342,13 @@ const setErrorWithTimer = (message, duration = 3000) => {
                 </select>
               </div>
               <div>
-              <label htmlFor="location-select">Location</label>
-            <select id="location-select" value={selectedLocation} onChange={handleLocationChange}>
-              <option value="All">All</option>
-              <option value="Pantry">Pantry</option>
-              <option value="Fridge">Fridge</option>
-              <option value="Freezer">Freezer</option>
-            </select>
+                <label htmlFor="location-select">Location</label>
+                <select id="location-select" value={selectedLocation} onChange={handleLocationChange}>
+                  <option value="All">All</option>
+                  <option value="Pantry">Pantry</option>
+                  <option value="Fridge">Fridge</option>
+                  <option value="Freezer">Freezer</option>
+                </select>
               </div>
             </div>
           </div>
@@ -367,6 +365,7 @@ const setErrorWithTimer = (message, duration = 3000) => {
                 <th>Stock</th>
                 <th>Location</th>
                 <th>Info</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -383,11 +382,18 @@ const setErrorWithTimer = (message, duration = 3000) => {
                           />
                         </td>
                         <td>
-                          <input
-                            type="text"
+                        <select
                             value={editedItem.category}
                             onChange={(e) => handleEditedItemChange(e, 'category')}
-                          />
+                          >
+                            <option value="Fresh Produce">Fresh Produce</option>
+                            <option value="Dairy">Dairy</option>
+                            <option value="Pantry Staples">Pantry Staples</option>
+                            <option value="Meat, Seafood, and Alternatives">Meat, Seafood, and Alternatives</option>
+                            <option value="Frozen Foods">Frozen Foods</option>
+                            <option value="Snacks and Beverages">Snacks and Beverages</option>
+                            <option value="Household and Miscellaneous">Household and Miscellaneous</option>
+                          </select>
                         </td>
                         <td>
                           <input
@@ -503,20 +509,7 @@ const setErrorWithTimer = (message, duration = 3000) => {
                     />
                   </td>
                   <td>
-                    {/* Category dropdown
-                    <select
-                      value={newItem.category}
-                      onChange={(e)=> handleNewItemChange(e, 'category')}
-                    >
-                      <option value="">Select Category</option>
-                      <option value="Fresh Produce">Fresh Produce</option>
-                      <option value="Dairy and Eggs">Dairy and Eggs</option>
-                      <option value="Pantry Staples">Pantry Staples</option>
-                      <option value="Meat, Seafood, and Alternatives">Meat, Seafood, and Alternatives</option>
-                      <option value="Frozen Foods">Frozen Foods</option>
-                      <option value="Snacks and Beverages">Snacks and Beverages</option>
-                      <option value="Household and Miscellaneous">Household and Miscellaneous</option>
-                    </select> */}
+                    {/*Where category would be*/}
                   </td>
                   <td>
                     <input
@@ -537,23 +530,13 @@ const setErrorWithTimer = (message, duration = 3000) => {
                     </select>
                   </td>
                   <td>
-                    <select
-                      value={newItem.location}
-                      onChange={(e) => handleNewItemChange(e, 'location')}
-                    >
-                      <option value="Pantry">Pantry</option>
-                      <option value="Fridge">Fridge</option>
-                      <option value="Freezer">Freezer</option>
-                    </select>
+                    {/* Where pantry would be */}
                   </td>
                   <td>
-                    {/* <div className="inventory-edit-buttons"> */}
                       <button onClick={handleAddItem}>Add Item</button>
                   </td>
                   <td>
-                      {/* Close Add item Button */}
                       <button onClick={() => setShowAddRow(false)} className="close-button">X</button>
-                    {/* </div> */}
                   </td>
               </tr>
             ) : (

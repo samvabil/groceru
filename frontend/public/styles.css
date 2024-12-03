@@ -3,7 +3,34 @@
     margin:0;
     height: 100%;
 }
+/******************General table styling*****************/
+table {
+    width: 100%;
+    margin-top: 10px;
+    border-collapse: collapse;
+    background-color: #E1F1DF;
+    border-radius: 5px;
+    overflow: hidden;
+}
 
+table th, table td {
+    padding: 10px;
+    text-align: center;
+    border: 1px solid #A7D8B8;
+}
+
+table tbody tr:nth-child(odd) {
+    background-color: #F4FBF1;
+}
+
+table tbody tr:nth-child(even) {
+    background-color: #D9ECD8;
+}
+
+table tbody tr:hover {
+    background-color: #B2D8A8;
+}
+/*******************************************************/
 /***************** Nav bar styling *********************/
 .navbar {
     position: sticky;
@@ -324,23 +351,12 @@
 }
 .inventory-table th, td {
     padding: 8px;
+    text-align: center;
 }
-/* .inventory-table td { 
-    width: 10%;
-} */
 
 .inventory-table tr {
     align-items: center;
     text-align: center;
-}
-table tbody tr:nth-child(odd) {
-    background-color: #f8ffe6;
-} 
-table tbody tr:nth-child(even) {
-    background-color: #b1d49c;
-}
-table tbody tr:hover {
-    background-color: #7AAC99; 
 }
 
 .inventory-info { 
@@ -430,23 +446,6 @@ table tbody tr:hover {
 }
 /********************************************************************************/
 
-/*********************************** General Button Styling *********************/
-button, .add-button, .submit-button, .shelf-life-button {
-    background-color: #C4C4C4;
-    color: #2C3E50;
-    padding: 8px 15px;
-    border-radius: 5px;
-    cursor: pointer;
-    font-weight: 600;
-    margin: 5px;
-    border: none;
-}
-
-button:hover, .add-button:hover, .submit-button:hover, .shelf-life-button:hover {
-    background-color: #5D6D7E;
-    color: #FFFFFF;
-}
-/***********************************************************************************/
 /**************** Shelf Life Tooltip Styling *************************************/
 .shelf-life-tooltip {
     position: relative;
@@ -478,62 +477,90 @@ button:hover, .add-button:hover, .submit-button:hover, .shelf-life-button:hover 
 /****************************** Grocery List Page Styling *******************************/
 .grocery-container {
     font-family: "Maitree", serif;
-    font-weight: 500;
-    background-color: #F0EFEA;
+    font-weight:500;
+    background-color: #E9E8DF;
     height: auto; /* Adjust height dynamically */
     min-height: 100vh;
-    border: solid #F0EFEA;
+    border:solid, #E9E8DF;
 }
 
 .grocery-container button {
+    font-family: "Maitree", serif;
+    font-weight: 600;
+    background-color: #D9D9D9;
+    border-radius: 10px;
     display: flex;
-    align-items: center;
-    justify-content: center;
+    align-items: center; 
+    justify-content: center; 
     gap: 7px;
-    border: solid #2C3E50;
+    border:solid, #1F3A2A;
+}
+
+.grocery-container button:hover {
+    background-color: #375e47; 
+    color:#f6f6ea;
+    cursor: pointer;
 }
 
 .grocery-welcome {
     text-align: center;
-    font-size: medium;
+    font-size: small;
     border-radius: 20px;
     max-width: 90%;
     height: 40px;
-    margin: 0 auto;
-    color: #2C3E50;
+    margin-left: auto;
+    margin-right: auto;
+    color: #1F3A2A;
 }
 
 .grocery-options-and-table {
-    background-color: #A7D8B8;
-    padding: 20px;
+    background-color: #629584;
+    padding: 20px; 
     border-radius: 10px;
     max-width: 85%;
-    margin: 20px auto;
-    position: relative;
-    z-index: 1;
+    height:auto;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 20px;
+    position: relative; /* Set to relative or absolute */
+    z-index: 1; 
 }
 
 .grocery-table-options {
     display: flex;
-    gap: 12px;
-    background-color: #145A32; /* Dark green */
+    flex-direction: row;
+    gap: 10px;
+    margin-left: 65px;
+    background-color: #356958;
     border-radius: 10px;
     max-width: fit-content;
-    padding: 12px;
+    padding: 10px;
     box-shadow: 0 4px 4px rgba(0, 0, 0, 0.3);
 }
 
 .grocery-table {
-    background-color: #E1F1DF;
+    background-color: #b1d49c;
     max-width: 90%;
-    margin: 15px auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-left: auto;
+    margin-right: auto;
     border-radius: 10px;
+    margin-top: 15px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+
+    background-color: transparent; /* Override background if needed */
+    padding: 0; /* Remove any extra padding */
+    border-radius: 0; /* Remove or adjust the border radius */
+    box-shadow: none; /* Remove or adjust the shadow */
 }
 
 .grocery-table table {
     width: 100%;
-    padding: 20px;
+    min-width: 100%;
+    max-height:min-content;
+    padding: 20px; 
     border-collapse: collapse;
     border-radius: 10px;
     overflow: hidden;
@@ -542,18 +569,6 @@ button:hover, .add-button:hover, .submit-button:hover, .shelf-life-button:hover 
 .grocery-table th, .grocery-table td {
     padding: 8px;
     text-align: center;
-}
-
-.grocery-table tbody tr:nth-child(odd) {
-    background-color: #F4FBF1;
-}
-
-.grocery-table tbody tr:nth-child(even) {
-    background-color: #D9ECD8;
-}
-
-.grocery-table tbody tr:hover {
-    background-color: #B2D8A8;
 }
 
 /* Error Message */
@@ -582,69 +597,265 @@ button:hover, .add-button:hover, .submit-button:hover, .shelf-life-button:hover 
     gap: 10px;
     justify-content: center;
 }
-/*********************************add item button in grocery list**************/
-.add-item-button, .button {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    background-color: #C4C4C4;
-    color: #2C3E50;
-    padding: 10px 20px;
+
+/********************************************************************************/
+/******************Grocery form styling******************************************/
+.grocery-form { 
+    max-width: 60%;
+}
+/****************************** Recipe Bot Styling *******************************/
+
+.chatbot-container {
+    font-family: "Maitree", serif;
+    position: absolute;
+    top: 150px; /* Adjust this value to move the chatbot lower */
+    right: 20px; /* Keep it on the far right */
+    z-index: 1000; /* Ensure it appears on top of other elements */
+    width: 400px; /* Set a fixed width for consistency */
+    background-color: #fff; /* Optional: Give it a background */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Optional: Add shadow for better visibility */
+    border-radius: 8px; /* Optional: Rounded corners */
+    overflow: hidden; /* Ensure content stays inside */
+}
+
+.button-container {
+    font-family: "Maitree", serif;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    border-bottom: 1px solid #e9ecef;
+    z-index: 1010;
+}
+.button-container .welcome-button {
+    font-family: "Maitree", serif;
+    margin: 0 auto; /* Center this button */
+}
+
+.button-container .close-button {
+    font-family: "Maitree", serif;
+    margin-left: auto; /* Pushes the close button to the far right */
+}
+
+/* Style for the scrollable modal inside the chatbot */
+.chatbot-container .scrollable-modal {
+    font-family: "Maitree", serif;
+    max-height: 600px; /*Limit height */
+    overflow-y: auto; /*Enable scrolling for content */
+    padding: 10px; /*Add padding for better spacing */
+    padding-bottom: 200px;
+
+}
+/* Add some space between links */
+.scrollable-modal ul li {
+    font-family: "Maitree", serif;
+    margin-bottom: 20px; /* Ensure consistent spacing between items */
+}
+/******************************RECIPES***************************************************/
+.fern-color-table img {
+    max-width: 100px;
+    max-height: 100px;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.fern-color-table img:hover {
+    transform: scale(1.05);
+    transition: transform 0.2s ease-in-out;
+}
+
+/* Recipe Journal Container */
+.recipe-journal-container {
+    font-family: "Maitree", serif;
+    background-color: #E9E8DF;
+    color: rgb(3, 3, 3);
+    padding: 20px;
     border-radius: 10px;
-    border: solid #2C3E50;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+.recipe-welcome {
+    text-align: center;
+    font-size: small;
+    border-radius: 20px;
+    max-width: 90%;
+    height: 40px;
+    margin-left: auto;
+    margin-right: auto;
+    color: #1F3A2A;
+}
+
+/* Button Styles */
+.generate-recipes-button {
     font-family: "Maitree", serif;
     font-weight: 600;
+    color: rgb(3, 3, 3);
+    padding: 10px 20px;
+    border:solid, #1F3A2A;
+    border-radius: 10px;
+    cursor: pointer;
+}
+.generate-recipes-button:hover {
+    background-color: #1e4019;
+    color: #f3f7f2;
+}
+
+.delete-button {
+    background-color: #D9D9D9;
+    font-weight: 600;
+    font-family: "Maitree", serif;
+    border-radius: 10px;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.delete-button:hover {
+    color: #375e47;
+}
+.cook-now-button {
+    background-color: #D9D9D9;
+    font-family: "Maitree", serif;
+    font-weight: 600;
+    padding: 8px 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: solid #1F3A2A;
+}
+.cook-now-button:hover {
+    background-color: #1e4019;
+    color: #f3f7f2;
+}
+/* Table Styles */
+.recipes-table {
+    font-weight: 500;
+    width: 100%;
+    margin-top: 20px;
+    border-radius: 10px;
+}
+
+.recipes-table th, .recipes-table td {
+    padding: 10px;
+    text-align: left;
+    border: 1px solid #b1d49c;
+}
+
+.recipes-table th {
+    color: rgb(0, 0, 0);
+}
+h1, h2 {
+    color: #000000;
+}
+
+/*********************************************************************************/
+.missing-ingredient-form {
+    font-family: "Maitree", serif;
+    font-weight: 500;
+    background-color:#b3d8a8;
+    padding: 20px;
+    border-radius: 8px;
+    border:#356958;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    max-width: 600px;
+    margin: 20px auto;
+}
+
+.missing-ingredient-form h3 {
+    font-family: "Maitree", serif;
+    color: #000000; /* Complementary dark text color */
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+
+.missing-ingredient-form .subtext {
+    font-family: "Maitree", serif;
+    font-size: 14px;
+
+    color: #000000;
+    margin-bottom: 20px;
+}
+
+.ingredient-row {
     display: flex;
     align-items: center;
-    gap: 7px;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #367533;
+}
+
+.ingredient-row label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    color: #000000;
+}
+
+.ingredient-row input[type="number"] {
+    width: 60px;
+    padding: 5px;
+    font-size: 14px;
+    border: 1px solid #D1D1D1;
+    border-radius: 4px;
+    background-color: #FFFFFF;
+    transition: border-color 0.2s ease-in-out;
+}
+
+.ingredient-row input[type="number"]:focus {
+    border-color: #367533; /* Accent color */
+    outline: none;
+}
+
+.ingredient-row input[type="checkbox"] {
+    accent-color: #265023; 
+    transform: scale(1.2);
     cursor: pointer;
-} 
-
-/******************************************Random things in grocery list*************/
-.input-field {
-    background-color: #E1F1DF;
-    padding: 8px;
-    border-radius: 5px;
-    border: solid 1px #A7D8B8;
-    width: 100%;
-    margin: 5px 0;
 }
 
-.button-group {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 15px;
+.add-to-grocery-button {
+    background-color: #D9D9D9; 
+    font-family: "Maitree", serif;
+    font-weight: 500;
+    font-weight: 600;
+    padding: 8px 15px;
+    border-radius: 10px;
+    font-size: 14px; /* Reduced font size */
+    padding: 8px 12px; /* Reduced padding */
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: background-color 0.3s ease-in-out, transform 0.2s ease-in-out;
+    margin-top: 20px; /* Add spacing between button and form elements */
 }
 
-table {
-    width: 100%;
-    margin-top: 10px;
-    border-collapse: collapse;
-    background-color: #E1F1DF;
-    border-radius: 5px;
-    overflow: hidden;
+.add-to-grocery-button:hover {
+    background-color: #1e4019; /* Slightly darker green */
+    color: #f3f7f2;
 }
 
-table th, table td {
-    padding: 10px;
+.add-to-grocery-button:active {
+    transform: scale(1);
+    background-color: #163015;
+}
+
+/* Success message styling */
+.recipe-success-message {
+    color: #ffffff; /* Green color for success text */
+    background-color: #2C3E50; /* Light green background */
+    border: #ffd6d6; /* Subtle border */
+    padding: 12px 16px; /* Padding for text area */
+    border-radius: 8px; 
+    font-weight: 500;
+    max-width: fit-content;
     text-align: center;
-    border: 1px solid #A7D8B8;
+    position: fixed;
+    top: 15%; /* Placement from the top */
+    left: 50%; /* Centered horizontally */
+    transform: translate(-50%, -50%); /* Adjusted centering */
+    transition: opacity 0.4s ease, transform 0.4s ease; /* Smooth animation */
+    opacity: 0; /* Start hidden */
+    z-index: 1000; /* Ensure it’s above other content */
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); /* Slight shadow for depth */
 }
-
-table tbody tr:nth-child(odd) {
-    background-color: #F4FBF1;
+.recipe-success-message.show {
+    opacity: 1; /* Fully visible */
+    transform: translate(-50%, -40%); /* Slight upward animation on display */
 }
-
-table tbody tr:nth-child(even) {
-    background-color: #D9ECD8;
-}
-
-table tbody tr:hover {
-    background-color: #B2D8A8;
-}
-
-.button-group {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 15px;
-}
+/*********************************************************************************/

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { addGroceryItem } from '/src/api/grocery-API-calls';
-import { categorizeItem } from '/src/api/openai-api-calls.js';
+import { categorizeItem, locateItem } from '/src/api/openai-api-calls.js';
 
 const GroceryForm = ({ onSubmit }) => {
   const [groceryItems, setGroceryItems] = useState([]);
@@ -16,17 +16,14 @@ const GroceryForm = ({ onSubmit }) => {
   };
 
   const validateNewItem = () => {
-    if (!newItem.item_name.trim() && !newItem.quantity && !newItem.location.trim()) {
-      return "🌸 Oops! It looks like you forgot to add an item name, category, quantity, and location!";
+    if (!newItem.item_name.trim() && !newItem.quantity ) {
+      return "🌸 Oops! It looks like you forgot to add an item name or quantity!";
     }
     if (!newItem.item_name.trim()) {
       return "🌷 Please give your item a name!";
     }
     if (!Number.isInteger(parseInt(newItem.quantity)) || parseInt(newItem.quantity) <= 0) {
       return "🔢 Please enter a positive quantity.";
-    }
-    if (!newItem.location.trim()) {
-      return "📍 Please select a location!";
     }
     return null;
   };
@@ -39,11 +36,14 @@ const GroceryForm = ({ onSubmit }) => {
     }
 
     const category = await categorizeItem(newItem.item_name);
+    const location = await locateItem(newItem.item_name);
+    
     const newItemToAdd = {
       ...newItem,
       item_id: groceryItems.length + 1,
       category,
       quantity: parseInt(newItem.quantity),
+      location,
     };
 
     setGroceryItems([...groceryItems, newItemToAdd]);
@@ -60,8 +60,7 @@ const GroceryForm = ({ onSubmit }) => {
 
     try {
       const newItems = await Promise.all(groceryItems.map(async (item) => {
-        await addGroceryItem(item);
-        return item;
+        return await addGroceryItem(item);
       }));
       onSubmit(newItems); // Transfer items to GroceryList
       setGroceryItems([]); // Clear form items
@@ -138,7 +137,7 @@ const GroceryForm = ({ onSubmit }) => {
           value={newItem.quantity}
           onChange={(e) => handleNewItemChange(e, 'quantity')}
         />
-        <select
+        {/* <select
           value={newItem.location}
           onChange={(e) => handleNewItemChange(e, 'location')}
         >
@@ -146,7 +145,7 @@ const GroceryForm = ({ onSubmit }) => {
           <option value="Pantry">Pantry</option>
           <option value="Fridge">Fridge</option>
           <option value="Freezer">Freezer</option>
-        </select>
+        </select> */}
       </div>
 
       <div>

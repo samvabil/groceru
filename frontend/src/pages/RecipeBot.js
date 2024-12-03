@@ -9,19 +9,40 @@ import {
 const RecipeBot = () => {
     const [diet, setDiet] = useState('');
     const [allergies, setAllergies] = useState([]);
-    const [calorieRange, setCalorieRange] = useState('');
     const [cuisineType, setCuisineType] = useState('');
     const [recipes, setRecipes] = useState([]);
     const [responseMessage, setResponseMessage] = useState('');
     const [showAllergies, setShowAllergies] = useState(false);
-    const [showCalorieRange, setShowCalorieRange] = useState(false);
     const [showCuisineType, setShowCuisineType] = useState(false);
-    const [chatStep, setChatStep] = useState(0);
+    const [showDietOptions, setShowDietOptions] = useState(false);
     const [savedRecipes, setSavedRecipes] = useState({});
     const [favoriteRecipes, setFavoriteRecipes] = useState({});
+    const [showModal, setShowModal] = useState(false);
+    const [farewellMessage, setFarewellMessage] = useState('');
+    const [hoveredRecipe, setHoveredRecipe] = useState(null);
 
-    const handleChatbotClick = () => {
-        setChatStep(1); // Start the chatbot interaction
+    const resetSession = () => {
+        setDiet('');
+        setAllergies([]);
+        setCuisineType('');
+        setRecipes([]);
+        setResponseMessage('');
+        setShowAllergies(false);
+        setShowCuisineType(false);
+        setShowDietOptions(false);
+        setSavedRecipes({});
+        setFavoriteRecipes({});
+        setFarewellMessage('');
+    };
+
+    const openChatbot = () => {
+        setShowModal(true);
+        resetSession();
+    };
+
+    const closeChatbotWithMessage = () => {
+        setShowModal(false);
+        setFarewellMessage('Goodbye! Let us know if you need recipes later! 🍊');
     };
 
     const handleDietClick = (selectedDiet) => {
@@ -35,23 +56,19 @@ const RecipeBot = () => {
                 ? prevAllergies.filter((allergy) => allergy !== selectedAllergy)
                 : [...prevAllergies, selectedAllergy]
         );
-        setShowCalorieRange(true);
-    };
-
-    const handleCalorieRangeClick = (selectedCalorieRange) => {
-        setCalorieRange(selectedCalorieRange);
         setShowCuisineType(true);
     };
+   
 
     const handleCuisineTypeClick = (selectedCuisineType) => setCuisineType(selectedCuisineType);
 
     const submitPreferences = async () => {
-        if (!diet || !calorieRange || !cuisineType) {
-            setResponseMessage('Please select a diet, calorie range, and cuisine type.');
+        if (!diet || !cuisineType) {
+            setResponseMessage('Please select a diet and cuisine type.');
             return;
         }
 
-        const items = { diet, allergies, calorieRange, cuisineType };
+        const items = { diet, allergies, cuisineType };
 
         try {
             const data = await fetchRecipesFromBackend(items);
@@ -97,6 +114,14 @@ const RecipeBot = () => {
         }
     };
 
+    const handleMouseEnter = (index) => {
+        setHoveredRecipe(index);
+    };
+
+    const handleMouseLeave = () => {
+        setHoveredRecipe(null);
+    };
+
     const boxStyle = (isSelected) => ({
         cursor: 'pointer',
         border: '1px solid #ccc',
@@ -110,38 +135,63 @@ const RecipeBot = () => {
     });
 
     return (
-        <div>
-            <button onClick={handleChatbotClick} style={{ marginTop: '20px', padding: '10px 20px', cursor: 'pointer' }}>
-                Chatbot
-            </button>
+        <div className="chatbot-container">
+            <div className="button-container">
+                <button
+                    className="welcome-button"
+                    onClick={openChatbot}
+                    style={{ padding: '10px 20px', cursor: 'pointer' }}
+                >
+                    🍊 Welcome to RecipeBot!
+                </button>
+                {showModal && (
+                    <button
+                        className="close-button"
+                        onClick={() => {
+                            resetSession();
+                            setShowModal(false);
+                        }}
+                        style={{ padding: '5px 10px', cursor: 'pointer', float: 'right' }}
+                    >
+                        ❌
+                    </button>
+                )}
+            </div>
 
-            {chatStep === 1 && (
-                <div>
-                    <p>Hey, how are you?</p>
-                    <button onClick={() => setChatStep(2)}>Hungry</button>
-                    <button onClick={() => setChatStep(3)}>Not Hungry</button>
-                </div>
-            )}
+            {farewellMessage && <p style={{ marginTop: '10px', color: '#ff6347' }}>{farewellMessage}</p>}
 
-            {chatStep === 2 && (
-                <div>
-                    <p>What do you want to cook?</p>
-                    <h2>Select Your Dietary Preferences</h2>
+            {showModal && (
+                <div className="scrollable-modal"style={{
+                    maxHeight: '600px', // Fixed scrollable height
+                    overflowY: 'auto', // Allow vertical scrolling
+                    overflowX: 'hidden',
+                    padding: '10px',
+                    position: 'relative', 
+                }}
+            >
+                    
+                    <p>How are you feeling today?</p>
+                    <button onClick={() => setShowDietOptions(true)}>Hungry 😋</button>
+                    <button onClick={closeChatbotWithMessage}>Not Hungry 🚫</button>
 
-                    <h3>Diet:</h3>
-                    {['vegetarian', 'vegan', 'low-sugar', 'high-protein', 'high-fiber', 'alcohol-free', 'balanced', 'None'].map((option) => (
-                        <div
-                            key={option}
-                            onClick={() => handleDietClick(option)}
-                            style={boxStyle(diet === option)}
-                        >
-                            {option}
-                        </div>
-                    ))}
+                    {showDietOptions && (
+                        <>
+                            <h3>Select Diet Preference🥗🍽️:</h3>
+                            {['vegetarian', 'vegan', 'low-sugar', 'high-protein', 'high-fiber', 'alcohol-free', 'balanced', 'None'].map((option) => (
+                                <div
+                                    key={option}
+                                    onClick={() => handleDietClick(option)}
+                                    style={boxStyle(diet === option)}
+                                >
+                                    {option}
+                                </div>
+                            ))}
+                        </>
+                    )}
 
                     {showAllergies && (
                         <>
-                            <h3>Allergies:</h3>
+                            <h3>Allergies🤧:</h3>
                             {['Gluten', 'Dairy', 'Eggs', 'Soy', 'Wheat', 'Fish', 'None'].map((option) => (
                                 <div
                                     key={option}
@@ -154,24 +204,9 @@ const RecipeBot = () => {
                         </>
                     )}
 
-                    {showCalorieRange && (
-                        <>
-                            <h3>Calorie Range:</h3>
-                            {['0-500', '500-1000', '1000-1500', '1500-2000'].map((option) => (
-                                <div
-                                    key={option}
-                                    onClick={() => handleCalorieRangeClick(option)}
-                                    style={boxStyle(calorieRange === option)}
-                                >
-                                    {option}
-                                </div>
-                            ))}
-                        </>
-                    )}
-
                     {showCuisineType && (
                         <>
-                            <h3>Cuisine Type:</h3>
+                            <h3>Cuisine Type🍴:</h3>
                             {['Italian', 'Mexican', 'Chinese', 'Indian', 'Japanese', 'Greek', 'French', 'Thai', 'Spanish', 'Mediterranean'].map((option) => (
                                 <div
                                     key={option}
@@ -187,46 +222,72 @@ const RecipeBot = () => {
                     <button onClick={submitPreferences} style={{ marginTop: '20px', padding: '10px 20px', cursor: 'pointer' }}>
                         Submit
                     </button>
-                </div>
-            )}
+                    <h3>Response:</h3>
+                    <p>{responseMessage}</p>
 
-            {chatStep === 3 && (
-                <div>
-                    <p>Would you like to cook?</p>
-                    <button onClick={() => setChatStep(2)}>Yes</button>
-                    <button onClick={() => setChatStep(4)}>No</button>
-                </div>
-            )}
+                    {recipes.length > 0 && (
+    <ul>
+        {recipes.map((recipe, index) => (
+            <li key={index} style={{ position: 'relative', marginBottom: '30px' }}>
+                <a
+                    href={recipe.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onMouseEnter={() => handleMouseEnter(index)}
+                    onMouseLeave={handleMouseLeave}
+                >
+                    {recipe.title}
+                </a>
+                <span
+                    style={{ marginLeft: '10px', cursor: 'pointer' }}
+                    onClick={() => handleSaveClick(index)}
+                >
+                    {savedRecipes[index] ? '💾 Saved' : '💾 Save'}
+                </span>
+                <span
+                    style={{ marginLeft: '10px', cursor: 'pointer' }}
+                    onClick={() => handleFavoriteClick(index)}
+                >
+                    {favoriteRecipes[index] ? '❤️ Favorited' : '❤️ Favorite'}
+                </span>
+                {hoveredRecipe === index && (
+                    <div
+                        style={{
+                            position: 'absolute',
+                            backgroundColor: '#f9f9f9',
+                            top: '100%', // Position below the link
+                            left: '0',
+                            border: '1px solid #ccc',
+                            zIndex: 10,
+                            width: '50%',
+                            maxHeight: '160px', // Limit preview height
+                            overflow: 'auto', // Make preview scrollable if needed
+                            boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)',
+                            borderRadius: '8px',
+                            top:
+                            index === recipes.length - 1 // For the last link
+                            ? '-180px'
+                            : index === recipes.length - 2 // For the second-to-last link
+                            ? '-150px'
+                            : '30px', // For all other links
+                            left: '0',
+                        }}
+                    >
+                        <strong>{recipe.title}</strong>
+                        {recipe.image && (
+                            <img
+                                src={recipe.image}
+                                alt={recipe.title}
+                                style={{ width: '100px', height: '60px', borderRadius: '8px' }}
+                            />
+                        )}
+                    </div>
+                )}
+            </li>
+        ))}
+    </ul>
+)}
 
-            {chatStep === 4 && <p>See you soon!</p>}
-
-            <h3>Response:</h3>
-            <p>{responseMessage}</p>
-
-            {recipes.length > 0 && (
-                <div>
-                    <h3>Recipes:</h3>
-                    <ul>
-                        {recipes.map((recipe, index) => (
-                            <li key={index}>
-                                <a href={recipe.link} target="_blank" rel="noopener noreferrer">
-                                    {recipe.title} - {Math.round(recipe.calories)} calories
-                                </a>
-                                <span
-                                    style={{ marginLeft: '10px', cursor: 'pointer' }}
-                                    onClick={() => handleSaveClick(index)}
-                                >
-                                    {savedRecipes[index] ? '💾 Saved' : '💾 Save'}
-                                </span>
-                                <span
-                                    style={{ marginLeft: '10px', cursor: 'pointer' }}
-                                    onClick={() => handleFavoriteClick(index)}
-                                >
-                                    {favoriteRecipes[index] ? '❤️ Favorited' : '❤️ Favorite'}
-                                </span>
-                            </li>
-                        ))}
-                    </ul>
                 </div>
             )}
         </div>

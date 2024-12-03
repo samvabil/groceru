@@ -18,6 +18,24 @@ export const categorizeItem = async (itemName) => {
     }
 };
 
+export const locateItem = async (itemName) => {
+    try {
+        const response = await fetch(`${BACK_URL}locate_item`, { 
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ item_name: itemName }), // Send item_name directly
+        });
+        
+        const data = await response.json();
+        return data.location || "";
+    } catch (error) {
+        console.error("Error categorizing item:", error);
+        return "";
+    }
+};
+
 
 export const cleanIngredients = async (ingredientsList) => {
     try {
