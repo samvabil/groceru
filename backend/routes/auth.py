@@ -82,7 +82,7 @@ def recover_password():
         conn.close()
         if user: 
             token = generate_confirmation_token(email)
-            reset_url = f"http://localhost:3000/reset_password?token={token}"  
+            reset_url = f"{current_app.config['FRONTEND_URL']}/reset_password?token={token}"
 
             # Link for testing: 
             print(f"Password reset link for testing: {reset_url}")

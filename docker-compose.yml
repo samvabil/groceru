@@ -1,9 +1,12 @@
 services:
   frontend:
-    image: eggsiebacon/frontend:latest
+    image: eggsiebacon/frontend:prod
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
     platform: linux/amd64
     ports:
-      - "3000:3000"
+      - "3000:8080"
     volumes:
       - ./frontend:/app
       - /app/node_modules
@@ -12,10 +15,11 @@ services:
     depends_on:
       - backend
     environment:
-      - NODE_ENV=development
-    command: npm start
+      - NODE_ENV=production
+    env_file:
+      - ./frontend/.env
   backend:
-    image: eggsiebacon/backend:latest
+    image: eggsiebacon/backend:prod
     build:
       context: ./backend
       dockerfile: Dockerfile
@@ -28,8 +32,10 @@ services:
     networks:
       - app-network
     environment:
-      - FLASK_ENV=production
-      - FLASK_APP=app.py
+      - FLASK_DEBUG=0
+    env_file:
+      - ./backend/.env
+
 networks:
   app-network:
     driver: bridge

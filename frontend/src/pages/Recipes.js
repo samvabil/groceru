@@ -17,7 +17,7 @@ const Recipes = () => {
     const [favoritedRecipes, setFavoritedRecipes] = useState([]);
     const [hoveredLink, setHoveredLink] = useState(null);
     const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-    const BACK_URL = 'http://localhost:5001/';
+    const BACK_URL = process.env.REACT_APP_BACKEND_URL;
 
     // Fetch user's first name
     useEffect(() => {
@@ -34,7 +34,7 @@ const Recipes = () => {
     const fetchSavedRecipes = async () => {
         const token = localStorage.getItem('token');
         try {
-            const response = await fetch(`${BACK_URL}recipe_items`, {
+            const response = await fetch(`${BACK_URL}/api/recipe_items`, {
                 method: 'GET',
                 credentials: 'include',
                 headers: {
@@ -54,7 +54,7 @@ const Recipes = () => {
     const fetchFavoritedRecipes = async () => {
         const token = localStorage.getItem('token');
         try {
-            const response = await fetch(`${BACK_URL}recipe_items1`, {
+            const response = await fetch(`${BACK_URL}/api/recipe_items1`, {
                 method: 'GET',
                 credentials: 'include',
                 headers: {
@@ -134,7 +134,7 @@ const Recipes = () => {
     const handleSaveRecipe = async (recipe) => {
         console.log('Saving recipe:', recipe);
         try {
-            const response = await fetch(`${BACK_URL}recipe_items`, {
+            const response = await fetch(`${BACK_URL}/api/recipe_items`, {
                 method: 'POST',
                 credentials: 'include',
                 headers: {
@@ -153,7 +153,7 @@ const Recipes = () => {
 
     const deleteRecipe = async (recipeTitle) => {
         try {
-            const response = await fetch(`${BACK_URL}recipe_items`, {
+            const response = await fetch(`${BACK_URL}/api/recipe_items`, {
                 method: 'DELETE',
                 credentials: 'include',
                 headers: {

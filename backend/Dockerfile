@@ -1,25 +1,27 @@
-# backend/Dockerfile
-FROM python:3.10
+# Step 1: Base image
+FROM python:3.10-slim
 
-# Set environment variables
-ENV PYTHONDONTWRITEBYTECODE 1
-ENV PYTHONUNBUFFERED 1
+# Step 2: Environment Variables
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+ENV FLASK_APP=app.py
+ENV PORT=8080
 
-# Set the working directory inside the container
+# Step 3: Set working directory
 WORKDIR /app
 
-# Copy the requirements file to install dependencies
+# Step 4: Install dependencies
 COPY requirements.txt .
-
-RUN apt-get update && apt-get install -y sqlite3
-# Install dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy the rest of the application code
+# Step 5: Install additional dependencies (like sqlite3)
+RUN apt-get update && apt-get install -y sqlite3
+
+# Step 6: Copy the rest of the application
 COPY . .
 
-# Expose the port that the Flask app runs on
+# Step 7: Expose the default port
 EXPOSE 8080
 
-# Start the Flask application
-CMD ["sh", "-c", "python database/query_groceru.py && flask run --host=0.0.0.0 --port=8080"]
+# Step 8: Start the application
+CMD ["sh", "-c", "python database/query_groceru.py && flask run --host=0.0.0.0 --port=$PORT"]

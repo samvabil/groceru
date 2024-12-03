@@ -1,21 +1,16 @@
-# frontend/Dockerfile
-# Use an official Node.js image for development
-FROM node:18
+FROM node:18-buster
 
-# Set working directory inside the container
+# Install a simple HTTP server
+RUN npm install -g serve
+
+# Set the working directory
 WORKDIR /app
 
-# Copy package.json and package-lock.json to install dependencies
-COPY package.json package-lock.json ./
+# Copy the React build output into the Docker image
+COPY build/ .
 
-# Install dependencies
-RUN npm install
+# Expose the port
+EXPOSE 8080
 
-# Copy the rest of the application code
-COPY . .
-
-# Expose the port that the React app runs on
-EXPOSE 3000
-
-# Start the React development server
-CMD ["npm", "start"]
+# Serve the React app
+CMD ["serve", "-s", ".", "-l", "8080"]

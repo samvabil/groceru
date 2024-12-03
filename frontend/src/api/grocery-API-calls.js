@@ -1,10 +1,10 @@
-const BACK_URL = 'http://localhost:5001/';
-const FRONT_URL = 'http://localhost:3000/';
+const BACK_URL = process.env.REACT_APP_BACKEND_URL;
+const FRONT_URL = process.env.REACT_APP_FRONTEND_URL;
 
 // Fetch groceries from inventory (GET request)
 export const getInventoryItems = async () => {
   try {
-    const response = await fetch(`${BACK_URL}inventory_items`, {
+    const response = await fetch(`${BACK_URL}/inventory_items`, {
       method: 'GET',
       credentials: 'include',
     });
@@ -21,7 +21,7 @@ export const getInventoryItems = async () => {
 // Fetch groceries from grocery (GET request)
 export const getGroceryItems = async () => {
   try {
-    const response = await fetch(`${BACK_URL}grocery_items`, {
+    const response = await fetch(`${BACK_URL}/grocery_items`, {
       method: 'GET',
       credentials: 'include',
     });
@@ -43,7 +43,7 @@ export const addGroceryItem = async (newItem, fromGroceryPage = true) => {
       in_list: fromGroceryPage ? 1 : 0 // Use 1 if from the grocery page, otherwise 0
     };
 
-    const response = await fetch(`${BACK_URL}items`, {
+    const response = await fetch(`${BACK_URL}/items`, {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -67,7 +67,7 @@ export const addGroceryItem = async (newItem, fromGroceryPage = true) => {
 // Delete an inventory item (DELETE request)
 export const deleteInventoryItem = async (id) => {
   try {
-    const response = await fetch(`${BACK_URL}inventory_items/${id}`, {
+    const response = await fetch(`${BACK_URL}/inventory_items/${id}`, {
       method: 'DELETE',
       credentials: 'include',
     });
@@ -86,7 +86,7 @@ export const deleteInventoryItem = async (id) => {
 // Delete a grocery list item (DELETE request)
 export const deleteGroceryItem = async (id) => {
   try {
-    const response = await fetch(`${BACK_URL}grocery_items/${id}`, {
+    const response = await fetch(`${BACK_URL}/grocery_items/${id}`, {
       method: 'DELETE',
       credentials: 'include',
     });
@@ -105,7 +105,7 @@ export const deleteGroceryItem = async (id) => {
 // Update a grocery item (PUT)
 export const updateGroceryItem = async (id, updatedItem) => {
   try {
-    const response = await fetch(`${BACK_URL}items/${id}`, {
+    const response = await fetch(`${BACK_URL}/items/${id}`, {
       method: 'PUT',
       credentials: 'include',
       headers: {
@@ -137,7 +137,7 @@ export const register = async (formData) => {
           password: formData.password,
       };
 
-      const response = await fetch(`${BACK_URL}register`, {
+      const response = await fetch(`${BACK_URL}/register`, {
           method: 'POST',
           headers: {
               'Content-Type': 'application/json',
@@ -153,7 +153,7 @@ export const register = async (formData) => {
       // Optional: Display a success message or notification before redirecting
       alert('Registration successful! Redirecting to login...'); // Optional alert
 
-      window.location.href = `${FRONT_URL}login`; // Route user to login on registration
+      window.location.href = `${FRONT_URL}/login`; // Route user to login on registration
   } catch (error) {
     throw error;
   }
@@ -162,7 +162,7 @@ export const register = async (formData) => {
 // Log in user
 export const login = async (formData) => {
   try {
-    const response = await fetch(`${BACK_URL}login`, {
+    const response = await fetch(`${BACK_URL}/login`, {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -192,7 +192,7 @@ export const login = async (formData) => {
 // Logout logged in user
 export const Logout = async () => {
   try {
-    const response = await fetch(`${BACK_URL}logout`, {
+    const response = await fetch(`${BACK_URL}/logout`, {
       method: 'POST',
       credentials: 'include',
     });
@@ -209,7 +209,7 @@ export const Logout = async () => {
 
 // Trigger server to send the recovery email
 export const SendRecoveryEmail = async (email) => {
-  const response = await fetch(`${BACK_URL}recover_password`, {
+  const response = await fetch(`${BACK_URL}/recover_password`, {
     method: 'POST',
     headers: {
         'Content-Type': 'application/json',
@@ -229,7 +229,7 @@ export const SendRecoveryEmail = async (email) => {
 
 // Trigger server to update user's password
 export const resetPassword = async (token, newPassword) => {
-  const response = await fetch(`${BACK_URL}reset_password/${token}`, {
+  const response = await fetch(`${BACK_URL}/reset_password/${token}`, {
       method: 'POST',
       headers: {
           'Content-Type': 'application/json',
@@ -248,7 +248,7 @@ export const resetPassword = async (token, newPassword) => {
 // Check login status for debugging
 export const checkLoginStatus = async () => {
   try {
-    const response = await fetch(`${BACK_URL}login_status`, {
+    const response = await fetch(`${BACK_URL}/login_status`, {
       method: 'GET',
       credentials: 'include',
       headers: {
@@ -274,7 +274,7 @@ export const checkLoginStatus = async () => {
 export const updateItemInList = async (itemIds, inListValue) => {
   console.log('Sending bulk update request for items:', itemIds, 'with in_list value:', inListValue);
   try {
-    const response = await fetch(`${BACK_URL}send_to_list`, {
+    const response = await fetch(`${BACK_URL}/send_to_list`, {
       method: 'PUT',
       credentials :  'include',
       headers: {
@@ -298,9 +298,10 @@ export const updateItemInList = async (itemIds, inListValue) => {
   }
 };
 
+/*
 export const fetchShelfLife = async (productName, location) => {
   try {
-    const response = await fetch(`http://localhost:5001/shelf_life?name=${productName}&location=${location}`);
+    const response = await fetch(`${BACK_URL}/shelf_life?name=${productName}&location=${location}`);
     
     if (!response.ok) {
       throw new Error(`Error: ${response.statusText}`);
@@ -320,6 +321,36 @@ export const fetchShelfLife = async (productName, location) => {
 
     // Case: Shelf life info returned as an object
     return { shelfLife: data }; 
+  } catch (error) {
+    console.error("Error fetching shelf life data:", error);
+    return { error: "Could not retrieve shelf life data." };
+  }
+};
+*/
+
+export const fetchShelfLife = async (productName, location) => {
+  console.log("Fetching shelf life for:", productName, location);
+  try {
+    const response = await fetch(`${BACK_URL}/shelf_life?name=${productName}&location=${location}`);
+    
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error(`Error response from server: ${errorText}`);
+      throw new Error(`Server responded with status: ${response.status}`);
+    }
+    
+    const data = await response.json();
+    console.log("Fetched shelf life data:", data);
+
+    if (data.message) {
+      return { message: data.message };
+    }
+
+    if (typeof data === 'string') {
+      return { message: data };
+    }
+
+    return { shelfLife: data };
   } catch (error) {
     console.error("Error fetching shelf life data:", error);
     return { error: "Could not retrieve shelf life data." };
