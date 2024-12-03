@@ -49,7 +49,8 @@ def receive_meals():
         return create_error_response(400, "Missing required field: items")
 
     # Construct the item_query using item names
-    item_query = ','.join(item['item_name'].strip() for item in items)
+    item_query = ','.join(item.strip() for item in items)
+
     logger.info("Constructed item query: %s", item_query)
 
     # Construct the recipe URL
