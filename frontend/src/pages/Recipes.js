@@ -249,11 +249,16 @@ const handleAddToGroceryList = (updatedIngredients) => {
     
 
     return (
-        <div className="grocery-container">
-            <h1>{firstName}'s Recipe Journal</h1>
+        <div className="recipe-journal-container">
+            <div className="recipe-welcome">
+                <h1>{firstName}'s Recipe Journal</h1>
+            </div>
             <RecipeBot />
-            <button className="fern-color-button" onClick={handleGenerateRecipes}>
-                Generate Recipes🪄
+            <div className="recipe-journal container">
+                <h2>Generate recipes based on current inventory!:</h2>
+            </div>
+            <button className="generate-recipes-button" onClick={handleGenerateRecipes}>
+                Recipe Generator🪄
             </button>
             
             <div className={`recipe-success-message ${successMessage ? 'show' : ''}`} key={successMessage}>
@@ -262,7 +267,7 @@ const handleAddToGroceryList = (updatedIngredients) => {
 
 
             {recipes.length > 0 ? (
-                <table className="fern-color-table">
+                <table className="recipes-table">
                     <thead>
                         <tr>
                             <th>Title</th>
@@ -314,10 +319,9 @@ const handleAddToGroceryList = (updatedIngredients) => {
             ) : (
                 <p></p>
             )}
-
             <h2>Saved Recipes 🥘:</h2>
 {savedRecipes.length > 0 ? (
-    <table className="fern-color-table">
+    <table className="recipes-table">
         <thead>
             <tr>
                 <th>Title</th>
@@ -334,7 +338,7 @@ const handleAddToGroceryList = (updatedIngredients) => {
                     </td>
                     <td>
                         <button
-                            className="transparent-button"
+                            className="delete-button"
                             onClick={() => deleteRecipe(recipe.title)}
                             style={{
                                 background: 'transparent',
@@ -356,7 +360,7 @@ const handleAddToGroceryList = (updatedIngredients) => {
 
 <h2>Favorite Recipes ❤️:</h2>
 {favoritedRecipes.length > 0 ? (
-    <table className="fern-color-table">
+    <table className="recipes-table">
         <thead>
             <tr>
                 <th>Title</th>

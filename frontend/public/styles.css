@@ -606,6 +606,7 @@ table tbody tr:hover {
 /****************************** Recipe Bot Styling *******************************/
 
 .chatbot-container {
+    font-family: "Maitree", serif;
     position: fixed;
     top: 80px; /* Adjust this value to move the chatbot lower */
     right: 20px; /* Keep it on the far right */
@@ -618,6 +619,7 @@ table tbody tr:hover {
 }
 
 .button-container {
+    font-family: "Maitree", serif;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -626,26 +628,30 @@ table tbody tr:hover {
     z-index: 1010;
 }
 .button-container .welcome-button {
+    font-family: "Maitree", serif;
     margin: 0 auto; /* Center this button */
 }
 
 .button-container .close-button {
+    font-family: "Maitree", serif;
     margin-left: auto; /* Pushes the close button to the far right */
 }
 
 /* Style for the scrollable modal inside the chatbot */
 .chatbot-container .scrollable-modal {
-     max-height: 600px; /*Limit height */
-     overflow-y: auto; /*Enable scrolling for content */
+    font-family: "Maitree", serif;
+    max-height: 600px; /*Limit height */
+    overflow-y: auto; /*Enable scrolling for content */
     padding: 10px; /*Add padding for better spacing */
     padding-bottom: 200px;
 
 }
 /* Add some space between links */
 .scrollable-modal ul li {
+    font-family: "Maitree", serif;
     margin-bottom: 20px; /* Ensure consistent spacing between items */
 }
-/*********************************************************************************/
+/******************************RECIPES***************************************************/
 .fern-color-table img {
     max-width: 100px;
     max-height: 100px;
@@ -658,8 +664,91 @@ table tbody tr:hover {
     transition: transform 0.2s ease-in-out;
 }
 
+/* Recipe Journal Container */
+.recipe-journal-container {
+    font-family: "Maitree", serif;
+    background-color: #E9E8DF;
+    color: rgb(3, 3, 3);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+.recipe-welcome {
+    text-align: center;
+    font-size: small;
+    border-radius: 20px;
+    max-width: 90%;
+    height: 40px;
+    margin-left: auto;
+    margin-right: auto;
+    color: #1F3A2A;
+}
+
+/* Button Styles */
+.generate-recipes-button {
+    font-family: "Maitree", serif;
+    font-weight: 600;
+    color: rgb(3, 3, 3);
+    padding: 10px 20px;
+    border:solid, #1F3A2A;
+    border-radius: 10px;
+    cursor: pointer;
+}
+.generate-recipes-button:hover {
+    background-color: #1e4019;
+    color: #f3f7f2;
+}
+
+.delete-button {
+    background-color: #D9D9D9;
+    font-weight: 600;
+    font-family: "Maitree", serif;
+    border-radius: 10px;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.delete-button:hover {
+    color: #375e47;
+}
+.cook-now-button {
+    background-color: #D9D9D9;
+    font-family: "Maitree", serif;
+    font-weight: 600;
+    padding: 8px 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: solid #1F3A2A;
+}
+.cook-now-button:hover {
+    background-color: #1e4019;
+    color: #f3f7f2;
+}
+/* Table Styles */
+.recipes-table {
+    font-weight: 500;
+    width: 100%;
+    margin-top: 20px;
+    border-radius: 10px;
+}
+
+.recipes-table th, .recipes-table td {
+    padding: 10px;
+    text-align: left;
+    border: 1px solid #b1d49c;
+}
+
+.recipes-table th {
+    color: rgb(0, 0, 0);
+}
+h1, h2 {
+    color: #000000;
+}
+
 /*********************************************************************************/
 .missing-ingredient-form {
+    font-family: "Maitree", serif;
+    font-weight: 500;
     background-color:#b3d8a8;
     padding: 20px;
     border-radius: 8px;
@@ -670,13 +759,16 @@ table tbody tr:hover {
 }
 
 .missing-ingredient-form h3 {
+    font-family: "Maitree", serif;
     color: #000000; /* Complementary dark text color */
     font-size: 24px;
     margin-bottom: 10px;
 }
 
 .missing-ingredient-form .subtext {
+    font-family: "Maitree", serif;
     font-size: 14px;
+
     color: #000000;
     margin-bottom: 20px;
 }
@@ -719,12 +811,14 @@ table tbody tr:hover {
 }
 
 .add-to-grocery-button {
-    background-color: #265023; /* Accent green */
-    color: #000000;
+    background-color: #D9D9D9; 
+    font-family: "Maitree", serif;
+    font-weight: 500;
+    font-weight: 600;
+    padding: 8px 15px;
+    border-radius: 10px;
     font-size: 14px; /* Reduced font size */
     padding: 8px 12px; /* Reduced padding */
-    border: none;
-    border-radius: 4px; /* Slightly rounder edges */
     cursor: pointer;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     transition: background-color 0.3s ease-in-out, transform 0.2s ease-in-out;
@@ -733,7 +827,7 @@ table tbody tr:hover {
 
 .add-to-grocery-button:hover {
     background-color: #1e4019; /* Slightly darker green */
-    transform: scale(1.05);
+    color: #f3f7f2;
 }
 
 .add-to-grocery-button:active {
