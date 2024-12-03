@@ -7,6 +7,7 @@ import {
 } from '/src/api/recipe-API-calls';
 import {getitems} from '/src/api/grocery-API-calls';
 import RecipeBot from './RecipeBot';
+import MissingIngredients from './MissingIngredients';
 
 
 const Recipes = () => {
@@ -15,6 +16,9 @@ const Recipes = () => {
     const [recipes, setRecipes] = useState([]);
     const [savedRecipes, setSavedRecipes] = useState([]);
     const [favoritedRecipes, setFavoritedRecipes] = useState([]);
+    const [missingIngredients, setMissingIngredients] = useState([]);
+    const [showMissingIngredientsForm, setShowMissingIngredientsForm] = useState(false); // Add state to control form visibility
+    const [successMessage, setSuccessMessage] = useState('');
     const BACK_URL = 'http://localhost:5001/';
 
     // Fetch user's first name
@@ -153,21 +157,14 @@ const calculateMissingIngredients = (recipeIngredients, inventoryItems) => {
             !inventorySet.has(ingredient.toLowerCase().trim()) // Check if ingredient is not in the inventory
     );
 };
-
-
-
-
-
-    // Correcting the handleCookNow function:
 const handleCookNow = async title => {
     try {
+        const recipeIngredients = await fetchIngredients(title);
         const missing = await getMissingIngredientsForRecipe(title); // Pass only the recipe title
+        setShowMissingIngredientsForm(true);
+        setMissingIngredients(missing);
 
-        console.log('Missing Ingredients Length:', missing.length);
-
-        if (missing.length > 0) {
-            alert(`Missing Ingredients for "${title}":\n${missing.join('\n')}`);
-        } else {
+        if (missing.length == 0) {
             alert(`You have all the ingredients for "${title}"! 🎉`);
         }
     } catch (error) {
@@ -175,6 +172,23 @@ const handleCookNow = async title => {
     }
 };
 
+
+const handleAddToGroceryList = (updatedIngredients) => {
+    console.log("handleAddToGroceryList called with:", updatedIngredients); // Debugging
+    if (updatedIngredients && updatedIngredients.length > 0) {
+        setShowMissingIngredientsForm(false); 
+        setSuccessMessage('✅ Ingredients successfully added to the grocery list! ✅'); 
+    
+        setTimeout(() => {
+            setSuccessMessage('');
+        }, 3000);
+    } else {
+        setSuccessMessage('⚠️ No ingredients to add to the grocery list. ⚠️');
+        setTimeout(() => {
+            setSuccessMessage('');
+        }, 3000);
+    }
+};
 
     const toggleRecipe = async recipe => {
         try {
@@ -239,16 +253,19 @@ const handleCookNow = async title => {
             <h1>{firstName}'s Recipe Journal</h1>
             <RecipeBot />
             <button className="fern-color-button" onClick={handleGenerateRecipes}>
-                Generate Recipes
+                Generate Recipes🪄
             </button>
+            
+            <div className={`recipe-success-message ${successMessage ? 'show' : ''}`} key={successMessage}>
+                {successMessage}
+            </div>
 
-           
+
             {recipes.length > 0 ? (
                 <table className="fern-color-table">
                     <thead>
                         <tr>
                             <th>Title</th>
-                            <th>Calories</th>
                             <th>Diet Labels</th>
                             <th>Image</th>
                             <th>Favorite Recipe</th>
@@ -369,7 +386,12 @@ const handleCookNow = async title => {
 ) : (
     <p>No favorite recipes yet!</p>
 )}
-
+    {showMissingIngredientsForm && (
+                    <MissingIngredients
+                        missingIngredients={missingIngredients}
+                        onSubmit={handleAddToGroceryList}
+                    />
+    )}
         </div>
     );
 };
