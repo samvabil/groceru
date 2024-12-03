@@ -14,7 +14,7 @@ from routes.recipes import recipes_bp
 load_dotenv()
 
 app = Flask(__name__)
-CORS(app, supports_credentials=True, resources={r"/*": {"origins": "https://groceru-frontend-8594536820.us-central1.run.app"}})
+CORS(app, supports_credentials=True, origins="https://groceru-frontend-8594536820.us-central1.run.app")
 
 # Set configuration from environment variables
 app.secret_key = os.getenv('SECRET_KEY')
@@ -27,6 +27,10 @@ app.config['MAIL_DEFAULT_SENDER'] = os.getenv('MAIL_DEFAULT_SENDER')
 app.config['SECURITY_PASSWORD_SALT'] = os.getenv('SECURITY_PASSWORD_SALT')
 app.config['OPENAI_API_KEY'] = os.getenv('OPENAI_API_KEY')
 app.config['FRONTEND_URL'] = os.getenv('FRONTEND_URL')
+
+app.config['SESSION_COOKIE_SECURE'] = True  
+app.config['SESSION_COOKIE_SAMESITE'] = 'None'  
+app.config['SESSION_COOKIE_HTTPONLY'] = True
 
 mail = Mail(app)
 

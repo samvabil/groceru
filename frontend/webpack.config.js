@@ -1,13 +1,14 @@
 const path = require('path');
 const CopyWebpackPlugin = require('copy-webpack-plugin');
 const Dotenv = require('dotenv-webpack');
+const webpack = require('webpack');
 
 module.exports = {
   entry: './src/index.js',
   output: {
     path: path.resolve(__dirname, 'build'),
     filename: 'bundle.js',
-    publicPath: '/',
+    publicPath: '/', 
   },
   module: {
     rules: [
@@ -40,6 +41,10 @@ module.exports = {
       ],
     }),
     new Dotenv(),
+    new webpack.DefinePlugin({
+      'process.env.REACT_APP_BACKEND_URL': JSON.stringify(process.env.REACT_APP_BACKEND_URL),
+      'process.env.PUBLIC_URL': JSON.stringify(process.env.PUBLIC_URL || '/'),
+    }),
   ],
   devServer: {
     static: {
@@ -47,5 +52,11 @@ module.exports = {
     },
     historyApiFallback: true,
     port: 3000,
+    proxy: {
+      '/shelf_life': {
+        target: process.env.REACT_APP_BACKEND_URL, // Proxy to backend
+        changeOrigin: true,
+      },
+    },
   },
 };

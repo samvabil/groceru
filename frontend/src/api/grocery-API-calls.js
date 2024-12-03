@@ -298,6 +298,7 @@ export const updateItemInList = async (itemIds, inListValue) => {
   }
 };
 
+/*
 export const fetchShelfLife = async (productName, location) => {
   try {
     const response = await fetch(`${BACK_URL}/shelf_life?name=${productName}&location=${location}`);
@@ -325,4 +326,33 @@ export const fetchShelfLife = async (productName, location) => {
     return { error: "Could not retrieve shelf life data." };
   }
 };
+*/
 
+export const fetchShelfLife = async (productName, location) => {
+  console.log("Fetching shelf life for:", productName, location);
+  try {
+    const response = await fetch(`${BACK_URL}/shelf_life?name=${productName}&location=${location}`);
+    
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error(`Error response from server: ${errorText}`);
+      throw new Error(`Server responded with status: ${response.status}`);
+    }
+    
+    const data = await response.json();
+    console.log("Fetched shelf life data:", data);
+
+    if (data.message) {
+      return { message: data.message };
+    }
+
+    if (typeof data === 'string') {
+      return { message: data };
+    }
+
+    return { shelfLife: data };
+  } catch (error) {
+    console.error("Error fetching shelf life data:", error);
+    return { error: "Could not retrieve shelf life data." };
+  }
+};
