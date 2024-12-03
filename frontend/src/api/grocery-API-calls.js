@@ -153,7 +153,7 @@ export const register = async (formData) => {
       // Optional: Display a success message or notification before redirecting
       alert('Registration successful! Redirecting to login...'); // Optional alert
 
-      window.location.href = `${FRONT_URL}login`; // Route user to login on registration
+      window.location.href = `${FRONT_URL}/login`; // Route user to login on registration
   } catch (error) {
     throw error;
   }
@@ -300,7 +300,7 @@ export const updateItemInList = async (itemIds, inListValue) => {
 
 export const fetchShelfLife = async (productName, location) => {
   try {
-    const response = await fetch(`${FRONT_URL}/shelf_life?name=${productName}&location=${location}`);
+    const response = await fetch(`${BACK_URL}/shelf_life?name=${productName}&location=${location}`);
     
     if (!response.ok) {
       throw new Error(`Error: ${response.statusText}`);
@@ -325,3 +325,4 @@ export const fetchShelfLife = async (productName, location) => {
     return { error: "Could not retrieve shelf life data." };
   }
 };
+

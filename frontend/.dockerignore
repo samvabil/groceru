@@ -1,0 +1,31 @@
+# Node.js build artifacts
+node_modules
+npm-debug.log
+yarn-error.log
+
+# Build output
+dist
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Logs
+logs
+*.log
+yarn-debug.log*
+yarn-error.log*
+
+# IDE settings
+.vscode
+.idea
+
+# System files
+.DS_Store
+Thumbs.db
+*.swp
+
+# Git files
+.git
+.gitignore

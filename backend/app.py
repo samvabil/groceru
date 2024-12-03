@@ -14,7 +14,7 @@ from routes.recipes import recipes_bp
 load_dotenv()
 
 app = Flask(__name__)
-CORS(app, supports_credentials=True, resources={r"/*": {"origins": os.getenv('FRONTEND_URL')}})
+CORS(app, supports_credentials=True, resources={r"/*": {"origins": "https://groceru-frontend-8594536820.us-central1.run.app"}})
 
 # Set configuration from environment variables
 app.secret_key = os.getenv('SECRET_KEY')
