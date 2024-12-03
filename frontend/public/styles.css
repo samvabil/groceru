@@ -607,11 +607,11 @@ table tbody tr:hover {
 
 .chatbot-container {
     font-family: "Maitree", serif;
-    position: fixed;
-    top: 80px; /* Adjust this value to move the chatbot lower */
+    position: absolute;
+    top: 150px; /* Adjust this value to move the chatbot lower */
     right: 20px; /* Keep it on the far right */
     z-index: 1000; /* Ensure it appears on top of other elements */
-    width: 600px; /* Set a fixed width for consistency */
+    width: 400px; /* Set a fixed width for consistency */
     background-color: #fff; /* Optional: Give it a background */
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Optional: Add shadow for better visibility */
     border-radius: 8px; /* Optional: Rounded corners */
