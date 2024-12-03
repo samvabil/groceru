@@ -129,6 +129,8 @@ table tbody tr:hover {
     left: 0px;
     top: 20px;
     background-color: #1F3A2A;
+    padding: 40px; /* Adjust padding to add more space inside the box */
+    box-sizing: border-box;
 }
 .about-photo {
     position: absolute;

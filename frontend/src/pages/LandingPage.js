@@ -25,16 +25,11 @@ const Landing = () => {
                     <div className="about-box">
                         <div className="about-text">
                             <h1>About</h1>
-                            <p> Lorem ipsum dolor sit amet, consectetur<br />
-                                adipiscing elit, sed do eiusmod tempo<br />
-                                incididunt ut labore et dolore magna<br />
-                                aliqua. Ut enim ad minim veniam, quis<br />
-                                nostrud exercitation ullamco laboris nisi<br />
-                                ut aliquip ex ea commodo consequat. Duis<br />
-                                velit esse cillum dolore eu fugiat nulla<br />
-                                pariatur. Excepteur sint occaecat cupidatat<br />
-                                est laborum.</p>
-                        </div>
+                           < p>
+        Groceru is your ultimate grocery inventory and recipe companion! Designed to make grocery management seamless and enjoyable, Groceru helps you keep track of your pantry, fridge, and freezer items with ease. You can add, update, and organize groceries into categories for quick access. With the Recipe Generator, simply input your available ingredients to get delicious recipes tailored to what you already have at home, reducing food waste. Additionally, the Recipe Bot lets you discover recipes based on your taste preferences, ensuring every meal feels personalized and satisfying.
+    </p>
+                        </div >
+            
                     </div>
                     <div className="about-photo">
                         <img src="/images/about-photo.jpg"></img>
