@@ -88,7 +88,7 @@ export const fetchRecipesFromBackend = async ( cuisineType, diet, allergies) => 
  */
 export const fetchSavedRecipesData = async () => {
     try {
-        const response = await fetch('/recipe_items', {
+        const response = await fetch('${BACK_URL}/recipe_items', {
             method: 'GET',
             credentials: 'include',
         });
@@ -104,7 +104,7 @@ export const fetchSavedRecipesData = async () => {
 };
 export const fetchRecipesWithFlag1 = async () => {
     try {
-        const response = await fetch('/recipe_items1', {
+        const response = await fetch('${BACK_URL}/recipe_items1', {
             method: 'GET',
             credentials: 'include',
         });

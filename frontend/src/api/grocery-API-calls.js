@@ -20,7 +20,7 @@ export const getInventoryItems = async () => {
 // Fetch groceries from inventory (GET request)
 export const getitems = async () => {
   try {
-    const response = await fetch(`${BACK_URL}allitems`, {
+    const response = await fetch(`${BACK_URL}/allitems`, {
       method: 'GET',
       credentials: 'include',
     });
@@ -178,7 +178,7 @@ export const register = async (formData) => {
 
 export const transferGroceryToInventory = async (itemIds) => {
   try {
-      const response = await fetch(`${BACK_URL}transfer_to_inventory`, {
+      const response = await fetch(`${BACK_URL}/transfer_to_inventory`, {
           method: 'POST',
           credentials: 'include',
           headers: {
@@ -338,27 +338,28 @@ export const updateItemInList = async (itemIds, inListValue) => {
 };
 
 export const fetchShelfLife = async (productName, location) => {
+  console.log("Fetching shelf life for:", productName, location);
   try {
-    const response = await fetch(`http://localhost:5001/shelf_life?name=${productName}&location=${location}`);
+    const response = await fetch(`${BACK_URL}/shelf_life?name=${productName}&location=${location}`);
     
     if (!response.ok) {
-      throw new Error(`Error: ${response.statusText}`);
+      const errorText = await response.text();
+      console.error(`Error response from server: ${errorText}`);
+      throw new Error(`Server responded with status: ${response.status}`);
     }
     
     const data = await response.json();
+    console.log("Fetched shelf life data:", data);
 
     if (data.message) {
-      // Case: Item not in dataset 
-      return { message: data.message }; 
+      return { message: data.message };
     }
 
     if (typeof data === 'string') {
-      // Case: Not recommended to store in location (string response)
-      return { message: data }; 
+      return { message: data };
     }
 
-    // Case: Shelf life info returned as an object
-    return { shelfLife: data }; 
+    return { shelfLife: data };
   } catch (error) {
     console.error("Error fetching shelf life data:", error);
     return { error: "Could not retrieve shelf life data." };
