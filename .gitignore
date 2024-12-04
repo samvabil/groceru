@@ -56,3 +56,6 @@ Thumbs.db
 *.flv
 *.mov
 *.wmv
+
+
+frontend/build/
